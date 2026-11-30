@@ -16,6 +16,7 @@ Exam_AI/
   webui.bat               backup entry point: browser chat UI, no Python needed
   vault_only.bat/.py      zero-model fallback: pure FTS5 vault search
   setup.bat               one-time downloader for engine/ + model/
+  make_zip.bat/.py        rebuilds Exam_AI.zip after setup, enforces the 95 MB cap
   setup_downloads.py      the downloader logic used by setup.bat
   selfcheck.bat/.py       pre-exam readiness check
   engine/                 llama-cli.exe, llama-server.exe, *.dll   (fetched by setup.bat)
@@ -46,6 +47,12 @@ of prebuilt binaries. `setup.bat` fetches them once:
      and checks the size is between 65 MB and 72 MB.
 2. Double-click **`selfcheck.bat`**. It must print `Result: READY`.
 3. Now unplug the internet and double-click **`start.bat`** to confirm offline use.
+4. Double-click **`make_zip.bat`** to regenerate `Exam_AI.zip` **with** the engine and the
+   model inside it (about 85 MB, written next to the folder). That archive is the one to
+   upload to Moodle; it needs no setup on the exam PC.
+   The script refuses to leave a package above the 95 MB cap: if the archive is too large
+   it automatically rebuilds without `llama-server.exe` (only `webui.bat` needs that file)
+   and reports the exact size it produced.
 
 Manual fallback if `setup.bat` cannot download (for example on a filtered network):
 
@@ -130,4 +137,4 @@ beyond the `KEYWORDS:` line. All eight files were compiled with
 | FTS5 retrieval test | DFS + cycle question ranks `06_graph_static_array_dfs_cycle.cpp` first |
 | end-to-end run test | matched_reference.txt + streamed ai_output.txt verified |
 | vault-only fallback | `vault_only.bat` returns the same #1 match without any model |
-| `engine/` + `model/` payloads | not downloadable from this build machine (hosts blocked); fetched by `setup.bat` |
+| `engine/` + `model/` payloads | not downloadable from this build machine (hosts blocked); `setup.bat` fetches them, `make_zip.bat` packs them back into an ~85 MB `Exam_AI.zip` |
