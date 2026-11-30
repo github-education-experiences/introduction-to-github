@@ -1,0 +1,66 @@
+==========================================================
+  Exam_AI - START HERE
+  (read this once, it is 4 steps)
+==========================================================
+
+WHAT THIS IS
+  An offline exam assistant for DSA (C++) and COAL (8086 asm).
+  You paste the exam question, it finds the matching answer
+  from 12 verified code files and shows it to you.
+
+WHAT IS IN THIS FOLDER
+  vault\          the 12 verified answer files  <- the useful part
+  engine\         the AI program (llama.cpp)     <- downloaded by setup
+  model\          the AI brain (68 MB)           <- downloaded by setup
+  setup.bat       ONE double click: downloads both, builds the zip
+  start.bat       use this on exam day
+  selfcheck.bat   tells you if everything is ready
+  make_zip.bat    rebuilds Exam_AI.zip on its own
+
+
+STEP 1 - PUT THIS FOLDER ON YOUR PC
+  Windows Explorer -> right click Exam_AI.zip -> Extract All.
+  You get a folder called Exam_AI. Work inside it.
+
+STEP 2 - MAKE SURE PYTHON IS INSTALLED  (skip if you know it is)
+  Open the Start menu, type  cmd  and press Enter, then type:
+      python --version
+  If you see "Python 3.x.x" you are fine, close the window.
+  If you see an error: go to python.org/downloads, install it,
+  and TICK the box "Add python.exe to PATH", then reopen cmd.
+
+STEP 3 - ONE DOUBLE CLICK
+  Double click  setup.bat
+  It needs internet. It takes about 3 to 5 minutes.
+  It downloads the engine (26 MB) and the model (68 MB),
+  checks everything, and then creates Exam_AI.zip (about 85 MB)
+  right next to this folder. That zip is what you upload to
+  Moodle Private files.
+
+STEP 4 - CHECK IT REALLY WORKS (30 seconds)
+  Double click  selfcheck.bat   -> must say  Result: READY
+  Then double click  start.bat, paste any DSA question,
+  type END on a new line, press Enter.
+  You should see  [VAULT MATCH #1]  06_graph_static_array_...
+  and a file called matched_reference.txt appears with the code.
+
+  Then switch off Wi-Fi and repeat. If it still works, you are
+  exam ready.
+
+
+EXAM DAY
+  1. Double click  start.bat
+  2. Paste the question, type END, press Enter
+  3. Open matched_reference.txt - the verified code is in there
+  4. Type it / adapt it. That is the whole flow.
+
+
+IF SOMETHING FAILS
+  setup.bat fails      -> run it again; if it keeps failing,
+                          README.md section 2 lists the two files
+                          you can download by hand.
+  start.bat complains  -> run selfcheck.bat and read the FAIL line.
+  No python            -> install from python.org, tick PATH.
+  No time to fix       -> double click  vault_only.bat  and it will
+                          still find the right code without the AI.
+==========================================================

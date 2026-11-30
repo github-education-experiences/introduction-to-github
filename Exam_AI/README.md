@@ -11,11 +11,13 @@ Everything runs offline. Nothing is sent to the internet while answering.
 
 ```
 Exam_AI/
+  START_HERE.txt          plain-language 4 step guide, read this first
   ask.py                  FTS5 vault search + llama.cpp prompt runner
   start.bat               main entry point (double click)
   webui.bat               backup entry point: browser chat UI, no Python needed
   vault_only.bat/.py      zero-model fallback: pure FTS5 vault search
-  setup.bat               one-time downloader for engine/ + model/
+  setup.bat               ONE double click: downloads engine + model,
+                          runs the check, and builds Exam_AI.zip
   make_zip.bat/.py        rebuilds Exam_AI.zip after setup, enforces the 95 MB cap
   setup_downloads.py      the downloader logic used by setup.bat
   selfcheck.bat/.py       pre-exam readiness check
@@ -36,7 +38,8 @@ against the exam question.
 The two binary payloads are **not** inside the zip, because they are 26 MB + 68 MB
 of prebuilt binaries. `setup.bat` fetches them once:
 
-1. Double-click **`setup.bat`** and wait for "Setup finished".
+1. Double-click **`setup.bat`** and wait for "ALL DONE" (it also runs the check
+   and builds the zip for you).
    - it asks GitHub for the newest `/releases/latest` asset ending in
      `bin-win-cpu-x64.zip`; if that release has no Windows asset it walks back through
      older releases until it finds one (this is why it works even when `latest` is a
