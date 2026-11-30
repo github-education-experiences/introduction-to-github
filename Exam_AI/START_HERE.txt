@@ -14,9 +14,9 @@ WHAT THIS IS
     complete ready-to-submit C++ files with your data inside.
 
   * Everything else (linked list, stack, queue, BST, AVL, heap,
-    hashing, matrix, recursion, strings, sorting, 8086 assembly):
-    it finds the matching complete, compile-tested answer file
-    from the vault and prints it.
+    hashing, matrix, recursion, strings, sorting, DP, graphs,
+    8086 assembly): it finds the matching complete, compile-tested
+    answer file from the vault and prints it.
 
 WHAT YOU NEED
   Only Python. You already have it (setup.bat checked it).
@@ -73,7 +73,14 @@ WHICH FILE IS WHICH
   vault_only.bat   <- tiny search-only fallback
   start_ai.bat     <- optional old AI mode (needs setup.bat)
   answers\         <- your generated answers land here
-  vault\           <- 17 verified ready-made answer files
+  vault\INDEX.md   <- question type -> file map (open this first)
+  vault\dsa_cpp\   <- 35 verified C++ data structure answers
+  vault\coal_asm\  <- 14 verified 8086 assembly answers
+
+IF THE VAULT MATCH IS NOT THE RIGHT TOPIC
+  Open  vault\INDEX.md  , find the question type in the left column,
+  and open the file named on the right. Every file is complete and
+  compiles as is; change only the sample data.
 
 IF SOMETHING LOOKS WRONG
   "Question type : code / theory" but you pasted a graph question
