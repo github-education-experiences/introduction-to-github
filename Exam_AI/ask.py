@@ -8,6 +8,14 @@ VAULT_DIR = os.path.join(BASE_DIR, "vault")
 LLAMA_CLI = os.path.join(BASE_DIR, "engine", "llama-cli.exe")
 MODEL_PATH = os.path.join(BASE_DIR, "model", "coder.gguf")
 
+STOP_WORDS = {
+    "the", "and", "for", "with", "that", "from", "your", "use", "using",
+    "write", "program", "implement", "given", "code", "find", "are", "you",
+    "this", "its", "can", "will", "must", "should", "each", "all", "any",
+    "scenario", "note", "task", "question", "marks", "following"
+}
+
+
 def build_index():
     conn = sqlite3.connect(":memory:")
     conn.execute("CREATE VIRTUAL TABLE docs USING fts5(filename, content)")
@@ -19,20 +27,54 @@ def build_index():
                     conn.execute("INSERT INTO docs VALUES (?, ?)", (fname, f.read()))
     return conn
 
+
 def retrieve_top(conn, question, limit=2):
     tokens = re.findall(r"[a-zA-Z0-9_]{3,}", question.lower())
-    stop = {
-        "the", "and", "for", "with", "that", "from", "your", "use",
-        "using", "write", "program", "implement", "given", "code", "find"
-    }
-    keywords = list(dict.fromkeys(t for t in tokens if t not in stop))[:15]
+    keywords = list(dict.fromkeys(t for t in tokens if t not in STOP_WORDS))[:40]
     if not keywords:
         return []
-    fts_query = " OR ".join(keywords)
-    return conn.execute(
-        "SELECT filename, content FROM docs WHERE docs MATCH ? ORDER BY rank LIMIT ?",
-        (fts_query, limit)
-    ).fetchall()
+
+    rows = []
+    for count in (40, 15, 6):
+        fts_query = " OR ".join(k + "*" for k in keywords[:count])
+        try:
+            rows = conn.execute(
+                "SELECT filename, content FROM docs WHERE docs MATCH ? ORDER BY rank LIMIT ?",
+                (fts_query, limit)
+            ).fetchall()
+        except sqlite3.Error:
+            rows = []
+        if rows:
+            return rows
+    return rows
+
+
+def run_model(prompt, out_path, extra_flags):
+    cmd = [LLAMA_CLI] + extra_flags + [
+        "-m", MODEL_PATH,
+        "-p", prompt,
+        "-n", "900",
+        "--temp", "0.15",
+        "-c", "8192",
+        "--no-display-prompt"
+    ]
+    printed = 0
+    with open(out_path, "w", encoding="utf-8") as out_file:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace"
+        )
+        for ch in iter(lambda: proc.stdout.read(1), ""):
+            print(ch, end="", flush=True)
+            out_file.write(ch)
+            printed += 1
+        proc.wait()
+    return printed, proc.returncode
+
 
 def main():
     conn = build_index()
@@ -63,7 +105,8 @@ def main():
         print(f"Saved full verified code to: {ref_path}\n")
         context_snippet = matches[0][1][:1600]
     else:
-        print("[VAULT MATCH] None found.\n")
+        print("[VAULT MATCH] None found - add the data structure name to the question.\n")
+        print("Meanwhile, the complete vault is here:", VAULT_DIR, "\n")
 
     prompt = (
         f"### Verified Reference:\n{context_snippet}\n\n"
@@ -73,31 +116,21 @@ def main():
 
     out_path = os.path.join(BASE_DIR, "ai_output.txt")
     print("[GENERATING AI RESPONSE...]\n")
-    cmd = [
-        LLAMA_CLI,
-        "-m", MODEL_PATH,
-        "-p", prompt,
-        "-n", "600",
-        "--temp", "0.15",
-        "-c", "8192",
-        "--no-display-prompt"
-    ]
 
-    with open(out_path, "w", encoding="utf-8") as out_file:
-        proc = subprocess.Popen(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            errors="replace"
-        )
-        for ch in iter(lambda: proc.stdout.read(1), ""):
-            print(ch, end="", flush=True)
-            out_file.write(ch)
-        proc.wait()
+    # -no-cnv stops llama-cli from dropping into its own ">" chat prompt afterwards
+    printed, code = run_model(prompt, out_path, ["-no-cnv"])
+    if printed == 0 and code != 0:
+        print("\n[NOTE] This llama-cli build does not know -no-cnv, retrying without it.\n")
+        printed, code = run_model(prompt, out_path, [])
 
-    print(f"\n\n[DONE] AI output also saved to: {out_path}")
+    if printed == 0:
+        print("\n[!] The engine produced no output.")
+        print("    Check that engine\\llama-cli.exe and model\\coder.gguf exist,")
+        print("    and run selfcheck.bat.")
+    else:
+        print(f"\n\n[DONE] AI output also saved to: {out_path}")
+        print("Open matched_reference.txt for the full verified code.")
+
 
 if __name__ == "__main__":
     main()

@@ -120,6 +120,8 @@ beyond the `KEYWORDS:` line. All eight files were compiled with
 | symptom | fix |
 |---|---|
 | `python` is not recognised | install Python 3.8+ from python.org and tick **Add python.exe to PATH** |
+| `[VAULT MATCH] None found` | older builds capped the search at the first 15 words, so narrative questions missed the vault. Fixed: the search now uses every keyword with prefix matching and retries with fewer terms before giving up |
+| llama-cli sits at a `>` prompt after answering | fixed: the engine is started with `-no-cnv`, so it prints the answer and exits by itself |
 | model download says `HTTP Error 404` | already handled: the script asks the HuggingFace API which GGUF files exist instead of trusting a fixed link. If it still fails, README section 2 has the manual route |
 | `llama-cli.exe` missing / `FileNotFoundError` | run `setup.bat` (engine + model are downloaded, not shipped) |
 | download blocked on a university/home network | the script also tries the `hf-mirror.com` mirror automatically |
