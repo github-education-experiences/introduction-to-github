@@ -30464,9 +30464,9 @@
     },
     {
      "item": "class named exactly Stack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Stack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -30568,9 +30568,9 @@
     },
     {
      "item": "class named exactly CircularQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['CircularQueue']"
     },
     {
      "item": "uses the requested capacity (6)",
@@ -30654,9 +30654,9 @@
     },
     {
      "item": "class named exactly MyList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyList']"
     },
     {
      "item": "insertAtEnd() implemented in MyList",
@@ -30734,9 +30734,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -30832,9 +30832,9 @@
     },
     {
      "item": "class named exactly ArrayStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['ArrayStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -30936,9 +30936,9 @@
     },
     {
      "item": "class named exactly MyQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyQueue']"
     },
     {
      "item": "uses the requested capacity (8)",
@@ -31022,9 +31022,9 @@
     },
     {
      "item": "class named exactly LinkedList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['LinkedList']"
     },
     {
      "item": "insertAtEnd() implemented in LinkedList",
@@ -31102,9 +31102,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -31200,9 +31200,9 @@
     },
     {
      "item": "class named exactly MyStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -31304,9 +31304,9 @@
     },
     {
      "item": "class named exactly Queue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Queue']"
     },
     {
      "item": "uses the requested capacity (4)",
@@ -31374,7 +31374,7 @@
      "item": "exactly one class in the answer",
      "weight": 3,
      "ok": true,
-     "note": "['LinkedList']"
+     "note": "['List']"
     },
     {
      "item": "no unrelated implementations dumped in",
@@ -31386,13 +31386,13 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "2965 characters"
+     "note": "2941 characters"
     },
     {
      "item": "class named exactly List",
-     "weight": false,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['List']"
     },
     {
      "item": "insertAtEnd() implemented in List",
@@ -31470,9 +31470,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -31568,9 +31568,9 @@
     },
     {
      "item": "class named exactly Stack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Stack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -31672,9 +31672,9 @@
     },
     {
      "item": "class named exactly CircularQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['CircularQueue']"
     },
     {
      "item": "uses the requested capacity (6)",
@@ -31758,9 +31758,9 @@
     },
     {
      "item": "class named exactly MyList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyList']"
     },
     {
      "item": "insertAtEnd() implemented in MyList",
@@ -31838,9 +31838,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -31936,9 +31936,9 @@
     },
     {
      "item": "class named exactly ArrayStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['ArrayStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -32040,9 +32040,9 @@
     },
     {
      "item": "class named exactly MyQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyQueue']"
     },
     {
      "item": "uses the requested capacity (8)",
@@ -32126,9 +32126,9 @@
     },
     {
      "item": "class named exactly LinkedList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['LinkedList']"
     },
     {
      "item": "insertAtEnd() implemented in LinkedList",
@@ -32206,9 +32206,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -32304,9 +32304,9 @@
     },
     {
      "item": "class named exactly MyStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -32408,9 +32408,9 @@
     },
     {
      "item": "class named exactly Queue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Queue']"
     },
     {
      "item": "uses the requested capacity (4)",
@@ -32478,7 +32478,7 @@
      "item": "exactly one class in the answer",
      "weight": 3,
      "ok": true,
-     "note": "['LinkedList']"
+     "note": "['List']"
     },
     {
      "item": "no unrelated implementations dumped in",
@@ -32490,13 +32490,13 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "2965 characters"
+     "note": "2941 characters"
     },
     {
      "item": "class named exactly List",
-     "weight": false,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['List']"
     },
     {
      "item": "insertAtEnd() implemented in List",
@@ -32574,9 +32574,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -32672,9 +32672,9 @@
     },
     {
      "item": "class named exactly Stack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Stack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -32776,9 +32776,9 @@
     },
     {
      "item": "class named exactly CircularQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['CircularQueue']"
     },
     {
      "item": "uses the requested capacity (6)",
@@ -32862,9 +32862,9 @@
     },
     {
      "item": "class named exactly MyList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyList']"
     },
     {
      "item": "insertAtEnd() implemented in MyList",
@@ -32942,9 +32942,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -33040,9 +33040,9 @@
     },
     {
      "item": "class named exactly ArrayStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['ArrayStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -33144,9 +33144,9 @@
     },
     {
      "item": "class named exactly MyQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyQueue']"
     },
     {
      "item": "uses the requested capacity (8)",
@@ -33230,9 +33230,9 @@
     },
     {
      "item": "class named exactly LinkedList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['LinkedList']"
     },
     {
      "item": "insertAtEnd() implemented in LinkedList",
@@ -33310,9 +33310,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -33408,9 +33408,9 @@
     },
     {
      "item": "class named exactly MyStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -33512,9 +33512,9 @@
     },
     {
      "item": "class named exactly Queue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Queue']"
     },
     {
      "item": "uses the requested capacity (4)",
@@ -33582,7 +33582,7 @@
      "item": "exactly one class in the answer",
      "weight": 3,
      "ok": true,
-     "note": "['LinkedList']"
+     "note": "['List']"
     },
     {
      "item": "no unrelated implementations dumped in",
@@ -33594,13 +33594,13 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "2965 characters"
+     "note": "2941 characters"
     },
     {
      "item": "class named exactly List",
-     "weight": false,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['List']"
     },
     {
      "item": "insertAtEnd() implemented in List",
@@ -33678,9 +33678,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -33776,9 +33776,9 @@
     },
     {
      "item": "class named exactly Stack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Stack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -33880,9 +33880,9 @@
     },
     {
      "item": "class named exactly CircularQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['CircularQueue']"
     },
     {
      "item": "uses the requested capacity (6)",
@@ -33966,9 +33966,9 @@
     },
     {
      "item": "class named exactly MyList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyList']"
     },
     {
      "item": "insertAtEnd() implemented in MyList",
@@ -34046,9 +34046,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -34144,9 +34144,9 @@
     },
     {
      "item": "class named exactly ArrayStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['ArrayStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -34248,9 +34248,9 @@
     },
     {
      "item": "class named exactly MyQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyQueue']"
     },
     {
      "item": "uses the requested capacity (8)",
@@ -34334,9 +34334,9 @@
     },
     {
      "item": "class named exactly LinkedList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['LinkedList']"
     },
     {
      "item": "insertAtEnd() implemented in LinkedList",
@@ -34414,9 +34414,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -34512,9 +34512,9 @@
     },
     {
      "item": "class named exactly MyStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -34616,9 +34616,9 @@
     },
     {
      "item": "class named exactly Queue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Queue']"
     },
     {
      "item": "uses the requested capacity (4)",
@@ -34686,7 +34686,7 @@
      "item": "exactly one class in the answer",
      "weight": 3,
      "ok": true,
-     "note": "['LinkedList']"
+     "note": "['List']"
     },
     {
      "item": "no unrelated implementations dumped in",
@@ -34698,13 +34698,13 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "2965 characters"
+     "note": "2941 characters"
     },
     {
      "item": "class named exactly List",
-     "weight": false,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['List']"
     },
     {
      "item": "insertAtEnd() implemented in List",
@@ -34782,9 +34782,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -34880,9 +34880,9 @@
     },
     {
      "item": "class named exactly Stack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Stack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -34984,9 +34984,9 @@
     },
     {
      "item": "class named exactly CircularQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['CircularQueue']"
     },
     {
      "item": "uses the requested capacity (6)",
@@ -35070,9 +35070,9 @@
     },
     {
      "item": "class named exactly MyList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyList']"
     },
     {
      "item": "insertAtEnd() implemented in MyList",
@@ -35150,9 +35150,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -35248,9 +35248,9 @@
     },
     {
      "item": "class named exactly ArrayStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['ArrayStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -35352,9 +35352,9 @@
     },
     {
      "item": "class named exactly MyQueue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyQueue']"
     },
     {
      "item": "uses the requested capacity (8)",
@@ -35438,9 +35438,9 @@
     },
     {
      "item": "class named exactly LinkedList",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['LinkedList']"
     },
     {
      "item": "insertAtEnd() implemented in LinkedList",
@@ -35518,9 +35518,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -35616,9 +35616,9 @@
     },
     {
      "item": "class named exactly MyStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['MyStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -35720,9 +35720,9 @@
     },
     {
      "item": "class named exactly Queue",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['Queue']"
     },
     {
      "item": "uses the requested capacity (4)",
@@ -35790,7 +35790,7 @@
      "item": "exactly one class in the answer",
      "weight": 3,
      "ok": true,
-     "note": "['LinkedList']"
+     "note": "['List']"
     },
     {
      "item": "no unrelated implementations dumped in",
@@ -35802,13 +35802,13 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "2965 characters"
+     "note": "2941 characters"
     },
     {
      "item": "class named exactly List",
-     "weight": false,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['List']"
     },
     {
      "item": "insertAtEnd() implemented in List",
@@ -35886,9 +35886,9 @@
     },
     {
      "item": "class named exactly NodeStack",
-     "weight": true,
+     "weight": 3,
      "ok": true,
-     "note": ""
+     "note": "['NodeStack']"
     },
     {
      "item": "uses the requested top variable (top)",
@@ -35952,6 +35952,818 @@
     },
     {
      "item": "running program shows LIFO order and the error cases",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-000",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2321 characters"
+    },
+    {
+     "item": "class named exactly BST",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-001",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BinarySearchTree']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "4836 characters"
+    },
+    {
+     "item": "class named exactly BinarySearchTree",
+     "weight": 3,
+     "ok": true,
+     "note": "['BinarySearchTree']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BinarySearchTree",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BinarySearchTree",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "preorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "postorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "height() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "delete/remove implemented",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-002",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['MyBST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2327 characters"
+    },
+    {
+     "item": "class named exactly MyBST",
+     "weight": 3,
+     "ok": true,
+     "note": "['MyBST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in MyBST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in MyBST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-003",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2321 characters"
+    },
+    {
+     "item": "class named exactly BST",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-004",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BinarySearchTree']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "4836 characters"
+    },
+    {
+     "item": "class named exactly BinarySearchTree",
+     "weight": 3,
+     "ok": true,
+     "note": "['BinarySearchTree']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BinarySearchTree",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BinarySearchTree",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "preorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "postorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "height() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "delete/remove implemented",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-005",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['MyBST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2327 characters"
+    },
+    {
+     "item": "class named exactly MyBST",
+     "weight": 3,
+     "ok": true,
+     "note": "['MyBST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in MyBST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in MyBST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-006",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2321 characters"
+    },
+    {
+     "item": "class named exactly BST",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-007",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BinarySearchTree']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "4836 characters"
+    },
+    {
+     "item": "class named exactly BinarySearchTree",
+     "weight": 3,
+     "ok": true,
+     "note": "['BinarySearchTree']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BinarySearchTree",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BinarySearchTree",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "preorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "postorder() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "height() present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "delete/remove implemented",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-008",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['MyBST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2327 characters"
+    },
+    {
+     "item": "class named exactly MyBST",
+     "weight": 3,
+     "ok": true,
+     "note": "['MyBST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in MyBST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in MyBST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "spec-bst-009",
+   "family": "spec_bst",
+   "score": 10.0,
+   "failures": [],
+   "items": [
+    {
+     "item": "exactly one class in the answer",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no unrelated implementations dumped in",
+     "weight": 3,
+     "ok": true,
+     "note": "[]"
+    },
+    {
+     "item": "answer is a program, not a reference file",
+     "weight": 2,
+     "ok": true,
+     "note": "2321 characters"
+    },
+    {
+     "item": "class named exactly BST",
+     "weight": 3,
+     "ok": true,
+     "note": "['BST']"
+    },
+    {
+     "item": "no AVL rotations in a BST answer",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "insert() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search() implemented in BST",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "inorder() traversal present",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "search reports a missing value",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "compiles cleanly",
+     "weight": 2,
+     "ok": true,
+     "note": ""
+    },
+    {
+     "item": "running program prints an ordered traversal and both search outcomes",
      "weight": 2,
      "ok": true,
      "note": ""

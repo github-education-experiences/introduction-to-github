@@ -6,9 +6,10 @@ Two engines in one folder, both fully offline:
    edges and weights, runs the algorithm, prints the computed answer (route, hops,
    distance, cycle) and writes complete compilable C++ files into `answers/`.
 2. **Spec-driven generator for single-structure questions.** When the question asks for
-   *one* container ("a stack of size 5 named `ArrayStack`, with `topIndex`"), `specgen.py`
-   reads the requirement list out of the question and writes a fresh program that uses
-   exactly the asked class name, field names, capacity and operations - and nothing else.
+   *one* structure ("a stack of size 5 named `ArrayStack`, with `topIndex`", or "insert and
+   search in a BST"), `specgen.py` reads the requirement list out of the question and writes
+   a fresh program that uses exactly the asked class name, field names, capacity and
+   operations - and nothing else.
 3. **Verified vault (61 files).** For questions that are applications or specialised
    variants (infix to postfix, balanced brackets, BST/AVL/heap, 8086 assembly) it returns
    the matching complete answer file.
@@ -243,11 +244,11 @@ solver is now tested against a written rubric, not by eye.
 ```
 python3 tools/rubric_eval.py                 # 394 cases
 python3 tools/rubric_eval.py --quick         # 185 cases
-python3 tools/rubric_eval.py --extra 60      # 643 cases (60 per generated family)
+python3 tools/rubric_eval.py --extra 60      # 653 cases (60 per generated family)
 python3 tools/rubric_eval.py --seed 11       # different random graphs
 ```
 
-Latest result: **643 / 643 cases at or above 7/10**, mean 10.00, min 10.00
+Latest result: **653 / 653 cases at or above 7/10**, mean 10.00, min 10.00
 (`--extra 60`). Full history: 394/394 on the base run, and every seed since.
 
 ## 6b. Scope check - the grader's complaint, tested
@@ -265,6 +266,7 @@ The `spec` family grades a container question the way a strict marker does:
 | overflow/underflow printed (stack, queue) or "not found" printed (list) | 1 each |
 | `main()` actually calls the operations and demonstrates the error cases | 2 + 1 |
 | compiles cleanly, and the run shows LIFO / FIFO order | 2 + 2 |
+| BST: insert/search/inorder (plus pre/post/delete/height when asked), no AVL rotations | 2 each |
 
 Negative control: the old behaviour (returning `03_stack_queue_expressions.cpp` for a
 `Stack` question) scores **3.93 / 10** under this rubric, so the checks bite. The
@@ -332,7 +334,7 @@ re-tested by the harness.
 | vault answers | 41 C++ + 20 assembly, all with a `KEYWORDS:` first line, all audited |
 | `audit_vault.py` | ALL PASS (structure, labels, exit to DOS, `ret` on every procedure) |
 | `selfcheck.py` | READY - every test that `start.bat` depends on passes |
-| rubric harness | 643 / 643 cases at or above 7/10, mean 10.00, min 10.00 |
+| rubric harness | 653 / 653 cases at or above 7/10, mean 10.00, min 10.00 |
 | scope control | spec family: old vault-dump answer 3.93/10, spec-generated answer 10/10 |
 | g++ checks | every generated and vault C++ answer compiles with `-Wall -Wextra` |
 | ASM checks | graded structurally (no DOSBox on the build machine); `END start` and `ret` verified |

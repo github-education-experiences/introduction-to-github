@@ -551,6 +551,14 @@ SPEC_LIST_QUESTIONS = [
 ]
 
 
+SPEC_BST = [
+    "Write a program to insert and search in a binary search tree.",
+    "Write a C++ program with class {cls}: insert nodes, search a value, show inorder, "
+    "preorder and postorder traversal, delete a node and print the height.",
+    "Implement class {cls} for a binary search tree with insert, search and inorder "
+    "traversal only.",
+]
+
 SPEC_LINKED = [
     ("Implement a linked stack using dynamic memory. Class {cls}, with push, pop, peek, "
      "isEmpty and display. Print an underflow message when popping an empty stack."),
@@ -594,6 +602,7 @@ def build_spec_cases(count, rng):
             template = SPEC_QUEUE_QUESTIONS[trial % len(SPEC_QUEUE_QUESTIONS)]
             question = template.format(cls=cls, cap=capacity)
             if trial % 2:
+                pass
                 question = ("Write a program with class %s using a fixed size array of %d "
                             "elements: enqueue, dequeue, isEmpty, isFull, display, with "
                             "overflow and underflow messages." % (cls, capacity))
@@ -615,6 +624,16 @@ def build_spec_cases(count, rng):
             "capacity": names.get("capacity", 10),
             "top_name": names.get("top", "top"),
         })
+    for trial in range(max(3, count // 6)):
+        cls = ["BST", "BinarySearchTree", "MyBST"][trial % 3]
+        question = SPEC_BST[trial % len(SPEC_BST)].format(cls=cls)
+        cases.append({
+            "id": "spec-bst-%03d" % trial, "family": "spec_bst", "kind": "spec",
+            "task": "tree", "spec_kind": "bst", "question": question,
+            "class_name": cls, "capacity": 0, "top_name": "",
+            "full": trial % 3 == 1,
+        })
+    return cases
     return cases
 
 
@@ -1107,12 +1126,35 @@ def grade_spec(case, code, stdout, summary):
     item("answer is a program, not a reference file", 2, len(code) < 5000,
          "%d characters" % len(code))
 
+    if kind == "bst":
+        class_body = code.split("int main")[0]
     # ---- 2. naming -----------------------------------------------------
-    item("class named exactly %s" % cls,
+    item("class named exactly %s" % cls, 3,
          re.search(r'\bclass\s+%s\b' % re.escape(cls), code) is not None, str(classes))
     if kind == "stack":
         item("uses the requested top variable (%s)" % case["top_name"], 1,
              re.search(r'\b%s\b' % re.escape(case["top_name"]), code) is not None)
+
+    if kind == "bst":
+        item("no AVL rotations in a BST answer", 2, "rotation" not in code.lower())
+        class_body = code.split("int main")[0]
+        for operation in ("insert", "search"):
+            item("%s() implemented in %s" % (operation, cls), 2,
+                 re.search(r'\b%s\s*\(' % operation, class_body) is not None)
+        if case.get("full"):
+            for operation in ("inorder", "preorder", "postorder", "height"):
+                item("%s() present" % operation, 2,
+                     re.search(r'\b%s\s*\(' % operation, class_body) is not None)
+            item("delete/remove implemented", 2,
+                 re.search(r'\b(delete|remove)\w*\s*\(', class_body) is not None)
+        else:
+            item("inorder() traversal present", 2,
+                 re.search(r'\binorder\s*\(', class_body) is not None)
+        item("search reports a missing value", 2, "not found" in code)
+        item("compiles cleanly", 2, case["_compiled"], case["_build_error"])
+        item("running program prints an ordered traversal and both search outcomes", 2,
+             "20 30 40 50 60 70 80" in stdout and "not found" in stdout)
+        return items
 
     if kind in ("stack", "queue") and case.get("storage") != "linked":
         item("uses the requested capacity (%d)" % case["capacity"], 2,

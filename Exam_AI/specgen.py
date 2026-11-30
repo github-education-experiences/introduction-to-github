@@ -45,7 +45,7 @@ def _first_number(text, patterns, default):
 
 
 STOP_WORDS = {"the", "must", "should", "using", "with", "has", "named", "class",
-              "array", "stack", "queue", "list", "program", "code"}
+              "array", "program", "code", "also", "then"}
 
 
 def _class_name(text, default):
@@ -116,6 +116,11 @@ def analyse(question):
         spec["class"] = _class_name(text, "Queue")
         spec["storage"] = "linked" if re.search(
             r'linked\s*queue|dynamic(ally)? allocated|nodes?', low) else "array"
+    elif re.search(r'\bbst\b|binary\s*search\s*tree', low) and not re.search(
+            r'avl|rotation|balance\s+factor|red\s*black|heap', low):
+        spec["family"] = "bst"
+        spec["class"] = _class_name(text, "BST")
+        spec["storage"] = "linked"
     elif linked_list:
         spec["family"] = "list"
         spec["class"] = _class_name(text, "LinkedList")
@@ -139,7 +144,13 @@ def analyse(question):
         ("isEmpty", r'is\s*empty|\bempty\b'),
         ("isFull", r'is\s*full|\bfull\b'),
         ("display", r'\bdisplay\b|\bprint\b|\bshow\b|\btraverse\b'),
+        ("insert", r'\binsert\b|\badd\b'),
         ("search", r'\bsearch\b|\bfind\b'),
+        ("inorder", r'in-?order'),
+        ("preorder", r'pre-?order'),
+        ("postorder", r'post-?order'),
+        ("delete", r'\bdelete\b|\bremove\b'),
+        ("height", r'\bheight\b|\bdepth\b'),
         ("size", r'\bcount\b|\bnumber\s+of\s+(elements|items)|\bsize\s*\(\s*\)'),
     ]
     for name, pattern in table:
@@ -492,6 +503,140 @@ def _main_block(spec):
     return "\n".join(lines)
 
 
+def _bst_program(spec):
+    """Binary search tree: only the operations the question names."""
+    cls = spec["class"]
+    ops = spec["ops"]
+    want = lambda name: name in ops          # noqa: E731
+    do_inorder = want("inorder") or want("display") or not (
+        want("preorder") or want("postorder"))
+    do_preorder = want("preorder")
+    do_postorder = want("postorder")
+    do_delete = want("delete")
+    do_height = want("height")
+
+    out = ["""// KEYWORDS: binary search tree bst insert search inorder preorder postorder delete height""",
+           "#include <iostream>", "", "struct Node {", "    int data;",
+           "    Node* left;", "    Node* right;", "",
+           "    Node(int value) {", "        data = value;", "        left = NULL;",
+           "        right = NULL;", "    }", "};", "",
+           "class %s {" % cls, "private:", "    Node* root;", "",
+           "    Node* insertNode(Node* current, int value) {",
+           "        if (current == NULL) {", "            return new Node(value);", "        }",
+           "        if (value < current->data) {",
+           "            current->left = insertNode(current->left, value);",
+           "        } else if (value > current->data) {",
+           "            current->right = insertNode(current->right, value);",
+           "        }", "        return current;", "    }", "",
+           "    bool searchNode(Node* current, int value) const {",
+           "        if (current == NULL) {", "            return false;", "        }",
+           "        if (value == current->data) {", "            return true;", "        }",
+           "        if (value < current->data) {",
+           "            return searchNode(current->left, value);", "        }",
+           "        return searchNode(current->right, value);", "    }", ""]
+
+    def traversal(name, order):
+        lines = ["    void %s(Node* current) const {" % name,
+                 "        if (current == NULL) {", "            return;", "        }"]
+        lines += ["        %s" % step for step in order]
+        lines += ["    }", ""]
+        return lines
+
+    if do_inorder:
+        out += traversal("inorder", [
+            "inorder(current->left);",
+            'std::cout << current->data << " ";',
+            "inorder(current->right);"])
+    if do_preorder:
+        out += traversal("preorder", [
+            'std::cout << current->data << " ";',
+            "preorder(current->left);",
+            "preorder(current->right);"])
+    if do_postorder:
+        out += traversal("postorder", [
+            "postorder(current->left);",
+            "postorder(current->right);",
+            'std::cout << current->data << " ";'])
+    if do_height:
+        out += ["    int heightOf(Node* current) const {",
+                "        if (current == NULL) {", "            return 0;", "        }",
+                "        int leftHeight = heightOf(current->left);",
+                "        int rightHeight = heightOf(current->right);",
+                "        return (leftHeight > rightHeight ? leftHeight : rightHeight) + 1;",
+                "    }", ""]
+    if do_delete:
+        out += ["    Node* minNode(Node* current) const {",
+                "        while (current != NULL && current->left != NULL) {",
+                "            current = current->left;", "        }", "        return current;",
+                "    }", "",
+                "    Node* deleteNode(Node* current, int value) {",
+                "        if (current == NULL) {",
+                '            std::cout << "Value not found, nothing deleted: " << value << std::endl;',
+                "            return NULL;", "        }",
+                "        if (value < current->data) {",
+                "            current->left = deleteNode(current->left, value);",
+                "        } else if (value > current->data) {",
+                "            current->right = deleteNode(current->right, value);",
+                "        } else {",
+                "            if (current->left == NULL) {",
+                "                Node* right = current->right;", "                delete current;",
+                "                return right;", "            }",
+                "            if (current->right == NULL) {",
+                "                Node* left = current->left;", "                delete current;",
+                "                return left;", "            }",
+                "            Node* next = minNode(current->right);",
+                "            current->data = next->data;",
+                "            current->right = deleteNode(current->right, next->data);",
+                "        }", "        return current;", "    }", ""]
+
+    out += ["public:", "    %s() {" % cls, "        root = NULL;", "    }", "",
+            "    void insert(int value) {", "        root = insertNode(root, value);", "    }", "",
+            "    bool search(int value) const {", "        return searchNode(root, value);", "    }", ""]
+    if do_inorder:
+        out += ["    void inorder() const {", '        std::cout << "Inorder   : ";',
+                "        inorder(root);", "        std::cout << std::endl;", "    }", ""]
+    if do_preorder:
+        out += ["    void preorder() const {", '        std::cout << "Preorder  : ";',
+                "        preorder(root);", "        std::cout << std::endl;", "    }", ""]
+    if do_postorder:
+        out += ["    void postorder() const {", '        std::cout << "Postorder : ";',
+                "        postorder(root);", "        std::cout << std::endl;", "    }", ""]
+    if do_height:
+        out += ["    int height() const {", "        return heightOf(root);", "    }", ""]
+    if do_delete:
+        out += ["    void remove(int value) {", "        root = deleteNode(root, value);", "    }", ""]
+    out += ["};", ""]
+
+    values = [50, 30, 70, 20, 40, 60, 80]
+    main = ["int main() {", "    %s tree;" % cls, "",
+            '    std::cout << "--- insert %s ---" << std::endl;' % " ".join(str(v) for v in values)]
+    main += ["    tree.insert(%d);" % v for v in values]
+    main += ["", '    std::cout << "--- traversals ---" << std::endl;']
+    if do_inorder:
+        main.append("    tree.inorder();")
+    if do_preorder:
+        main.append("    tree.preorder();")
+    if do_postorder:
+        main.append("    tree.postorder();")
+    main += ["", '    std::cout << "--- search ---" << std::endl;',
+             "    if (tree.search(40)) {",
+             '        std::cout << "Found 40 in the tree" << std::endl;', "    } else {",
+             '        std::cout << "40 not found" << std::endl;', "    }",
+             "    if (tree.search(99)) {",
+             '        std::cout << "Found 99 in the tree" << std::endl;', "    } else {",
+             '        std::cout << "99 not found, search returned false" << std::endl;', "    }"]
+    if do_height:
+        main += ["", '    std::cout << "Height: " << tree.height() << std::endl;']
+    if do_delete:
+        main += ["", '    std::cout << "--- delete 20, then 99 ---" << std::endl;',
+                 "    tree.remove(20);", "    tree.remove(99);"]
+        if do_inorder:
+            main.append("    tree.inorder();")
+    main += ["", '    system("pause");', "    return 0;", "}"]
+    out += main
+    return "\n".join(out)
+
+
 def build(spec):
     if spec["family"] == "stack":
         body = _stack_linked(spec) if spec["storage"] == "linked" else _stack_array(spec)
@@ -499,6 +644,8 @@ def build(spec):
         body = _queue_array(spec)
     elif spec["family"] == "list":
         body = _list_singly(spec)
+    elif spec["family"] == "bst":
+        return _bst_program(spec) + "\n"
     else:
         return ""
     return body + "\n" + _main_block(spec) + "\n"
@@ -541,6 +688,22 @@ def validate(spec, code):
             elif spec["family"] == "queue" and op in ("enqueue", "dequeue", "display"):
                 add("%s() implemented in %s" % (op, cls),
                     re.search(r'\b%s\s*\(' % op, class_body) is not None)
+    if spec["family"] == "bst":
+        for op in ("insert", "search"):
+            add("%s() implemented in %s" % (op, cls),
+                re.search(r'\b%s\s*\(' % op, class_body) is not None)
+        if not (spec["ops"] and ("preorder" in spec["ops"] or "postorder" in spec["ops"])):
+            add("inorder() implemented in %s" % cls,
+                re.search(r'\binorder\s*\(', class_body) is not None)
+        for op in ("preorder", "postorder", "delete", "height"):
+            if op in spec["ops"]:
+                if op == "delete":
+                    found = re.search(r'\b(delete|remove)\s*\(', class_body) is not None
+                else:
+                    found = re.search(r'\b%s\s*\(' % op, class_body) is not None
+                add("%s() implemented in %s" % (op, cls), found)
+        add("no AVL rotations mixed in", "rotation" not in code.lower())
+        add("search reports a missing value", "not found" in code)
     if spec["family"] == "list":
         for op in ("insertAtEnd", "insertAtStart", "remove", "search", "display"):
             add("%s() implemented in %s" % (op, cls),
