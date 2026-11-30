@@ -41,14 +41,15 @@ def main():
     except Exception as error:  # noqa: BLE001
         check("SQLite FTS5 search", False, str(error))
 
+    check("vault/INDEX.md (question map)", os.path.exists(os.path.join(VAULT_DIR, "INDEX.md")))
     check("solve.py (main solver)", os.path.exists(os.path.join(BASE_DIR, "solve.py")))
     check("start.bat", os.path.exists(os.path.join(BASE_DIR, "start.bat")))
     check("vault_only.bat", os.path.exists(os.path.join(BASE_DIR, "vault_only.bat")))
 
     cpp_files = count_files(os.path.join(VAULT_DIR, "dsa_cpp"), ".cpp")
     asm_files = count_files(os.path.join(VAULT_DIR, "coal_asm"), ".asm")
-    check("vault/dsa_cpp (12 C++ answers)", cpp_files >= 12, "%d files" % cpp_files)
-    check("vault/coal_asm (5 assembly answers)", asm_files >= 5, "%d files" % asm_files)
+    check("vault/dsa_cpp (35 C++ answers)", cpp_files >= 35, "%d files" % cpp_files)
+    check("vault/coal_asm (14 assembly answers)", asm_files >= 14, "%d files" % asm_files)
 
     keyword_ok = True
     for sub in ("dsa_cpp", "coal_asm"):

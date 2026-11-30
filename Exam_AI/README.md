@@ -5,7 +5,7 @@ Two engines in one folder, both fully offline:
 1. **`solve.py` (default, no AI).** Reads the exam question, extracts the real nodes,
    edges and weights, runs the algorithm, prints the computed answer (route, hops,
    distance, cycle) and writes complete compilable C++ files into `answers/`.
-2. **Verified vault (17 files).** For non-graph questions (linked list, stack, BST,
+2. **Verified vault (49 files).** For non-graph questions (linked list, stack, BST,
    AVL, heap, hashing, matrix, recursion, strings, sorting, 8086 assembly) it returns
    the matching complete answer file.
 
@@ -35,8 +35,9 @@ Exam_AI/
   selfcheck.bat/.py       pre-exam readiness check
   engine/                 llama-cli.exe, llama-server.exe, *.dll   (fetched by setup.bat)
   model/coder.gguf        Falcon-H1-Tiny-Coder-90M Q4_K_M, 68 MB   (fetched by setup.bat)
-  vault/dsa_cpp/          12 complete, compile-tested C++ answer files
-  vault/coal_asm/         5 complete 8086 (MASM/TASM, DOSBox) answer files
+  vault/dsa_cpp/          35 complete, compile-tested C++ answer files
+  vault/coal_asm/         14 complete 8086 (MASM/TASM, DOSBox) answer files
+  vault/INDEX.md          question-to-file map for every topic
   Exam_AI.zip             this whole folder, ready for Moodle Private files
 ```
 
@@ -137,6 +138,29 @@ before you re-upload the zip to Moodle if you want a clean package.
 | 10 | matrix_operations | addition, multiplication, transpose, trace |
 | 11 | recursion_basics | factorial, Fibonacci, Tower of Hanoi, GCD, power, digit sum |
 | 12 | string_operations | length, reverse, palindrome, vowels, case change, word reverse/count |
+| 13 | array_operations | insert/delete at a position, shift elements, second largest, rotate left/right, remove duplicates, reverse in place |
+| 14 | sparse_matrix | triplet representation, transpose, addition, sparse detection |
+| 15 | polynomial_array | array based polynomial: add, multiply, evaluate at x, degree |
+| 16 | linked_list_advanced | sorted insert, delete duplicates, rotate, pairwise swap, split list, loop start node |
+| 17 | polynomial_linked_list | linked polynomial: insert term, add two polynomials, multiply, display |
+| 18 | josephus_circular_list | Josephus elimination on a circular list, counting-out order |
+| 19 | stack_applications | brackets check, infix to postfix, postfix evaluation, string reverse, decimal to binary |
+| 20 | queue_applications | deque push/pop both ends, queue using two stacks, priority queue, ticket counter simulation |
+| 21 | binary_tree_operations | preorder/inorder/postorder, height, leaves, mirror, node count, expression tree evaluation, build from preorder + inorder |
+| 22 | graph_adjacency_matrix | adjacency matrix, BFS, DFS, degree, in-degree, connected components |
+| 23 | topological_sort | Kahn algorithm, indegree queue, DFS order, cycle detection in a DAG |
+| 24 | kruskal_mst | union find with path compression, edge sorting, MST total weight |
+| 25 | bellman_ford_shortest_path | relaxation passes, negative weight edges, negative cycle report, path printing |
+| 26 | floyd_warshall_all_pairs | all pairs distance matrix, transitive closure, graph diameter |
+| 27 | hash_table_chaining | separate chaining, insert/search/delete, load factor, longest chain |
+| 28 | searching_algorithms | linear, binary (iterative + recursive), interpolation, occurrence counting |
+| 29 | sorting_elementary | bubble, selection, insertion, shell sort with comparison and swap counters |
+| 30 | sorting_advanced | merge, quick, heap, counting and radix sort |
+| 31 | string_algorithms | naive match, KMP with failure table, all match positions, anagram, character frequency |
+| 32 | dynamic_programming | Fibonacci (loop + memo), LCS (length and text), 0/1 knapsack, edit distance, coin change |
+| 33 | linked_list_interview | reverse, Floyd cycle, middle node, remove duplicates, nth from end, merge sorted lists |
+| 34 | hash_collision_strategies | linear, quadratic and double hashing side by side, probe counts, rehash warning |
+| 35 | tree_level_order | level order, level by level, spiral, leaves, full tree check |
 
 | # | Assembly file | Covers |
 |---|---|---|
@@ -145,11 +169,22 @@ before you re-upload the zip to Moodle if you want a clean package.
 | 03 | strings_reverse_palindrome | `ah=0ah` buffered input, length, reverse print, palindrome test |
 | 04 | procedures_stack_recursion | `push bp` / `mov bp, sp` / `[bp+4]` stack frames, recursive factorial + Fibonacci |
 | 05 | string_case_conversion | `ah=0ah` input, ASCII case conversion both ways |
+| 06 | sum_average_array | sum and average of five words, division, printing |
+| 07 | factorial_recursive | recursive factorial procedure with `push`/`pop` |
+| 08 | model_small_hello | full `.model small` program: `.stack`, `.data`, `.code`, `main proc` |
+| 09 | selection_sort_array | selection sort of ten bytes with nested loops and swap |
+| 10 | count_vowels | vowels and consonants counted in a string |
+| 11 | linear_search | value search, index printing, not-found branch |
+| 12 | fibonacci_series | first ten Fibonacci numbers |
+| 13 | prime_check | prime test by trial division |
+| 14 | string_length | manual string length until `$` terminator |
 
 C++ rules kept by every `.cpp` file in the vault: only `<iostream>` and `<string>`,
 `NULL` instead of `nullptr`, `system("pause")` before `return 0`, no extra comments
-beyond the `KEYWORDS:` line. All eight files were compiled with
-`g++ -Wall -fsyntax-only` and executed once to confirm the output.
+beyond the `KEYWORDS:` line. All 35 C++ files pass
+`g++ -std=c++11 -Wall -Wextra -fsyntax-only`, and all 14 assembly files pass the
+structure audit (ORG 100h or `.model small`, `proc`/`endp` balance, defined jump
+labels, DOS exit). `tools/audit_vault.py` in the repository re-runs both checks.
 
 ---
 

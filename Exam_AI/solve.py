@@ -589,7 +589,7 @@ def build_index():
     conn.execute("CREATE VIRTUAL TABLE docs USING fts5(filename, content)")
     for root, _, files in os.walk(VAULT_DIR):
         for fname in files:
-            if fname.endswith((".cpp", ".h", ".asm", ".txt", ".md")):
+            if fname.endswith((".cpp", ".h", ".asm")) and fname != "INDEX.md":
                 with open(os.path.join(root, fname), "r", encoding="utf-8",
                           errors="ignore") as handle:
                     conn.execute("INSERT INTO docs VALUES (?, ?)", (fname, handle.read()))

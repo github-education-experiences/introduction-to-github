@@ -18,7 +18,7 @@ FOLDER_NAME = os.path.basename(BASE_DIR.rstrip("\\/"))
 DEFAULT_OUT = os.path.join(os.path.dirname(BASE_DIR), FOLDER_NAME + ".zip")
 
 SKIP_FILES = {"matched_reference.txt", "ai_output.txt"}
-SKIP_DIRS = {"__pycache__", ".pytest_cache"}
+SKIP_DIRS = {"__pycache__", ".pytest_cache", "answers"}
 SKIP_EXTENSIONS = (".zip", ".part", ".pyc")
 
 MB = 1024 * 1024
