@@ -1,4 +1,5 @@
 @echo off
 cd /d "%~dp0"
-python ask.py
+title Exam_AI Solver
+python solve.py
 pause

@@ -1,7 +1,10 @@
 """Exam_AI self check.
 
-Verifies that everything needed for the offline exam assistant is in place.
-Run selfcheck.bat (or python selfcheck.py) before exam day.
+The package no longer needs an AI engine or model: solve.py answers questions
+with real algorithms and the verified vault. The engine/model are optional
+extras for ask.py (start_ai.bat).
+
+Run selfcheck.bat before exam day.
 """
 
 import os
@@ -9,16 +12,15 @@ import sqlite3
 import sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ENGINE_DIR = os.path.join(BASE_DIR, "engine")
-MODEL_PATH = os.path.join(BASE_DIR, "model", "coder.gguf")
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
+MODEL_PATH = os.path.join(BASE_DIR, "model", "coder.gguf")
 MB = 1024 * 1024
 
 results = []
 
 
-def check(name, ok, detail=""):
-    results.append((ok, name, detail))
+def check(name, ok, detail="", optional=False):
+    results.append((ok, name, detail, optional))
 
 
 def count_files(folder, extension):
@@ -35,66 +37,70 @@ def main():
         conn = sqlite3.connect(":memory:")
         conn.execute("CREATE VIRTUAL TABLE probe USING fts5(a)")
         conn.close()
-        fts_ok = True
-        fts_detail = "SQLite FTS5 available"
+        check("SQLite FTS5 search", True, "available")
     except Exception as error:  # noqa: BLE001
-        fts_ok = False
-        fts_detail = str(error)
-    check("SQLite FTS5 search", fts_ok, fts_detail)
+        check("SQLite FTS5 search", False, str(error))
 
-    cli = os.path.join(ENGINE_DIR, "llama-cli.exe")
-    server = os.path.join(ENGINE_DIR, "llama-server.exe")
-    dlls = []
-    if os.path.isdir(ENGINE_DIR):
-        dlls = [f for f in os.listdir(ENGINE_DIR) if f.lower().endswith(".dll")]
-    check("engine/llama-cli.exe", os.path.exists(cli),
-          "%.1f MB" % (os.path.getsize(cli) / MB) if os.path.exists(cli) else "missing")
-    check("engine/llama-server.exe", os.path.exists(server),
-          "%.1f MB" % (os.path.getsize(server) / MB) if os.path.exists(server) else "missing")
-    check("engine/*.dll runtime libraries", len(dlls) > 0, "%d dll files" % len(dlls))
-
-    model_ok = os.path.exists(MODEL_PATH)
-    model_detail = "missing"
-    if model_ok:
-        size = os.path.getsize(MODEL_PATH)
-        model_ok = 65 * MB <= size <= 72 * MB
-        model_detail = "%.2f MB" % (size / MB)
-    check("model/coder.gguf (65-72 MB)", model_ok, model_detail)
+    check("solve.py (main solver)", os.path.exists(os.path.join(BASE_DIR, "solve.py")))
+    check("start.bat", os.path.exists(os.path.join(BASE_DIR, "start.bat")))
+    check("vault_only.bat", os.path.exists(os.path.join(BASE_DIR, "vault_only.bat")))
 
     cpp_files = count_files(os.path.join(VAULT_DIR, "dsa_cpp"), ".cpp")
     asm_files = count_files(os.path.join(VAULT_DIR, "coal_asm"), ".asm")
-    check("vault/dsa_cpp (8 C++ files)", cpp_files == 8, "%d files" % cpp_files)
-    check("vault/coal_asm (4 assembly files)", asm_files == 4, "%d files" % asm_files)
+    check("vault/dsa_cpp (12 C++ answers)", cpp_files >= 12, "%d files" % cpp_files)
+    check("vault/coal_asm (5 assembly answers)", asm_files >= 5, "%d files" % asm_files)
 
-    keyword_ok = cpp_files == 8 and asm_files == 4
+    keyword_ok = True
     for sub in ("dsa_cpp", "coal_asm"):
         folder = os.path.join(VAULT_DIR, sub)
         if not os.path.isdir(folder):
             continue
         for name in os.listdir(folder):
-            with open(os.path.join(folder, name), "r", encoding="utf-8", errors="ignore") as handle:
+            with open(os.path.join(folder, name), "r", encoding="utf-8",
+                      errors="ignore") as handle:
                 if "KEYWORDS:" not in handle.readline():
                     keyword_ok = False
-    check("every vault file starts with KEYWORDS:", keyword_ok, "FTS5 ranking source")
+    check("every vault file starts with KEYWORDS:", keyword_ok, "search source")
 
-    check("ask.py", os.path.exists(os.path.join(BASE_DIR, "ask.py")))
-    check("start.bat", os.path.exists(os.path.join(BASE_DIR, "start.bat")))
-    check("webui.bat", os.path.exists(os.path.join(BASE_DIR, "webui.bat")))
+    answers_dir = os.path.join(BASE_DIR, "answers")
+    try:
+        os.makedirs(answers_dir, exist_ok=True)
+        probe = os.path.join(answers_dir, ".write_test")
+        with open(probe, "w") as handle:
+            handle.write("x")
+        os.remove(probe)
+        writable = True
+        detail = "writable"
+    except OSError as error:
+        writable = False
+        detail = str(error)
+    check("answers/ folder writable", writable, detail)
+
+    engine = os.path.join(BASE_DIR, "engine", "llama-cli.exe")
+    model_size = os.path.getsize(MODEL_PATH) if os.path.exists(MODEL_PATH) else 0
+    check("optional AI engine", True,
+          "installed" if os.path.exists(engine) else "not installed (not needed for start.bat)",
+          optional=True)
+    check("optional AI model", True,
+          "%.1f MB" % (model_size / MB) if model_size else "not installed (not needed for start.bat)",
+          optional=True)
 
     print("=== Exam_AI SELF CHECK ===")
     print("")
-    for ok, name, detail in results:
-        status = "OK   " if ok else "FAIL "
-        print("[%s] %-38s %s" % (status, name, detail))
+    for ok, name, detail, optional in results:
+        if optional:
+            status = "INFO "
+        else:
+            status = "OK   " if ok else "FAIL "
+        print("[%s] %-34s %s" % (status, name, detail))
 
-    failures = [name for ok, name, _ in results if not ok]
+    failures = [name for ok, name, _d, optional in results
+                if not ok and not optional]
     print("")
     if failures:
         print("Result: NOT READY (%d problem(s))" % len(failures))
-        if any("engine" in name or "model" in name for name in failures):
-            print("Fix: run setup.bat once on a PC with internet, then run this check again.")
         return 1
-    print("Result: READY - start.bat works fully offline.")
+    print("Result: READY - start.bat answers questions offline, no AI needed.")
     return 0
 
 

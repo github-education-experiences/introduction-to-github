@@ -77,17 +77,19 @@ def main():
 
     engine_size, model_size = payload_bytes()
     missing = []
-    if engine_size == 0:
-        missing.append("engine/ (run setup.bat)")
-    if model_size == 0:
-        missing.append("model/coder.gguf (run setup.bat)")
+    if not os.path.exists(os.path.join(BASE_DIR, "solve.py")):
+        missing.append("solve.py")
+    if not os.path.isdir(os.path.join(BASE_DIR, "vault")):
+        missing.append("vault/")
 
     if missing:
-        print("WARNING: this folder is missing:")
+        print("WARNING: this folder is missing core parts:")
         for item in missing:
             print("   - " + item)
-        print("The zip built now will be a LIGHT package that still needs setup.bat.")
-        print("Run setup.bat first if you want the complete, exam-ready archive.")
+        print("")
+    elif engine_size == 0 and model_size == 0:
+        print("Note: the optional AI engine/model are not installed.")
+        print("      That is fine - solve.py answers without any AI.")
         print("")
 
     print("Packing %s ..." % FOLDER_NAME)
@@ -114,9 +116,10 @@ def main():
         print("PROBLEM: zip is 95 MB or larger, remove files before uploading.")
         return 1
     if missing:
-        print("Status       : LIGHT package (engine/model missing)")
+        print("Status       : INCOMPLETE (core files missing)")
         return 2
     print("Status       : COMPLETE package, ready for Moodle Private files")
+    print("               (no AI engine/model required, works offline)")
     return 0
 
 

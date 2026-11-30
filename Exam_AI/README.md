@@ -1,9 +1,16 @@
 # Exam_AI - offline exam assistant (DSA C++ + COAL 8086)
 
-A self-contained Windows folder that answers exam questions from a **verified code vault**
-and, when the small local model is installed, adapts that code to the exact question.
+Two engines in one folder, both fully offline:
 
-Everything runs offline. Nothing is sent to the internet while answering.
+1. **`solve.py` (default, no AI).** Reads the exam question, extracts the real nodes,
+   edges and weights, runs the algorithm, prints the computed answer (route, hops,
+   distance, cycle) and writes complete compilable C++ files into `answers/`.
+2. **Verified vault (17 files).** For non-graph questions (linked list, stack, BST,
+   AVL, heap, hashing, matrix, recursion, strings, sorting, 8086 assembly) it returns
+   the matching complete answer file.
+
+The AI engine + model are now an **optional extra** (`start_ai.bat`), because a 90M
+parameter model cannot produce a full exam answer reliably.
 
 ---
 
@@ -12,7 +19,12 @@ Everything runs offline. Nothing is sent to the internet while answering.
 ```
 Exam_AI/
   START_HERE.txt          plain-language 4 step guide, read this first
-  ask.py                  FTS5 vault search + llama.cpp prompt runner
+  solve.py                THE SOLVER: parses the question, computes the answer,
+                          writes answer_N_*.cpp + ANSWER_SUMMARY.txt
+  start.bat               main entry point -> solve.py (no AI needed)
+  start_ai.bat            optional AI mode -> ask.py
+  answers/                generated answers appear here
+  ask.py                  optional AI: FTS5 search + llama.cpp runner
   start.bat               main entry point (double click)
   webui.bat               backup entry point: browser chat UI, no Python needed
   vault_only.bat/.py      zero-model fallback: pure FTS5 vault search
@@ -23,8 +35,8 @@ Exam_AI/
   selfcheck.bat/.py       pre-exam readiness check
   engine/                 llama-cli.exe, llama-server.exe, *.dll   (fetched by setup.bat)
   model/coder.gguf        Falcon-H1-Tiny-Coder-90M Q4_K_M, 68 MB   (fetched by setup.bat)
-  vault/dsa_cpp/          8 complete, compile-tested C++ answer files
-  vault/coal_asm/         4 complete 8086 (MASM/TASM, DOSBox) answer files
+  vault/dsa_cpp/          12 complete, compile-tested C++ answer files
+  vault/coal_asm/         5 complete 8086 (MASM/TASM, DOSBox) answer files
   Exam_AI.zip             this whole folder, ready for Moodle Private files
 ```
 
@@ -33,7 +45,28 @@ against the exam question.
 
 ---
 
-## 2. One-time setup (needs internet, 2-3 minutes)
+## 2. Using it (no setup at all)
+
+Double-click `start.bat`, paste the question, type `END`, press Enter.
+
+For a graph/scenario question (Need for Speed, city map, routes) the solver prints:
+
+```
+Route   : START -> OUTBACK -> MEDITERRANO -> MONOLITHIC -> LAST_RESORT -> FINISH
+Hops    : 5
+Distance: 312
+```
+
+and writes `answers\ANSWER_SUMMARY.txt` plus one `answers\answer_N_<task>.cpp` per task,
+already containing your node names and edge list. Those .cpp files compile as-is.
+
+Recognised edge formats: `0 -> 1 (32)`, `0 1 32`, `1 0 START 1 PROVING_GROUNDS 32`,
+`0,1,32`. Recognised node lists: `0: START, 1: PROVING_GROUNDS, ...`.
+
+Tasks detected automatically: fewest hops (BFS), cycle detection (WHITE/GREY/BLACK),
+shortest path (Dijkstra), DFS path with hops + distance, minimum spanning tree (Prim).
+
+## 3. Optional AI mode (needs internet, 2-3 minutes)
 
 The two binary payloads are **not** inside the zip, because they are 26 MB + 68 MB
 of prebuilt binaries. `setup.bat` fetches them once:
@@ -66,7 +99,7 @@ Manual fallback if `setup.bat` cannot download (for example on a filtered networ
 
 ---
 
-## 3. Exam usage
+## 4. AI mode usage
 
 1. Double-click **`start.bat`**.
 2. Paste the exam question or the given skeleton.
@@ -88,7 +121,7 @@ before you re-upload the zip to Moodle if you want a clean package.
 
 ---
 
-## 4. Vault coverage
+## 5. Vault coverage
 
 | # | C++ file | Covers |
 |---|---|---|
@@ -100,6 +133,10 @@ before you re-upload the zip to Moodle if you want a clean package.
 | 06 | graph_static_array_dfs_cycle | `Edge`/`Loc`/`RawEdge` static arrays, `buildCity()`, recursive `dfsFindPath()` with hops + distance, WHITE/GREY/BLACK `detectCycle()` printing the cycle path |
 | 07 | graph_weighted_dijkstra_prim | dynamic adjacency list + custom `MinHeap`, BFS, DFS, Dijkstra with path reconstruction, Prim MST |
 | 08 | sorting_searching | merge sort, quick sort, iterative + recursive binary search |
+| 09 | hash_table_linear_probing | hash table, linear probing, collision handling, delete marker |
+| 10 | matrix_operations | addition, multiplication, transpose, trace |
+| 11 | recursion_basics | factorial, Fibonacci, Tower of Hanoi, GCD, power, digit sum |
+| 12 | string_operations | length, reverse, palindrome, vowels, case change, word reverse/count |
 
 | # | Assembly file | Covers |
 |---|---|---|
@@ -107,6 +144,7 @@ before you re-upload the zip to Moodle if you want a clean package.
 | 02 | array_stats_bubble_sort | read N numbers, sum/min/max/average, bubble sort ascending, descending display |
 | 03 | strings_reverse_palindrome | `ah=0ah` buffered input, length, reverse print, palindrome test |
 | 04 | procedures_stack_recursion | `push bp` / `mov bp, sp` / `[bp+4]` stack frames, recursive factorial + Fibonacci |
+| 05 | string_case_conversion | `ah=0ah` input, ASCII case conversion both ways |
 
 C++ rules kept by every `.cpp` file in the vault: only `<iostream>` and `<string>`,
 `NULL` instead of `nullptr`, `system("pause")` before `return 0`, no extra comments
@@ -115,13 +153,15 @@ beyond the `KEYWORDS:` line. All eight files were compiled with
 
 ---
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 
 | symptom | fix |
 |---|---|
 | `python` is not recognised | install Python 3.8+ from python.org and tick **Add python.exe to PATH** |
 | `[VAULT MATCH] None found` | older builds capped the search at the first 15 words, so narrative questions missed the vault. Fixed: the search now uses every keyword with prefix matching and retries with fewer terms before giving up |
 | llama-cli sits at a `>` prompt after answering | fixed: the engine is started with `-no-cnv`, so it prints the answer and exits by itself |
+| solver says `code / theory` for a graph question | the edge lines were not recognised; use `0 -> 1 (32)` or the `sr from to weight` table exactly as printed on the paper |
+| solver says `No route found` | the edge table is incomplete or the arrows point the other way |
 | model download says `HTTP Error 404` | already handled: the script asks the HuggingFace API which GGUF files exist instead of trusting a fixed link. If it still fails, README section 2 has the manual route |
 | `llama-cli.exe` missing / `FileNotFoundError` | run `setup.bat` (engine + model are downloaded, not shipped) |
 | download blocked on a university/home network | the script also tries the `hf-mirror.com` mirror automatically |
@@ -134,7 +174,7 @@ beyond the `KEYWORDS:` line. All eight files were compiled with
 
 ---
 
-## 6. Build report for this copy
+## 7. Build report for this copy
 
 | item | status |
 |---|---|
