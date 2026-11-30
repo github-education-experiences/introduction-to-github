@@ -126,6 +126,7 @@ beyond the `KEYWORDS:` line. All eight files were compiled with
 | `sqlite3` / FTS5 error | the python.org installer always includes FTS5; a stripped Microsoft Store Python may not |
 | SmartScreen blue box on first run | More info -> Run anyway (files are unsigned free tools) |
 | `llama-server` port 8080 busy | close the previous window, then run `webui.bat` again |
+| `request (NNNN tokens) exceeds the available context size` | fixed in this build: `ask.py` uses `-c 8192`, `webui.bat` uses `-c 16384`, and very long questions are trimmed to 6000 characters. If you edit those commands yourself, never go below 8192 |
 | model prints nonsense | it is a 90M model: rely on `matched_reference.txt` for exam code, the AI text is only a hint |
 | lab PC blocks `.exe` | run from the folder itself, not from inside the browser; or use `webui.bat` |
 

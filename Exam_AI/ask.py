@@ -47,6 +47,9 @@ def main():
     question = "\n".join(lines).strip()
     if not question:
         return
+    if len(question) > 6000:
+        print("[NOTE] Question is very long, using the first 6000 characters.")
+        question = question[:6000]
 
     matches = retrieve_top(conn, question, limit=2)
     ref_path = os.path.join(BASE_DIR, "matched_reference.txt")
@@ -76,7 +79,7 @@ def main():
         "-p", prompt,
         "-n", "600",
         "--temp", "0.15",
-        "-c", "2048",
+        "-c", "8192",
         "--no-display-prompt"
     ]
 
