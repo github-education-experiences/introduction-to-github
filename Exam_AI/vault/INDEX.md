@@ -43,6 +43,12 @@ file listed, and you get the complete program with its expected console output.
 | reverse linked list, Floyd cycle, middle node, remove duplicates, nth from end, merge sorted lists | `33_linked_list_interview.cpp` |
 | open addressing: linear, quadratic, double hashing, rehashing, probe counts | `34_hash_collision_strategies.cpp` |
 | level order traversal, level by level print, spiral/zigzag, leaves, full tree check | `35_tree_level_order.cpp` |
+| adjacency matrix, M^2/M^3, walks of length k, triangle count trace(A^3)/6, in/out degree, transpose | `36_graph_matrix_powers.cpp` |
+| BFS with queue contents after every dequeue, dist/parent arrays, BFS tree, non-tree edge level differences | `37_bfs_queue_trace.cpp` |
+| DFS discovery/finish times d/f, tree/back/forward/cross edges, low values, articulation points | `38_dfs_times_lowlink.cpp` |
+| 6x6 maze, BFS distance of every cell, number of shortest routes, DFS route and visited count | `39_maze_bfs_dfs.cpp` |
+| Prim with key[]/parent[] printed each step, decrease-key count, second-best spanning tree | `40_prim_key_parent_mst.cpp` |
+| long long linked list system, duplicate ids, stable reorder by type, second largest distinct | `41_linked_bank_long_long.cpp` |
 
 ## 8086 assembly (`vault/coal_asm/`)
 
@@ -62,10 +68,16 @@ file listed, and you get the complete program with its expected console output.
 | Fibonacci series first ten terms | `12_fibonacci_series.asm` |
 | prime number check | `13_prime_check.asm` |
 | string length without library | `14_string_length.asm` |
+| first five Fibonacci numbers stored in consecutive memory | `15_fibonacci_memory_store.asm` |
+| bubble sort of roll-number digits with before/after dump | `16_bubble_sort_digits.asm` |
+| number pyramid cumulative sum (s = 11 gives 506) | `17_pyramid_cumulative_sum.asm` |
+| missing number in 1..N with duplicates, built-in duplicate removal | `18_missing_number_duplicates.asm` |
+| INT 10h service 13h, coloured text, video mode, INT 16h wait | `19_int10h_colour_text.asm` |
+| IVT hook, INT 1Ch handler, IRET, restore the old vector | `20_ivt_hook_restore.asm` |
 
 ## How the numbering works
 
-`01` to `35` (C++) and `01` to `14` (assembly) are topic order, not difficulty.
+`01` to `41` (C++) and `01` to `20` (assembly) are topic order, not difficulty.
 When two files cover the same topic, the later one is the extended version - for
 example `02_array_stats_bubble_sort.asm` also sorts, and `30_sorting_advanced.cpp`
 adds radix, counting and heap sort on top of `29_sorting_elementary.cpp`.

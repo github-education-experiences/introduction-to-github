@@ -556,6 +556,12 @@ VAULT_CPP_CASES = [
     ("reverse linked list and find middle node", "33_linked_list_interview.cpp"),
     ("hash collision quadratic probing double hashing", "34_hash_collision_strategies.cpp"),
     ("level order traversal spiral zigzag", "35_tree_level_order.cpp"),
+    ("adjacency matrix powers walks triangle count", "36_graph_matrix_powers.cpp"),
+    ("bfs queue contents after every dequeue trace", "37_bfs_queue_trace.cpp"),
+    ("dfs discovery finish time low value articulation point", "38_dfs_times_lowlink.cpp"),
+    ("maze grid bfs distances shortest routes", "39_maze_bfs_dfs.cpp"),
+    ("prim key parent arrays minimum spanning tree", "40_prim_key_parent_mst.cpp"),
+    ("long long bank transactions linked list duplicate ids", "41_linked_bank_long_long.cpp"),
 ]
 
 VAULT_ASM_CASES = [
@@ -573,6 +579,12 @@ VAULT_ASM_CASES = [
     ("8086 fibonacci series first ten terms", "12_fibonacci_series.asm"),
     ("8086 prime number check", "13_prime_check.asm"),
     ("8086 string length without library", "14_string_length.asm"),
+    ("8086 fibonacci first five stored in memory", "15_fibonacci_memory_store.asm"),
+    ("8086 bubble sort roll number digits", "16_bubble_sort_digits.asm"),
+    ("8086 number pyramid cumulative sum 506", "17_pyramid_cumulative_sum.asm"),
+    ("8086 missing number with duplicates removed", "18_missing_number_duplicates.asm"),
+    ("8086 int 10h service 13h coloured text", "19_int10h_colour_text.asm"),
+    ("8086 interrupt vector table hook and restore", "20_ivt_hook_restore.asm"),
 ]
 
 PARAPHRASE_CPP = [
@@ -588,6 +600,10 @@ PARAPHRASE_CPP = [
     ("level by level and zigzag printing of a tree", "35_tree_level_order.cpp"),
     ("edit distance and longest common subsequence table", "32_dynamic_programming.cpp"),
     ("knuth morris pratt pattern matching with failure table", "31_string_algorithms.cpp"),
+    ("queue contents after every dequeue and dist parent arrays", "37_bfs_queue_trace.cpp"),
+    ("discovery and finish time with low values for cut vertices", "38_dfs_times_lowlink.cpp"),
+    ("walk of length three counted from the adjacency matrix", "36_graph_matrix_powers.cpp"),
+    ("shortest route out of a grid maze with walls", "39_maze_bfs_dfs.cpp"),
 ]
 
 PARAPHRASE_ASM = [
@@ -599,6 +615,9 @@ PARAPHRASE_ASM = [
     ("8086 program to add five words and print the average", "06_sum_average_array.asm"),
     ("8086 code that prints the first ten terms of the series 0 1 1 2 3 5", "12_fibonacci_series.asm"),
     ("8086 code to decide whether a number is prime", "13_prime_check.asm"),
+    ("8086 bios video interrupt writing a coloured string", "19_int10h_colour_text.asm"),
+    ("8086 hooking the timer interrupt and putting the old vector back", "20_ivt_hook_restore.asm"),
+    ("8086 program that adds a pyramid of numbers up to size eleven", "17_pyramid_cumulative_sum.asm"),
 ]
 
 

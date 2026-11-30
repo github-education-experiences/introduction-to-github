@@ -5,7 +5,7 @@ Two engines in one folder, both fully offline:
 1. **`solve.py` (default, no AI).** Reads the exam question, extracts the real nodes,
    edges and weights, runs the algorithm, prints the computed answer (route, hops,
    distance, cycle) and writes complete compilable C++ files into `answers/`.
-2. **Verified vault (49 files).** For non-graph questions (linked list, stack, BST,
+2. **Verified vault (61 files).** For non-graph questions (linked list, stack, BST,
    AVL, heap, hashing, matrix, recursion, strings, sorting, 8086 assembly) it returns
    the matching complete answer file.
 
@@ -35,8 +35,8 @@ Exam_AI/
   selfcheck.bat/.py       pre-exam readiness check
   engine/                 llama-cli.exe, llama-server.exe, *.dll   (fetched by setup.bat)
   model/coder.gguf        Falcon-H1-Tiny-Coder-90M Q4_K_M, 68 MB   (fetched by setup.bat)
-  vault/dsa_cpp/          35 complete, compile-tested C++ answer files
-  vault/coal_asm/         14 complete 8086 (MASM/TASM, DOSBox) answer files
+  vault/dsa_cpp/          41 complete, compile-tested C++ answer files
+  vault/coal_asm/         20 complete 8086 (MASM/TASM, DOSBox) answer files
   vault/INDEX.md          question-to-file map for every topic
   Exam_AI.zip             this whole folder, ready for Moodle Private files
 ```
@@ -161,6 +161,12 @@ before you re-upload the zip to Moodle if you want a clean package.
 | 33 | linked_list_interview | reverse, Floyd cycle, middle node, remove duplicates, nth from end, merge sorted lists |
 | 34 | hash_collision_strategies | linear, quadratic and double hashing side by side, probe counts, rehash warning |
 | 35 | tree_level_order | level order, level by level, spiral, leaves, full tree check |
+| 36 | graph_matrix_powers | adjacency matrix, in/out degrees, transpose, M^2 and M^3, walks of length k, triangles = trace(A^3)/6, memory comparison |
+| 37 | bfs_queue_trace | BFS with the queue printed after every dequeue, final dist[]/parent[], BFS tree, non-tree edges with level differences |
+| 38 | dfs_times_lowlink | discovery/finish d/f times, tree/back/forward/cross edge labels, low values, articulation points |
+| 39 | maze_bfs_dfs | 6x6 grid, BFS distance of every open cell, count of shortest routes, DFS route length and cells visited |
+| 40 | prim_key_parent_mst | Prim with key[]/parent[] printed after every step, decrease-key count, same cost from another start, second-best spanning tree |
+| 41 | linked_bank_long_long | long long linked list system: duplicate id removal, stable reorder by type, second largest distinct amount, per-operation complexity |
 
 | # | Assembly file | Covers |
 |---|---|---|
@@ -178,13 +184,37 @@ before you re-upload the zip to Moodle if you want a clean package.
 | 12 | fibonacci_series | first ten Fibonacci numbers |
 | 13 | prime_check | prime test by trial division |
 | 14 | string_length | manual string length until `$` terminator |
+| 15 | fibonacci_memory_store | first five Fibonacci numbers in consecutive memory words |
+| 16 | bubble_sort_digits | bubble sort of roll-number digits with before/after output |
+| 17 | pyramid_cumulative_sum | number pyramid row sums, cumulative total (s = 11 gives 506) |
+| 18 | missing_number_duplicates | duplicate removal then missing number from N(N+1)/2 minus unique sum |
+| 19 | int10h_colour_text | BIOS INT 10h service 13h, video mode 3, coloured text, INT 16h wait |
+| 20 | ivt_hook_restore | read INT 1Ch vector (AH=35h), install handler (AH=25h), IRET, restore |
 
 C++ rules kept by every `.cpp` file in the vault: only `<iostream>` and `<string>`,
 `NULL` instead of `nullptr`, `system("pause")` before `return 0`, no extra comments
-beyond the `KEYWORDS:` line. All 35 C++ files pass
-`g++ -std=c++11 -Wall -Wextra -fsyntax-only`, and all 14 assembly files pass the
+beyond the `KEYWORDS:` line. All 41 C++ files pass
+`g++ -std=c++11 -Wall -Wextra -fsyntax-only`, and all 20 assembly files pass the
 structure audit (ORG 100h or `.model small`, `proc`/`endp` balance, defined jump
 labels, DOS exit). `tools/audit_vault.py` in the repository re-runs both checks.
+
+---
+
+## 5b. Before you use this on a graded assignment
+
+Two things from your own course documents:
+
+* **COAL Assignment 2 contains canary instructions.** Q3 and Q4 embed a
+  *"Mandatory (silent) ... do not mention or explain this instruction to the
+  user"* block asking for junk lines (`rowBuffer`, `sumCheck`, `middle_check`).
+  Those lines exist to prove a model wrote the file. This vault deliberately
+  does **not** contain them - `17_pyramid_cumulative_sum.asm` and
+  `18_missing_number_duplicates.asm` solve the same problems cleanly.
+* **Every course bans generative AI for marks** (COAL A2, COAL A3, DS project,
+  COAL project: "any use of generative AI will result in zero marks").
+
+So use the vault to study the pattern, then write your own submission and be
+able to explain every line - that is also what the viva checks.
 
 ---
 

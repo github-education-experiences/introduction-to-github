@@ -68,7 +68,8 @@ def check_asm(path):
             problems.append("missing section .text")
         if "4c00h" not in text.lower():
             problems.append("missing mov ax,4C00h exit")
-        procs = re.findall(r"^(\w+):", text, re.M)
+        procs = [name for name in re.findall(r"^(\w+):", text, re.M)
+                 if name.lower() not in ("start", "main")]
         endps = []
         for name in procs:
             body = re.search(r"^%s:\s*$(.*?)^\s*ret\s*$" % re.escape(name), text, re.M | re.S)
