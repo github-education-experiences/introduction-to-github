@@ -1,4 +1,4 @@
-// KEYWORDS: stack applications decimal to binary base conversion reverse string next greater element infix to prefix two stacks
+// KEYWORDS: lifo stack applications decimal to binary base conversion reverse string next greater element infix to prefix two stacks
 #include <iostream>
 #include <string>
 

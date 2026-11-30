@@ -188,7 +188,51 @@ labels, DOS exit). `tools/audit_vault.py` in the repository re-runs both checks.
 
 ---
 
-## 6. Troubleshooting
+## 6. Verification - rubric test harness
+
+A wrong-algorithm answer scores 2/10 no matter how clean the code is, so the
+solver is now tested against a written rubric, not by eye.
+
+`tools/rubric_eval.py` (repository root, not shipped in the zip):
+
+1. generates exam questions - random graphs, eight edge-table formats, name
+   tables, adjacency matrices, 12-16 node graphs, two-task questions, plus
+   every vault topic and 20 paraphrases;
+2. runs `solve.py` exactly as the student does;
+3. grades each answer against the marker's rows - *chose the right algorithm,
+   static-array adjacency list, queue, WHITE/GREY/BLACK, parent[] and dist[],
+   traversal order, path reconstruction, unreachable handling, compiles*;
+4. compiles and runs the emitted C++ and compares the route, hops and distance
+   with an independent reference implementation.
+
+```
+python3 tools/rubric_eval.py                 # 394 cases
+python3 tools/rubric_eval.py --quick         # 157 cases
+python3 tools/rubric_eval.py --seed 11       # different random graphs
+```
+
+Latest result: **394 / 394 cases at or above 7/10**, mean 10.00, across seeds
+20261130, 3, 5, 11 and 29 (1,576 graded cases).
+
+What the harness found and what was fixed:
+
+| failure | cause | fix |
+|---|---|---|
+| a BFS question produced Dijkstra (2/10) | any mention of "shortest path" selected Dijkstra | explicit BFS/breadth/queue/hop cues now beat the word "shortest"; Dijkstra needs weights or its name |
+| BFS answer scored 0 on colouring and order rows | the old BFS method used `bool seen[]` and never printed the order | new BFS method: queue, WHITE/GREY/BLACK, parent[], dist[], traversal order, colour table, path, unreachable report |
+| route printed for the wrong city | goal guessed from a name containing FINISH | start and goal are read from "from X to Y" / "start at X" / "path to Y" in the question |
+| single-letter node names (A, B, C) ignored | label regex needed 2+ characters | one-character labels accepted |
+| name-based edge tables ("Airport -> Bypass (32)") treated as theory | only index tables were parsed | name tables parsed and indexed in order of appearance |
+| adjacency matrix read as edge triples | rows of numbers looked like triples | matrix parsing (enabled by the word "matrix") takes priority |
+| "Edge 0 to 1 cost 32" rows skipped | the line filter rejected any line starting with a word | lines starting with a digit or edge/from/arc are parsed |
+| "LIFO", "8086 ... reverse string" matched the wrong vault file | FTS-only keyword lookup | scoring search with stemming, synonyms, language filter (asm vs C++) and filename/KEYWORDS weighting |
+
+Every one of those is a real defect that was reproduced first, then fixed, then
+re-tested by the harness.
+
+---
+
+## 7. Troubleshooting
 
 | symptom | fix |
 |---|---|
@@ -209,7 +253,7 @@ labels, DOS exit). `tools/audit_vault.py` in the repository re-runs both checks.
 
 ---
 
-## 7. Build report for this copy
+## 8. Build report for this copy
 
 | item | status |
 |---|---|

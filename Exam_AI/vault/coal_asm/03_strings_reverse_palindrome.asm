@@ -1,4 +1,13 @@
 ; KEYWORDS: 8086 assembly coal dosbox string reverse palindrome length buffered input 0ah characters
+; Program : read a string, print its length, reverse it, and test for palindrome.
+; Build   : masm/tasm -> strings.asm, link16 strings.obj
+; Run     : DOSBox -> strings.exe
+; Expected output:
+;   Enter a string: MADAM
+;   String length: 5
+;   Reversed string: MADAM
+;   Result: PALINDROME
+;   Press any key to exit...
 .model small
 .stack 100h
 

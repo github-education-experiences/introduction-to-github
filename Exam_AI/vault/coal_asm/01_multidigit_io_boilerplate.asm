@@ -1,4 +1,14 @@
 ; KEYWORDS: 8086 assembly coal dosbox boilerplate input output multi digit integer read_num print_num
+; Program : multi digit input/output boilerplate - read two numbers, print sum, difference, product.
+; Build   : masm/tasm -> multi.asm ; (or nasm -f obj) and link16
+; Run     : DOSBox -> multi.exe
+; Expected output:
+;   Enter first number  : 12
+;   Enter second number : 34
+;   Sum                 : 46
+;   Difference          : -22
+;   Product             : 408
+;   Program finished. Press any key...
 .model small
 .stack 100h
 

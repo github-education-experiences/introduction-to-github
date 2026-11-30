@@ -1,4 +1,12 @@
 ; KEYWORDS: 8086 assembly coal dosbox string case conversion upper lower to upper to lower ascii 0ah characters
+; Program : read a string and print it in UPPER case and in lower case.
+; Build   : masm/tasm -> case.asm, link16 case.obj
+; Run     : DOSBox -> case.exe
+; Expected output:
+;   Enter a string: Hello World
+;   In UPPER case : HELLO WORLD
+;   In lower case : hello world
+;   Press any key to exit...
 .model small
 .stack 100h
 

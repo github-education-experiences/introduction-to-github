@@ -1,4 +1,4 @@
-// KEYWORDS: stack queue circular queue infix postfix prefix balanced parentheses brackets expression evaluation
+// KEYWORDS: stack queue circular queue infix postfix prefix balanced parentheses brackets expression evaluation lifo fifo linked stack push pop peek enqueue dequeue array stack dynamic memory
 #include <iostream>
 #include <string>
 

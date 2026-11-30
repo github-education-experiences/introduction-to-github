@@ -1,4 +1,14 @@
 ; KEYWORDS: 8086 assembly coal dosbox proc endp stack frame bp recursion factorial fibonacci
+; Program : procedures with a real stack frame (push bp / mov bp, sp / [bp+4]) and
+;           recursion - factorial and fibonacci.
+; Build   : masm/tasm -> recur.asm, link16 recur.obj
+; Run     : DOSBox -> recur.exe
+; Expected output:
+;   Enter n for factorial (0-8): 5
+;   Factorial = 120
+;   Enter n for fibonacci (0-20): 8
+;   Fibonacci = 21
+;   Press any key to exit...
 .model small
 .stack 100h
 

@@ -1,4 +1,21 @@
 ; KEYWORDS: 8086 assembly coal dosbox array sum max min average bubble sort ascending descending multi digit
+; Program : read N numbers, print sum, minimum, maximum, average, then bubble sort
+;           ascending and descending.
+; Build   : masm/tasm -> array.asm, link16 array.obj
+; Run     : DOSBox -> array.exe
+; Expected output:
+;   How many numbers (1-20): 5
+;   Enter number: 9
+;   Enter number: 3
+;   Enter number: 7
+;   Enter number: 1
+;   Enter number: 5
+;   Sum     : 25
+;   Minimum : 1
+;   Maximum : 9
+;   Average : 5
+;   Ascending  : 1 3 5 7 9
+;   Descending : 9 7 5 3 1
 .model small
 .stack 100h
 

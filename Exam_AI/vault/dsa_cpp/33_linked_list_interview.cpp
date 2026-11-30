@@ -1,4 +1,4 @@
-// KEYWORDS: linked list reverse cycle detection floyd tortoise hare middle node merge sorted lists remove duplicates nth from end
+// KEYWORDS: linked list loop cycle detection middle node reverse floyd tortoise hare middle node merge sorted lists remove duplicates nth from end
 #include <iostream>
 #include <string>
 

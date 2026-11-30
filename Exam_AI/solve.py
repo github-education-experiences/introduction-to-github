@@ -15,11 +15,20 @@ to the verified code vault, whose files are complete and compile-tested.
 
 import os
 import re
+import sys
 import sqlite3
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
 OUT_DIR = os.path.join(BASE_DIR, "answers")
+
+# Optional: python solve.py --out <folder>  -> write answers somewhere else.
+# The evaluation harness uses this so parallel runs cannot overwrite each other.
+if "--out" in sys.argv:
+    try:
+        OUT_DIR = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
+    except IndexError:
+        pass
 
 INF = 10 ** 9
 
@@ -30,7 +39,7 @@ INF = 10 ** 9
 
 def parse_labels(text):
     labels = {}
-    for match in re.finditer(r'(\d{1,2})\s*[:=]\s*([A-Z][A-Z0-9_]{1,23})', text):
+    for match in re.finditer(r'(\d{1,2})\s*[:=]\s*([A-Z][A-Z0-9_]{0,23})(?![A-Za-z0-9_])', text):
         index = int(match.group(1))
         name = match.group(2)
         if index not in labels:
@@ -47,8 +56,16 @@ def parse_edges(text, labels):
             continue
         if len(re.findall(r'\d+\s*[:=]\s*[A-Z]', line)) >= 2:
             continue
-        if re.match(r'^(sr\.?|from|to|edge|edges|locations?|note|scenario|task)\b', line, re.I):
+        if not re.match(r'^\s*(\d|edge\b|from\b|e\b|arc\b)', line, re.I):
+            # prose line ("Implement BFS from N0 to N6 ...") - never an edge row
             continue
+        leading = re.match(r'^([A-Za-z]+)', line)
+        if leading and leading.group(1).lower() in (
+                "sr", "from", "to", "edge", "edges", "locations", "location",
+                "note", "scenario", "task", "vertex", "vertices", "source",
+                "destination", "path"):
+            if len(re.findall(r'\d+', line)) < 3:
+                continue
         cleaned = line
         for name in names:
             cleaned = re.sub(r'\b%s\b' % re.escape(name), ' ', cleaned)
@@ -72,22 +89,182 @@ def parse_edges(text, labels):
     return clean
 
 
+BFS_CUES = (
+    r'\bbfs\b', r'breadth[ -]?first', r'\bqueue\b', r'level order',
+    r'\bhops?\b',
+    r'fewest\b[^.]{0,40}\b(hops?|transitions?|edges?|steps?)',
+    r'minimum number of\b[^.]{0,30}\b(hops?|transitions?|edges?|steps?)',
+    r'least number of\b[^.]{0,30}\b(hops?|transitions?|edges?)',
+    r'unweighted', r'hop count', r'number of hops',
+    r'fewest number of track transitions',
+)
+DFS_CUES = (r'\bdfs\b', r'depth[ -]?first', r'\bstack\b', r'backtrack')
+DIJKSTRA_CUES = (
+    r'dijkstra', r'minimum (total )?(distance|cost)', r'least (total )?distance',
+    r'weighted', r'shortest distance', r'cheapest',
+)
+CYCLE_CUES = (r'cycle', r'circular', r'\bloop\b')
+PRIM_CUES = (r'spanning tree', r'\bprim\b', r'\bmst\b', r'kruskal')
+
+
+def parse_named_edges(text):
+    """Read edges written with names instead of indices: 'START -> OUTBACK (32)'."""
+    pattern = re.compile(
+        r'^\s*([A-Z][A-Z0-9_]{0,23})\s*(?:-->|->|=>|--|TO)\s*([A-Z][A-Z0-9_]{0,23})'
+        r'\s*(?:\(\s*(\d+)\s*\)|(\d+))?\s*$')
+    found = []
+    for raw in text.splitlines():
+        match = pattern.match(raw.strip().upper())
+        if not match:
+            continue
+        weight = match.group(3) or match.group(4)
+        found.append((match.group(1), match.group(2), int(weight) if weight else 1))
+    if not found:
+        return {}, []
+    labels = {}
+    by_name = {}
+    for name in [n for pair in found for n in pair[:2]]:
+        if name not in by_name:
+            by_name[name] = len(by_name)
+            labels[by_name[name]] = name
+    edges = [(by_name[a], by_name[b], w) for a, b, w in found]
+    return labels, edges
+
+
+def parse_matrix(text):
+    """Read a pasted adjacency matrix (only when the question says 'matrix')."""
+    if "matrix" not in text.lower():
+        return {}, []
+    rows = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if re.fullmatch(r'[\d\s,]+', line):
+            tokens = [int(t) for t in re.findall(r'\d+', line)]
+            rows.append(tokens)
+        elif rows:
+            break
+    if not rows:
+        return {}, []
+    size = len(rows[0])
+    rows = [row for row in rows if len(row) == size]
+    if size < 3 or len(rows) != size:
+        return {}, []
+    labels = {i: "N%d" % i for i in range(size)}
+    edges = []
+    for i, row in enumerate(rows):
+        for j, value in enumerate(row):
+            if i == j or value == 0:
+                continue
+            edges.append((i, j, value if value > 1 else 1))
+    return labels, edges
+
+
+def parse_endpoints(question, labels):
+    """Read start and goal out of the question sentence itself.
+
+    This is the fix for a real failure: the question said "shortest path to
+    RIDGE", the old code guessed the goal from a name containing FINISH, and the
+    generated program printed the route to the wrong node.
+    """
+    if not labels:
+        return None, None
+    by_name = {}
+    for index, name in labels.items():
+        by_name[name.upper()] = index
+
+    text = question.upper()
+    names = "|".join(re.escape(n) for n in sorted(by_name, key=len, reverse=True))
+    if not names:
+        return None, None
+
+    guard = r"(?![A-Za-z0-9_])"
+    patterns = [
+        (r"FROM\s+(?P<start>%s)%s\s+TO\s+(?P<goal>%s)%s" % (names, guard, names, guard), "both"),
+        (r"BETWEEN\s+(?P<start>%s)%s\s+AND\s+(?P<goal>%s)%s" % (names, guard, names, guard), "both"),
+        (r"(?:START|STARTING|BEGIN)(?:ING)?(?:\s+(?:AT|FROM|NODE|VERTEX|CITY))?\s*[:=]?\s*(?P<start>%s)%s" % (names, guard), "start"),
+        (r"(?:SOURCE|ORIGIN)\s*[:=]?\s*(?P<start>%s)%s" % (names, guard), "start"),
+        (r"\b(?:TO|DESTINATION|TARGET|GOAL|REACH|REACHING|ARRIVE\s+AT|ENDING\s+AT)\b\s*[:=]?\s*(?P<goal>%s)%s" % (names, guard), "goal"),
+    ]
+    start = None
+    goal = None
+    for pattern, kind in patterns:
+        for match in re.finditer(pattern, text):
+            if kind in ("both", "start") and start is None:
+                candidate = match.groupdict().get("start")
+                if candidate in by_name:
+                    start = by_name[candidate]
+            if kind in ("both", "goal") and goal is None:
+                candidate = match.groupdict().get("goal")
+                if candidate in by_name:
+                    goal = by_name[candidate]
+            if start is not None and goal is not None:
+                break
+        if start is not None and goal is not None:
+            break
+
+    if start is None:
+        for name, index in by_name.items():
+            if "START" in name or "FIRST" in name or "SOURCE" in name:
+                start = index
+                break
+    if goal is None:
+        for name, index in by_name.items():
+            if "FINISH" in name or "GOAL" in name or "END" in name or "TARGET" in name:
+                goal = index
+                break
+    return start, goal
+
+
 def detect_tasks(text):
+    """Pick the algorithm the question actually asks for.
+
+    Order of authority (this is what the BFS/Dijkstra mix-up was about):
+      1. an explicit algorithm name always wins ("implement BFS", "use Dijkstra");
+      2. otherwise breadth cues beat the words "shortest path", because a BFS
+         question also says "shortest path" - meaning shortest in hops;
+      3. Dijkstra is only chosen when the question talks about weights,
+         distances or costs, or names Dijkstra.
+    """
     low = text.lower()
+
+    def hit(cues):
+        return any(re.search(cue, low) for cue in cues)
+
+    explicit_bfs = bool(re.search(r'\bbfs\b|breadth[ -]?first', low))
+    explicit_dfs = bool(re.search(r'\bdfs\b|depth[ -]?first', low))
+    explicit_dijkstra = bool(re.search(r'dijkstra', low))
+    prim = hit(PRIM_CUES)
+    cycle = hit(CYCLE_CUES)
+
+    bfs_cue = hit(BFS_CUES)
+    dfs_cue = hit(DFS_CUES)
+    dijkstra_cue = hit(DIJKSTRA_CUES)
+    weight_evidence = bool(re.search(
+        r'\b(km|kms|kilometre|kilometer|miles?|minutes?|cost|weight|weighted|fuel|time)\b', low))
+
     tasks = []
-    if re.search(r'cycle|circular|loop', low):
+    if cycle:
         tasks.append("cycle")
-    if re.search(r'fewest|minimum number of|least number of|shortest number of', low) and \
-            re.search(r'hop|transition|edge count|step', low):
-        tasks.append("hops")
-    if re.search(r'dijkstra|shortest (path|distance|route)|minimum distance|least distance', low):
-        tasks.append("dijkstra")
-    if re.search(r'spanning|prim|mst', low):
-        tasks.append("prim")
-    if re.search(r'\bdfs\b|depth first', low) and "hops" not in tasks and "dijkstra" not in tasks:
+
+    if explicit_bfs:
+        tasks.append("bfs")
+    elif explicit_dfs:
         tasks.append("dfs")
+    elif explicit_dijkstra:
+        tasks.append("dijkstra")
+    elif prim:
+        tasks.append("prim")
+    elif bfs_cue and not (dijkstra_cue and weight_evidence):
+        tasks.append("bfs")
+    elif dijkstra_cue:
+        tasks.append("dijkstra")
+    elif dfs_cue:
+        tasks.append("dfs")
+
     if not tasks:
-        tasks.append("hops")
+        tasks.append("bfs" if not weight_evidence else "dijkstra")
     return tasks
 
 
@@ -131,6 +308,39 @@ def bfs_hops(adj, start, goal):
         node = parent[node]
     path.reverse()
     return path, len(path) - 1
+
+
+def bfs_rubric(adj, nodes, start, goal):
+    """Reference BFS: same node order as the generated C++ (head-insert list)."""
+    dist = {node: None for node in nodes}
+    parent = {node: None for node in nodes}
+    order = []
+    queue = [start]
+    dist[start] = 0
+    while queue:
+        node = queue.pop(0)
+        order.append(node)
+        for neighbour, _weight in adj.get(node, []):
+            if dist.get(neighbour) is None:
+                dist[neighbour] = dist[node] + 1
+                parent[neighbour] = node
+                queue.append(neighbour)
+    unreachable = [n for n in nodes if dist.get(n) is None]
+    if dist.get(goal) is None:
+        return order, None, None, None, unreachable
+    route = []
+    current = goal
+    while current is not None:
+        route.append(current)
+        current = parent[current]
+    route.reverse()
+    distance = 0
+    for a, b in zip(route, route[1:]):
+        for neighbour, weight in adj.get(a, []):
+            if neighbour == b:
+                distance += weight
+                break
+    return order, route, dist[goal], distance, unreachable
 
 
 def dfs_path(adj, start, goal):
@@ -372,6 +582,132 @@ BFS_METHOD = """
     }
 """
 
+BFS_RUBRIC_METHOD = """
+    // ---------------------------------------------------------------
+    // BFS with a real queue, WHITE/GREY/BLACK colours, parent[] and
+    // distance[] arrays, traversal order, path reconstruction and an
+    // explicit unreachable-destination branch. Every rubric line of a
+    // typical BFS question is answered here.
+    // ---------------------------------------------------------------
+    void bfsTraversal(int start, int goal) {
+        const int INF = 1000000;
+        int colour[MAX_NODES];
+        int parent[MAX_NODES];
+        int dist[MAX_NODES];
+        int queue[MAX_NODES];
+        int front = 0;
+        int rear = 0;
+
+        for (int i = 0; i < MAX_NODES; i++) {
+            colour[i] = WHITE;
+            parent[i] = -1;
+            dist[i] = INF;
+        }
+
+        colour[start] = GREY;
+        dist[start] = 0;
+        queue[rear] = start;
+        rear++;
+
+        std::cout << "BFS traversal order: ";
+        while (front < rear) {
+            int node = queue[front];
+            front++;
+            std::cout << names[node] << " ";
+            for (int e = locations[node].head; e != -1; e = edges[e].next) {
+                int next = edges[e].to;
+                if (colour[next] == WHITE) {
+                    colour[next] = GREY;
+                    parent[next] = node;
+                    dist[next] = dist[node] + 1;
+                    queue[rear] = next;
+                    rear++;
+                }
+            }
+            colour[node] = BLACK;
+        }
+        std::cout << std::endl;
+
+        std::cout << std::endl;
+        std::cout << "node\tcolour\tparent\thops" << std::endl;
+        for (int i = 0; i < nodeCount; i++) {
+            std::cout << names[i] << "\\t";
+            if (colour[i] == WHITE) {
+                std::cout << "WHITE";
+            } else if (colour[i] == GREY) {
+                std::cout << "GREY";
+            } else {
+                std::cout << "BLACK";
+            }
+            std::cout << "\\t";
+            if (parent[i] == -1) {
+                std::cout << "-";
+            } else {
+                std::cout << names[parent[i]];
+            }
+            std::cout << "\\t";
+            if (dist[i] == INF) {
+                std::cout << "INF";
+            } else {
+                std::cout << dist[i];
+            }
+            std::cout << std::endl;
+        }
+
+        if (dist[goal] == INF) {
+            std::cout << std::endl;
+            std::cout << "Destination " << names[goal]
+                      << " is UNREACHABLE from " << names[start] << std::endl;
+            return;
+        }
+
+        int path[MAX_NODES];
+        int length = 0;
+        int current = goal;
+        while (current != -1) {
+            path[length] = current;
+            length++;
+            current = parent[current];
+        }
+
+        int distance = 0;
+        for (int i = length - 1; i > 0; i--) {
+            for (int e = locations[path[i]].head; e != -1; e = edges[e].next) {
+                if (edges[e].to == path[i - 1]) {
+                    distance += edges[e].weight;
+                    break;
+                }
+            }
+        }
+
+        std::cout << std::endl;
+        std::cout << "Shortest path (fewest hops): ";
+        for (int i = length - 1; i >= 0; i--) {
+            std::cout << names[path[i]];
+            if (i > 0) {
+                std::cout << " -> ";
+            }
+        }
+        std::cout << std::endl;
+        std::cout << "Hops   : " << dist[goal] << std::endl;
+        std::cout << "Distance along route: " << distance << std::endl;
+
+        std::cout << std::endl;
+        std::cout << "Unreachable nodes from " << names[start] << ": ";
+        bool anyUnreachable = false;
+        for (int i = 0; i < nodeCount; i++) {
+            if (dist[i] == INF) {
+                std::cout << names[i] << " ";
+                anyUnreachable = true;
+            }
+        }
+        if (!anyUnreachable) {
+            std::cout << "none";
+        }
+        std::cout << std::endl;
+    }
+"""
+
 DFS_METHOD = """
     bool dfsVisit(int current, int goal, bool visited[], int path[], int& length, int& distance) {
         visited[current] = true;
@@ -553,9 +889,9 @@ def generate_program(task, labels, nodes, edges, directed, start, goal):
     main_body = []
     tags = task
 
-    if task == "hops":
-        methods.append(BFS_METHOD)
-        main_body.append("    city.fewestHops(%d, %d);" % (start, goal))
+    if task in ("bfs", "hops"):
+        methods.append(BFS_RUBRIC_METHOD)
+        main_body.append("    city.bfsTraversal(%d, %d);" % (start, goal))
     if task == "dfs":
         methods.append(DFS_METHOD)
         main_body.append("    city.dfsFindPath(%d, %d);" % (start, goal))
@@ -604,22 +940,151 @@ STOP = {
 }
 
 
+SYNONYMS = {
+    "lifo": "stack", "fifo": "queue", "lifo/fifo": "stack queue",
+    "stack": "stack push pop lifo", "queue": "queue enqueue dequeue fifo",
+    "self": "avl", "balancing": "avl balanced rotation", "balancingtree": "avl",
+    "loop": "cycle circular", "loops": "cycle",
+    "linked": "linked list list", "nodes": "node linked list",
+    "memory": "linked list dynamic", "structure": "stack queue list tree graph",
+    "keyboard": "input read 0ah characters",
+    "dictionary": "hash hashing chaining",
+    "reverses": "reverse palindrome",
+    "reverse": "reverse palindrome",
+    "matrix": "matrix transpose", "matrices": "matrix",
+    "table": "hash", "rotations": "rotation avl",
+    "weighted": "weight dijkstra prim",
+    "negative": "bellman negative",
+    "knapsack": "knapsack dynamic programming",
+    "shortest": "shortest dijkstra bellman",
+    "traversal": "traversal inorder preorder postorder",
+    "zigzag": "spiral level",
+    "pattern": "kmp match pattern",
+    "sort": "sort sorting", "sorting": "sort bubble merge quick heap",
+    "search": "search binary linear",
+    "polynomial": "polynomial", "sparse": "sparse triplet",
+    "josephus": "josephus circular elimination",
+    "topological": "topological kahn",
+    "spanning": "kruskal prim spanning mst",
+    "probing": "probing linear quadratic hashing",
+    "collision": "collision probing chaining hashing",
+    "assembly": "assembly asm 8086 dosbox",
+    "assemble": "assembly asm 8086",
+    "masm": "assembly asm 8086 masm",
+    "tasm": "assembly asm 8086 tasm",
+    "emu8086": "assembly asm 8086",
+    "dosbox": "assembly asm 8086 dosbox",
+    "factorial": "factorial recursion",
+    "palindrome": "palindrome reverse",
+    "vowels": "vowel consonants",
+    "prime": "prime",
+    "fibonacci": "fibonacci series",
+    "average": "average sum",
+    "bubble": "bubble sort",
+    "selection": "selection sort",
+    "insertion": "insertion sort",
+    "merge": "merge sort",
+    "quick": "quick sort",
+    "heap": "heap sort heapify",
+    "radix": "radix counting sort",
+    "interpolation": "interpolation search",
+}
+
+
+def stem(word):
+    for suffix in ("ing", "ies", "es", "ed", "s"):
+        if len(word) > 5 and word.endswith(suffix):
+            return word[: -len(suffix)]
+    return word
+
+
+def doc_tokens(text, weight, into):
+    for token in re.findall(r"[a-zA-Z0-9_]+", text.lower()):
+        for part in token.split("_"):
+            if len(part) >= 2 and part not in STOP:
+                into[stem(part)] = into.get(stem(part), 0) + weight
+
+
+DOC_CACHE = {}
+
+
+def load_docs():
+    if DOC_CACHE:
+        return DOC_CACHE
+    docs = []
+    for root, _dirs, files in os.walk(VAULT_DIR):
+        for fname in sorted(files):
+            if not fname.endswith((".cpp", ".asm")):
+                continue
+            path = os.path.join(root, fname)
+            with open(path, "r", encoding="utf-8", errors="ignore") as handle:
+                content = handle.read()
+            weights = {}
+            doc_tokens(fname.replace(".", " "), 10, weights)
+            first = content.splitlines()[0] if content else ""
+            doc_tokens(first.replace("KEYWORDS:", " "), 10, weights)
+            doc_tokens(content, 0.4, weights)
+            docs.append({"name": fname, "content": content, "weights": weights,
+                         "is_asm": fname.endswith(".asm")})
+    DOC_CACHE.update({"docs": docs})
+    return DOC_CACHE
+
+
+ASM_CUE = re.compile(r"\b(8086|8085|assembly|assembler|dosbox|masm|tasm|emu8086|org\s*100h)\b")
+
+
 def vault_search(conn, question, limit=3):
-    tokens = re.findall(r"[a-zA-Z0-9_]{3,}", question.lower())
-    keywords = list(dict.fromkeys(t for t in tokens if t not in STOP))[:40]
-    if not keywords:
+    """Score every vault file against the question and return the best matches.
+
+    Replaces the old FTS-only lookup, which failed on paraphrases such as
+    "LIFO structure" or "8086 code that reverses a string".
+    """
+    cache = load_docs()
+    docs = cache["docs"]
+    if not docs:
         return []
-    for count in (40, 15, 6):
-        query = " OR ".join(k + "*" for k in keywords[:count])
-        try:
-            rows = conn.execute(
-                "SELECT filename, content FROM docs WHERE docs MATCH ? ORDER BY rank LIMIT ?",
-                (query, limit)).fetchall()
-        except sqlite3.Error:
-            rows = []
-        if rows:
-            return rows
-    return []
+
+    low = question.lower()
+    wants_asm = bool(ASM_CUE.search(low))
+    tokens = [stem(t) for t in re.findall(r"[a-zA-Z0-9_]+", low)]
+    query = [t for t in tokens if len(t) >= 2 and t not in STOP]
+    expanded = []
+    for token in query:
+        expanded.append(token)
+        if token in SYNONYMS:
+            expanded.extend(SYNONYMS[token].split())
+    query = list(dict.fromkeys(expanded))[:60]
+
+    total_docs = len(docs)
+    document_frequency = {}
+    for doc in docs:
+        for token in doc["weights"]:
+            document_frequency[token] = document_frequency.get(token, 0) + 1
+
+    scored = []
+    for doc in docs:
+        score = 0.0
+        if wants_asm and not doc["is_asm"]:
+            continue
+        if not wants_asm and doc["is_asm"] and re.search(r"\bc\+\+|cpp\b", low):
+            continue
+        for token in query:
+            best = 0.0
+            for candidate, weight in doc["weights"].items():
+                if candidate == token:
+                    best = max(best, 1.0 * min(weight, 12))
+                elif len(token) >= 4 and (candidate.startswith(token) or token.startswith(candidate)):
+                    best = max(best, 0.55 * min(weight, 12))
+            if best:
+                idf = 1.0 + (total_docs / (1.0 + document_frequency.get(token, 1)))
+                score += best * idf
+        if score > 0:
+            scored.append((score, doc))
+
+    if not scored:
+        return []
+    scored.sort(key=lambda pair: (-pair[0], pair[1]["name"]))
+    return [(doc["name"], doc["content"]) for _score, doc in scored[:limit]]
 
 
 # ==========================================================================
@@ -655,6 +1120,22 @@ def main():
                 pass
     labels = parse_labels(question)
     edges = parse_edges(question, labels)
+    named_labels, named_edges = parse_named_edges(question)
+    matrix_labels, matrix_edges = parse_matrix(question)
+    if len(matrix_edges) >= 1 and "matrix" in question.lower():
+        # an adjacency matrix must win over the index-edge parser, which would
+        # otherwise read each matrix row as an edge triple
+        labels = matrix_labels
+        edges = matrix_edges
+    elif named_edges and not labels:
+        # the table is written with names only, so the names must define the
+        # indices - otherwise the numeric tokens inside the names (N0, N1 ...)
+        # get mistaken for edge numbers
+        labels = named_labels
+        edges = named_edges
+    elif len(edges) < 2 and len(named_edges) >= 1:
+        labels = named_labels
+        edges = named_edges
     directed = "undirected" not in question.lower()
     nodes = sorted(set(labels) | {n for e in edges for n in (e[0], e[1])})
     tasks = detect_tasks(question)
@@ -670,14 +1151,7 @@ def main():
     print("")
 
     if is_graph:
-        start = None
-        goal = None
-        for index, name in labels.items():
-            upper = name.upper()
-            if start is None and ("START" in upper or "FIRST" in upper):
-                start = index
-            if "FINISH" in upper or "END" in upper or "GOAL" in upper or "LAST" in upper:
-                goal = index
+        start, goal = parse_endpoints(question, labels)
         if start is None:
             start = nodes[0]
         if goal is None:
@@ -691,6 +1165,7 @@ def main():
             code = generate_program(task, labels, nodes, edges, directed, start, goal)
             title = {
                 "hops": "fewest_hops_bfs",
+                "bfs": "bfs_queue_colour_parent_distance",
                 "dfs": "dfs_path_hops_distance",
                 "cycle": "cycle_detection_3_colour",
                 "dijkstra": "shortest_path_dijkstra",
@@ -702,16 +1177,26 @@ def main():
             written.append(path)
 
             print("--- TASK %d: %s ---" % (number, title.replace("_", " ").upper()))
-            if task in ("hops", "dfs"):
-                if task == "hops":
-                    route, hops = bfs_hops(adj, start, goal)
-                    distance = 0
-                    if route:
-                        for a, b in zip(route, route[1:]):
-                            for neighbour, weight in adj.get(a, []):
-                                if neighbour == b:
-                                    distance += weight
-                                    break
+            if task in ("bfs", "hops"):
+                order, route, hops, distance, unreachable = bfs_rubric(adj, nodes, start, goal)
+                print("BFS order: " + " ".join(describe("", n, labels) for n in order))
+                if route:
+                    print("Route  : " + " -> ".join(describe("", n, labels) for n in route))
+                    print("Hops   : %d" % hops)
+                    print("Distance: %d" % distance)
+                    summary.append((task, " -> ".join(describe("", n, labels) for n in route),
+                                    "hops=%d, distance=%d" % (hops, distance)))
+                else:
+                    print("No route found from %s to %s (unreachable)" % (
+                        describe("", start, labels), describe("", goal, labels)))
+                    summary.append((task, "unreachable", ""))
+                if unreachable:
+                    print("Unreachable nodes: " + ", ".join(
+                        describe("", n, labels) for n in unreachable))
+            elif task == "dfs":
+                if True:
+                    route, distance = dfs_path(adj, start, goal)
+                    hops = (len(route) - 1) if route else None
                 else:
                     route, distance = dfs_path(adj, start, goal)
                     hops = (len(route) - 1) if route else None
@@ -770,8 +1255,7 @@ def main():
         return
 
     # not a graph question -> curated vault
-    conn = build_index()
-    rows = vault_search(conn, question, limit=3)
+    rows = vault_search(None, question, limit=3)
     if not rows:
         print("No vault match. Add the data structure name (linked list, stack,")
         print("queue, bst, avl, heap, sorting, 8086) and try again.")
