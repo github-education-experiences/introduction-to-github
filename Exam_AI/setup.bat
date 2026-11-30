@@ -4,29 +4,35 @@ cls
 echo ==========================================================
 echo   Exam_AI - AUTOMATIC SETUP  (one double click)
 echo ==========================================================
-echo   This downloads the AI engine (26 MB) and the AI model
-echo   (68 MB), then packs Exam_AI.zip ready for Moodle.
-echo   It needs internet. It takes about 3 to 5 minutes.
+echo   Downloads the AI engine (26 MB) and a small coder model
+echo   (about 68 MB), then packs Exam_AI.zip for Moodle.
+echo   Needs internet. Takes about 3 to 5 minutes.
 echo ==========================================================
 echo.
 
-python --version >nul 2>&1
-if errorlevel 1 goto nopython
+set PY=python
+%PY% --version >nul 2>&1
+if not errorlevel 1 goto havepython
+set PY=py
+%PY% --version >nul 2>&1
+if not errorlevel 1 goto havepython
+goto nopython
 
-python setup_downloads.py
+:havepython
+%PY% setup_downloads.py
 if errorlevel 1 goto failed
 
 echo.
 echo ----------------------------------------------------------
 echo   Step 2 of 3: checking the installation
 echo ----------------------------------------------------------
-python selfcheck.py
+%PY% selfcheck.py
 
 echo.
 echo ----------------------------------------------------------
 echo   Step 3 of 3: building Exam_AI.zip for Moodle
 echo ----------------------------------------------------------
-python make_zip.py
+%PY% make_zip.py
 if errorlevel 1 goto zipwarn
 
 echo.
@@ -49,10 +55,14 @@ echo.
 echo ==========================================================
 echo   SETUP DID NOT FINISH
 echo ==========================================================
-echo   Usually this means the internet dropped, or the
-echo   downloads are blocked on this network.
-echo   Run setup.bat again. If it keeps failing, open README.md
-echo   section 2 and download the two files by hand.
+echo   The engine may already be fine - running setup.bat again
+echo   only re-downloads what is still missing.
+echo.
+echo   If the model download keeps failing, do this by hand:
+echo     1. open  https://huggingface.co/models?search=Falcon-H1-Tiny-Coder
+echo     2. open the GGUF repository and download the Q4_K_M file
+echo     3. rename it to  coder.gguf  and put it in the model folder
+echo     4. run setup.bat again
 echo ==========================================================
 pause
 exit /b 1

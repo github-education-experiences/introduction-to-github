@@ -120,7 +120,9 @@ beyond the `KEYWORDS:` line. All eight files were compiled with
 | symptom | fix |
 |---|---|
 | `python` is not recognised | install Python 3.8+ from python.org and tick **Add python.exe to PATH** |
+| model download says `HTTP Error 404` | already handled: the script asks the HuggingFace API which GGUF files exist instead of trusting a fixed link. If it still fails, README section 2 has the manual route |
 | `llama-cli.exe` missing / `FileNotFoundError` | run `setup.bat` (engine + model are downloaded, not shipped) |
+| download blocked on a university/home network | the script also tries the `hf-mirror.com` mirror automatically |
 | `sqlite3` / FTS5 error | the python.org installer always includes FTS5; a stripped Microsoft Store Python may not |
 | SmartScreen blue box on first run | More info -> Run anyway (files are unsigned free tools) |
 | `llama-server` port 8080 busy | close the previous window, then run `webui.bat` again |
