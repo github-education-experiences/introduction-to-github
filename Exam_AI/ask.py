@@ -1,0 +1,100 @@
+import os
+import re
+import sqlite3
+import subprocess
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VAULT_DIR = os.path.join(BASE_DIR, "vault")
+LLAMA_CLI = os.path.join(BASE_DIR, "engine", "llama-cli.exe")
+MODEL_PATH = os.path.join(BASE_DIR, "model", "coder.gguf")
+
+def build_index():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE VIRTUAL TABLE docs USING fts5(filename, content)")
+    for root, _, files in os.walk(VAULT_DIR):
+        for fname in files:
+            if fname.endswith((".cpp", ".h", ".asm", ".txt", ".md")):
+                fpath = os.path.join(root, fname)
+                with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
+                    conn.execute("INSERT INTO docs VALUES (?, ?)", (fname, f.read()))
+    return conn
+
+def retrieve_top(conn, question, limit=2):
+    tokens = re.findall(r"[a-zA-Z0-9_]{3,}", question.lower())
+    stop = {
+        "the", "and", "for", "with", "that", "from", "your", "use",
+        "using", "write", "program", "implement", "given", "code", "find"
+    }
+    keywords = list(dict.fromkeys(t for t in tokens if t not in stop))[:15]
+    if not keywords:
+        return []
+    fts_query = " OR ".join(keywords)
+    return conn.execute(
+        "SELECT filename, content FROM docs WHERE docs MATCH ? ORDER BY rank LIMIT ?",
+        (fts_query, limit)
+    ).fetchall()
+
+def main():
+    conn = build_index()
+    print("=== OFFLINE EXAM AI + VAULT READY ===")
+    print("Paste exam question or skeleton (type END on a new line):\n")
+    lines = []
+    while True:
+        line = input()
+        if line.strip() == "END":
+            break
+        lines.append(line)
+    question = "\n".join(lines).strip()
+    if not question:
+        return
+
+    matches = retrieve_top(conn, question, limit=2)
+    ref_path = os.path.join(BASE_DIR, "matched_reference.txt")
+    context_snippet = ""
+
+    if matches:
+        with open(ref_path, "w", encoding="utf-8") as f:
+            for idx, (fname, content) in enumerate(matches, 1):
+                print(f"[VAULT MATCH #{idx}] {fname}")
+                f.write(f"=== MATCH #{idx}: {fname} ===\n{content}\n\n")
+        print(f"Saved full verified code to: {ref_path}\n")
+        context_snippet = matches[0][1][:1600]
+    else:
+        print("[VAULT MATCH] None found.\n")
+
+    prompt = (
+        f"### Verified Reference:\n{context_snippet}\n\n"
+        f"### Exam Problem:\n{question}\n\n"
+        f"### Complete Solution:\n"
+    )
+
+    out_path = os.path.join(BASE_DIR, "ai_output.txt")
+    print("[GENERATING AI RESPONSE...]\n")
+    cmd = [
+        LLAMA_CLI,
+        "-m", MODEL_PATH,
+        "-p", prompt,
+        "-n", "600",
+        "--temp", "0.15",
+        "-c", "2048",
+        "--no-display-prompt"
+    ]
+
+    with open(out_path, "w", encoding="utf-8") as out_file:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace"
+        )
+        for ch in iter(lambda: proc.stdout.read(1), ""):
+            print(ch, end="", flush=True)
+            out_file.write(ch)
+        proc.wait()
+
+    print(f"\n\n[DONE] AI output also saved to: {out_path}")
+
+if __name__ == "__main__":
+    main()
