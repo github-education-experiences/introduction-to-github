@@ -43,6 +43,8 @@ def main():
 
     check("vault/INDEX.md (question map)", os.path.exists(os.path.join(VAULT_DIR, "INDEX.md")))
     check("solve.py (main solver)", os.path.exists(os.path.join(BASE_DIR, "solve.py")))
+    check("specgen.py (scope-limited generator)",
+          os.path.exists(os.path.join(BASE_DIR, "specgen.py")))
     check("start.bat", os.path.exists(os.path.join(BASE_DIR, "start.bat")))
     check("vault_only.bat", os.path.exists(os.path.join(BASE_DIR, "vault_only.bat")))
 

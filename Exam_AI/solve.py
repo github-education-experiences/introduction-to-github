@@ -18,6 +18,8 @@ import re
 import sys
 import sqlite3
 
+import specgen
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
 OUT_DIR = os.path.join(BASE_DIR, "answers")
@@ -1142,8 +1144,8 @@ def main():
 
     is_graph = len(edges) >= 2 and (labels or len(nodes) >= 3)
     print("")
-    print("Question type : %s" % ("graph / scenario" if is_graph else "code / theory"))
     if is_graph:
+        print("Question type : graph / scenario")
         print("Nodes         : %d  (%s)" % (len(nodes), ", ".join(
             describe("", n, labels) for n in nodes[:6]) + ("..." if len(nodes) > 6 else "")))
         print("Edges         : %d  (%s)" % (len(edges), "directed" if directed else "undirected"))
@@ -1254,7 +1256,45 @@ def main():
         print("Complete C++ answers are in: %s" % OUT_DIR)
         return
 
+    # ---------------------------------------------------------------
+    # one container, asked precisely -> build it from the question spec
+    # instead of dumping a whole reference file (over-generation fix)
+    # ---------------------------------------------------------------
+    spec = specgen.analyse(question)
+    if spec["family"] != "none":
+        code = specgen.build(spec)
+        checks = specgen.validate(spec, code)
+        passed, total = specgen.score(checks)
+
+        os.makedirs(OUT_DIR, exist_ok=True)
+        title = "%s_%s" % (spec["family"], spec["storage"])
+        path = os.path.join(OUT_DIR, "answer_1_%s.cpp" % title)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(code)
+
+        print("Question type : single data structure (%s, %s storage)" % (
+            spec["family"], spec["storage"]))
+        print("Class name    : %s" % spec["class"])
+        print("Operations    : %s" % (", ".join(spec["ops"]) if spec["ops"] else "core only"))
+        print("")
+        print("=" * 70)
+        print(code)
+        print("=" * 70)
+        print("")
+        print("Requirement check: %d / %d" % (passed, total))
+        for name, ok, note in checks:
+            if not ok:
+                print("  [MISSING] %s %s" % (name, note))
+        if passed == total:
+            print("  every requirement is implemented in the requested class")
+        print("")
+        print("File : %s" % os.path.basename(path))
+        print("Compile it before submitting: g++ -std=c++11 -Wall -Wextra %s"
+              % os.path.basename(path))
+        return
+
     # not a graph question -> curated vault
+    print("Question type : code / theory (reference match)")
     rows = vault_search(None, question, limit=3)
     if not rows:
         print("No vault match. Add the data structure name (linked list, stack,")

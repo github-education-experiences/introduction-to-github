@@ -5,8 +5,12 @@ Two engines in one folder, both fully offline:
 1. **`solve.py` (default, no AI).** Reads the exam question, extracts the real nodes,
    edges and weights, runs the algorithm, prints the computed answer (route, hops,
    distance, cycle) and writes complete compilable C++ files into `answers/`.
-2. **Verified vault (61 files).** For non-graph questions (linked list, stack, BST,
-   AVL, heap, hashing, matrix, recursion, strings, sorting, 8086 assembly) it returns
+2. **Spec-driven generator for single-structure questions.** When the question asks for
+   *one* container ("a stack of size 5 named `ArrayStack`, with `topIndex`"), `specgen.py`
+   reads the requirement list out of the question and writes a fresh program that uses
+   exactly the asked class name, field names, capacity and operations - and nothing else.
+3. **Verified vault (61 files).** For questions that are applications or specialised
+   variants (infix to postfix, balanced brackets, BST/AVL/heap, 8086 assembly) it returns
    the matching complete answer file.
 
 The AI engine + model are now an **optional extra** (`start_ai.bat`), because a 90M
@@ -19,6 +23,7 @@ parameter model cannot produce a full exam answer reliably.
 ```
 Exam_AI/
   START_HERE.txt          plain-language 4 step guide, read this first
+  specgen.py              writes one container program to the question's own spec
   solve.py                THE SOLVER: parses the question, computes the answer,
                           writes answer_N_*.cpp + ANSWER_SUMMARY.txt
   start.bat               main entry point -> solve.py (no AI needed)
@@ -237,12 +242,48 @@ solver is now tested against a written rubric, not by eye.
 
 ```
 python3 tools/rubric_eval.py                 # 394 cases
-python3 tools/rubric_eval.py --quick         # 157 cases
+python3 tools/rubric_eval.py --quick         # 185 cases
+python3 tools/rubric_eval.py --extra 60      # 643 cases (60 per generated family)
 python3 tools/rubric_eval.py --seed 11       # different random graphs
 ```
 
-Latest result: **394 / 394 cases at or above 7/10**, mean 10.00, across seeds
-20261130, 3, 5, 11 and 29 (1,576 graded cases).
+Latest result: **643 / 643 cases at or above 7/10**, mean 10.00, min 10.00
+(`--extra 60`). Full history: 394/394 on the base run, and every seed since.
+
+## 6b. Scope check - the grader's complaint, tested
+
+The `spec` family grades a container question the way a strict marker does:
+
+| check | weight |
+|---|---|
+| exactly one class in the answer | 3 |
+| no unrelated implementation dumped in (no queue/list/brackets/postfix in a stack answer) | 3 |
+| the answer is a program, not a reproduced reference file | 2 |
+| class named exactly as asked (`Stack`, `ArrayStack`, `MyStack`, ...) | 3 |
+| the asked top variable (`top` vs `topIndex`), asked capacity | 2 + 2 |
+| every requested operation present **inside** that class | 2 each |
+| overflow/underflow printed (stack, queue) or "not found" printed (list) | 1 each |
+| `main()` actually calls the operations and demonstrates the error cases | 2 + 1 |
+| compiles cleanly, and the run shows LIFO / FIFO order | 2 + 2 |
+
+Negative control: the old behaviour (returning `03_stack_queue_expressions.cpp` for a
+`Stack` question) scores **3.93 / 10** under this rubric, so the checks bite. The
+spec-driven answer scores **10 / 10** and the generator prints its own requirement
+table before the code:
+
+```
+Question type : single data structure (stack, array storage)
+Class name    : Stack
+Operations    : push, pop, peek, isEmpty, isFull, display
+
+Requirement check: 15 / 15
+  every requirement is implemented in the requested class
+```
+
+A question that is really an application (infix to postfix, balanced brackets, BFS
+trace, doubly/circular list, polynomial, Josephus) is *not* answered with a bare
+container - it falls back to the vault file for that topic. That guard is what stops
+the "answered a different question" class of bug from coming back.
 
 What the harness found and what was fixed:
 
@@ -287,11 +328,14 @@ re-tested by the harness.
 
 | item | status |
 |---|---|
-| folder structure | created (`engine/`, `model/`, `vault/dsa_cpp/`, `vault/coal_asm/`) |
-| 8 vault `.cpp` files | complete, `g++ -Wall -fsyntax-only` clean, run-tested |
-| 4 vault `.asm` files | complete MASM/TASM DOS code with `KEYWORDS:` line 1 |
-| `ask.py`, `start.bat`, `webui.bat` | exactly as specified |
-| FTS5 retrieval test | DFS + cycle question ranks `06_graph_static_array_dfs_cycle.cpp` first |
-| end-to-end run test | matched_reference.txt + streamed ai_output.txt verified |
-| vault-only fallback | `vault_only.bat` returns the same #1 match without any model |
-| `engine/` + `model/` payloads | not downloadable from this build machine (hosts blocked); `setup.bat` fetches them, `make_zip.bat` packs them back into an ~85 MB `Exam_AI.zip` |
+| folder structure | `engine/`, `model/`, `vault/dsa_cpp/`, `vault/coal_asm/` |
+| vault answers | 41 C++ + 20 assembly, all with a `KEYWORDS:` first line, all audited |
+| `audit_vault.py` | ALL PASS (structure, labels, exit to DOS, `ret` on every procedure) |
+| `selfcheck.py` | READY - every test that `start.bat` depends on passes |
+| rubric harness | 643 / 643 cases at or above 7/10, mean 10.00, min 10.00 |
+| scope control | spec family: old vault-dump answer 3.93/10, spec-generated answer 10/10 |
+| g++ checks | every generated and vault C++ answer compiles with `-Wall -Wextra` |
+| ASM checks | graded structurally (no DOSBox on the build machine); `END start` and `ret` verified |
+| `engine/` + `model/` payloads | not included; they are the optional AI mode and need `setup.bat` |
+
+Every number above is produced by a script in the folder, not by hand.

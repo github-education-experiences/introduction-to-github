@@ -520,6 +520,104 @@ def build_large_cases(count, rng):
     return cases
 
 
+SPEC_STACK_QUESTIONS = [
+    ("Write a C++ program that implements a stack using a fixed size array. The class must be "
+     "named {cls} and must use a variable {top} initialised to -1. Implement push, pop, peek, "
+     "isEmpty, isFull and display. Handle stack overflow and underflow by printing an error "
+     "message. Demonstrate every operation in main()."),
+    ("Implement a stack of integers with a fixed-size array (capacity {cap}). Name the class "
+     "{cls} and use {top} = -1 for an empty stack. Provide push, pop, peek and display. "
+     "Print an overflow message when full and an underflow message when empty."),
+    ("Create class {cls}: array-based stack, capacity {cap}, {top} starting at -1, with push, "
+     "pop, peek, isEmpty, isFull and display. main() must show a normal push/pop sequence and "
+     "then trigger overflow and underflow."),
+]
+
+SPEC_QUEUE_QUESTIONS = [
+    ("Write a C++ program for a circular queue using a fixed size array of {cap} elements. "
+     "The class must be named {cls}. Implement enqueue, dequeue, isEmpty, isFull and display. "
+     "Print a queue overflow message when full and a queue underflow message when empty, and "
+     "demonstrate both in main()."),
+    ("Implement class {cls} as an array based queue with front and rear indices, capacity "
+     "{cap}. It needs enqueue, dequeue, display and overflow/underflow messages. Show the "
+     "operations in main()."),
+]
+
+SPEC_LIST_QUESTIONS = [
+    ("Write a C++ program with class {cls} for a singly linked list of integers. It must "
+     "insert at the end, insert at the start, delete a value, search for a value and display "
+     "the list. Print a message when a value to delete is not found. Demonstrate everything "
+     "in main()."),
+]
+
+
+SPEC_LINKED = [
+    ("Implement a linked stack using dynamic memory. Class {cls}, with push, pop, peek, "
+     "isEmpty and display. Print an underflow message when popping an empty stack."),
+]
+
+SPEC_MINIMAL = [
+    ("Implement only what is asked: class {cls}, array based stack, capacity {cap}, {top} = -1, "
+     "methods push, pop and display. main() must show a push, a pop and the final stack."),
+]
+
+
+def build_spec_cases(count, rng):
+    """One container per question - exactly the kind of question that used to
+    return a whole reference file."""
+    cases = []
+    class_names = ["Stack", "ArrayStack", "MyStack"]
+    top_names = ["top", "topIndex"]
+    for trial in range(count):
+        kind = trial % 4
+        if kind == 3:
+            cls = ["LinkedStack", "NodeStack"][trial % 2]
+            question = SPEC_LINKED[0].format(cls=cls)
+            cases.append({
+                "id": "spec-stack-linked-%03d" % trial, "family": "spec_stack",
+                "kind": "spec", "task": "stack", "spec_kind": "stack",
+                "question": question, "class_name": cls, "capacity": 10,
+                "top_name": "top", "storage": "linked"})
+            continue
+        if kind == 0:
+            cls = class_names[trial % len(class_names)]
+            top = top_names[trial % len(top_names)]
+            index = trial % len(SPEC_STACK_QUESTIONS)
+            template = SPEC_STACK_QUESTIONS[index]
+            capacity = 10 if index == 0 else [5, 8][index % 2]
+            question = template.format(cls=cls, top=top, cap=capacity)
+            family, task = "stack", "stack"
+            names = {"class": cls, "top": top, "capacity": capacity}
+        elif kind == 1:
+            cls = ["Queue", "CircularQueue", "MyQueue"][trial % 3]
+            capacity = [4, 6, 8][trial % 3]
+            template = SPEC_QUEUE_QUESTIONS[trial % len(SPEC_QUEUE_QUESTIONS)]
+            question = template.format(cls=cls, cap=capacity)
+            if trial % 2:
+                question = ("Write a program with class %s using a fixed size array of %d "
+                            "elements: enqueue, dequeue, isEmpty, isFull, display, with "
+                            "overflow and underflow messages." % (cls, capacity))
+            family, task = "queue", "queue"
+            names = {"class": cls, "capacity": capacity}
+        else:
+            cls = ["LinkedList", "List", "MyList"][trial % 3]
+            question = SPEC_LIST_QUESTIONS[0].format(cls=cls)
+            family, task = "list", "list"
+            names = {"class": cls}
+        cases.append({
+            "id": "spec-%s-%03d" % (family, trial),
+            "family": "spec_" + family,
+            "kind": "spec",
+            "task": task,
+            "spec_kind": family,
+            "question": question,
+            "class_name": names["class"],
+            "capacity": names.get("capacity", 10),
+            "top_name": names.get("top", "top"),
+        })
+    return cases
+
+
 VAULT_CPP_CASES = [
     ("singly linked list insert delete reverse", "01_singly_linked_list.cpp"),
     ("doubly linked list forward backward traversal", "02_doubly_circular_list.cpp"),
@@ -872,7 +970,20 @@ def grade_vault_cpp(case, code, stdout, summary):
         items.append({"item": name, "weight": weight, "ok": bool(ok), "note": note})
 
     expected = case["expected_file"]
-    item("top match is the right topic", 4, expected in stdout, "expected " + expected)
+    spec_mode = "Requirement check:" in stdout
+    spec_topic = ""
+    for line in stdout.splitlines():
+        if line.startswith("Question type : single data structure"):
+            spec_topic = line.split("(")[1].split(",")[0].strip()
+    topic_files = {
+        "stack": ("03_stack_queue_expressions.cpp", "19_stack_applications.cpp"),
+        "queue": ("03_stack_queue_expressions.cpp", "20_queue_applications.cpp"),
+        "list": ("01_singly_linked_list.cpp", "16_linked_list_advanced.cpp",
+                 "33_linked_list_interview.cpp"),
+    }
+    accepted = expected in stdout or (spec_mode and expected in topic_files.get(spec_topic, ()))
+    item("top match is the right topic", 4, accepted,
+         "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
     path = None
     for candidate in (expected,):
         full = None
@@ -905,7 +1016,20 @@ def grade_vault_asm(case, code, stdout, summary):
         items.append({"item": name, "weight": weight, "ok": bool(ok), "note": note})
 
     expected = case["expected_file"]
-    item("top match is the right topic", 4, expected in stdout, "expected " + expected)
+    spec_mode = "Requirement check:" in stdout
+    spec_topic = ""
+    for line in stdout.splitlines():
+        if line.startswith("Question type : single data structure"):
+            spec_topic = line.split("(")[1].split(",")[0].strip()
+    topic_files = {
+        "stack": ("03_stack_queue_expressions.cpp", "19_stack_applications.cpp"),
+        "queue": ("03_stack_queue_expressions.cpp", "20_queue_applications.cpp"),
+        "list": ("01_singly_linked_list.cpp", "16_linked_list_advanced.cpp",
+                 "33_linked_list_interview.cpp"),
+    }
+    accepted = expected in stdout or (spec_mode and expected in topic_files.get(spec_topic, ()))
+    item("top match is the right topic", 4, accepted,
+         "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
     path = None
     for root, _dirs, files in os.walk(VAULT):
         if expected in files:
@@ -959,6 +1083,82 @@ def grade_multi(case, code, stdout, summary):
     return items
 
 
+def grade_spec(case, code, stdout, summary):
+    """Grade exactly what the marker graded: over-generation, naming,
+    requested operations inside the right class, error handling, demo."""
+    items = []
+
+    def item(name, weight, ok, note=""):
+        items.append({"item": name, "weight": weight, "ok": bool(ok), "note": note})
+
+    cls = case["class_name"]
+    kind = case["spec_kind"]
+
+    # ---- 1. over-generation -------------------------------------------
+    classes = re.findall(r'\bclass\s+(\w+)', code)
+    item("exactly one class in the answer", 3, len(classes) == 1, str(classes))
+    unrelated = []
+    if kind == "stack":
+        unrelated = [name for name in classes if re.search(r'Queue|List|Tree|Graph', name)]
+        for word in ("infix", "postfix", "balanced", "CircularQueue", "LinkedStack"):
+            if word.lower() in code.lower():
+                unrelated.append(word)
+    item("no unrelated implementations dumped in", 3, not unrelated, str(unrelated))
+    item("answer is a program, not a reference file", 2, len(code) < 5000,
+         "%d characters" % len(code))
+
+    # ---- 2. naming -----------------------------------------------------
+    item("class named exactly %s" % cls,
+         re.search(r'\bclass\s+%s\b' % re.escape(cls), code) is not None, str(classes))
+    if kind == "stack":
+        item("uses the requested top variable (%s)" % case["top_name"], 1,
+             re.search(r'\b%s\b' % re.escape(case["top_name"]), code) is not None)
+
+    if kind in ("stack", "queue") and case.get("storage") != "linked":
+        item("uses the requested capacity (%d)" % case["capacity"], 2,
+             ("CAPACITY = %d" % case["capacity"]) in code)
+
+    # ---- 3. requested operations inside that class ---------------------
+    class_body = code.split("int main")[0]
+    required = {
+        "stack": ["push", "pop", "peek", "display"],
+        "queue": ["enqueue", "dequeue", "display"],
+        "list": ["insertAtEnd", "remove", "search", "display"],
+    }[kind]
+    for operation in required:
+        item("%s() implemented in %s" % (operation, cls),
+             2, re.search(r'\b%s\s*\(' % operation, class_body) is not None)
+
+    # ---- 4. error handling --------------------------------------------
+    if kind in ("stack", "queue"):
+        item("overflow message printed", 1, "overflow" in code.lower())
+        item("underflow message printed", 1, "underflow" in code.lower())
+    else:
+        item("reports a value that is not in the list", 2, "not found" in code.lower())
+
+    # ---- 5. main demonstrates it --------------------------------------
+    main_body = code.split("int main")[-1] if "int main" in code else ""
+    item("main() actually calls the operations", 2,
+         main_body.count("s.") >= 4, "%d calls" % main_body.count("s."))
+    if kind == "stack":
+        item("main() demonstrates overflow and underflow", 1,
+             "overflow" in main_body.lower() and "underflow" in main_body.lower())
+
+    # ---- 6. compile + run ---------------------------------------------
+    item("compiles cleanly", 2, case["_compiled"], case["_build_error"])
+    out = stdout.split("=====")[-1] if "=====" in stdout else stdout
+    if kind == "stack":
+        demo_ok = ("Popped: 30" in stdout or "30 20 10" in stdout) and "Underflow" in stdout
+        item("running program shows LIFO order and the error cases", 2, demo_ok)
+    elif kind == "queue":
+        item("running program shows FIFO order", 2,
+             ("Dequeued: 10" in stdout) or ("10 20 30" in stdout))
+    else:
+        item("running program shows the list and a successful search", 2,
+             "->" in stdout and "found" in stdout.lower())
+    return items
+
+
 GRADERS = {
     "graph_bfs": grade_graph_bfs,
     "graph_dfs": grade_graph_dfs,
@@ -967,6 +1167,7 @@ GRADERS = {
     "cs_vault": grade_vault_cpp,
     "asm_vault": grade_vault_asm,
     "multi": grade_multi,
+    "spec": grade_spec,
 }
 
 
@@ -985,7 +1186,7 @@ def evaluate_in(case, outdir):
     code = ""
     compiled = False
     build_error = ""
-    if case["family"].startswith("graph"):
+    if case["family"].startswith(("graph", "spec")):
         answers = newest_answers(outdir)
         if not answers:
             return {"id": case["id"], "family": case["family"], "score": 0.0,
@@ -1050,6 +1251,8 @@ def main():
     parser.add_argument("--family", default=None)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--seed", type=int, default=20261130)
+    parser.add_argument("--extra", type=int, default=None,
+                        help="randomised cases per generated family")
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
@@ -1061,12 +1264,13 @@ def main():
             families = []
     per_family = 15 if args.quick else 60
     cases = build_graph_cases(per_family, rng, families)
-    extra = 6 if args.quick else 20
+    extra = args.extra if args.extra else (6 if args.quick else 20)
     cases += build_name_cases(extra, rng)
     cases += build_matrix_cases(extra, rng)
     cases += build_multi_cases(max(4, extra // 2), rng)
     cases += build_format_cases(extra, rng)
     cases += build_large_cases(max(6, extra * 3 // 4), rng)
+    cases += build_spec_cases(max(9, extra), rng)
     cases += build_vault_cases(rng) + build_paraphrase_cases()
     if args.family:
         cases = [c for c in cases if c["family"] == args.family or c.get("kind") == args.family]
