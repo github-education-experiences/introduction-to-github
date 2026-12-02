@@ -24,6 +24,7 @@ REQUIRED = [
     "Exam_AI/runtime/python/python.exe",
     "Exam_AI/runtime/python/python313.dll",
     "Exam_AI/runtime/python/python313.zip",
+    "Exam_AI/runtime/python/vcruntime140.dll",
     "Exam_AI/solve.py",
     "Exam_AI/specgen.py",
     "Exam_AI/coach.py",

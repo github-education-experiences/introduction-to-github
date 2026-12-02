@@ -33,8 +33,32 @@ def collect():
     return files
 
 
+def runtime_problems():
+    """Refuse to build a zip whose bundled Python cannot start.
+
+    A zip without runtime/python/python313.zip shipped once: python.exe ran,
+    could not import anything, and the student saw "Could not find platform
+    independent libraries". That must never leave this machine again.
+    """
+    runtime = os.path.join(SOURCE, "runtime", "python")
+    needed = ["python.exe", "python313.dll", "python313.zip", "vcruntime140.dll"]
+    problems = [name for name in needed
+                if not os.path.isfile(os.path.join(runtime, name))]
+    if not problems and len(os.listdir(runtime)) < 25:
+        problems.append("only %d files in runtime/python" % len(os.listdir(runtime)))
+    return problems
+
+
 def main():
     target = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "Exam_AI.zip")
+    missing = runtime_problems()
+    if missing:
+        print("REFUSING TO BUILD: the bundled runtime is incomplete")
+        for name in missing:
+            print("  missing: %s" % name)
+        print("")
+        print("Run this first:  python tools/fetch_runtime.py --force")
+        return 1
     files = collect()
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for full, arc in files:

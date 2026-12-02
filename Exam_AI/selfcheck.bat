@@ -18,7 +18,12 @@ goto nopython
 rem --- the bundled python must be able to import its standard library ----
 rem --- (python313.zip). If it cannot, this folder was not extracted whole. -
 "%BUNDLED%" -c "import os, sys" >nul 2>&1
+if errorlevel 1 goto testfallback
+rem --- and it must be able to import this folder's own modules -----
+"%BUNDLED%" -c "import specgen, diffnotes, compiler" >nul 2>&1
 if not errorlevel 1 goto bundled
+
+:testfallback
 python --version >nul 2>&1
 if not errorlevel 1 goto pathpython
 py -3 --version >nul 2>&1

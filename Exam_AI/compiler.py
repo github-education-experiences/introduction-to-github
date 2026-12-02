@@ -17,9 +17,23 @@ check.bat uses; the rest are reported with the exact reason they failed.
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
+
+if os.name == "nt":
+    # A missing DLL in a child process opens a modal "System Error" box that
+    # blocks the console until somebody clicks OK. Suppress it: we read the
+    # exit code instead.
+    try:
+        import ctypes
+        SEM_FAILCRITICALERRORS = 0x0001
+        SEM_NOOPENFILEERRORBOX = 0x8000
+        ctypes.windll.kernel32.SetErrorMode(
+            SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX)
+    except Exception:  # noqa: BLE001
+        pass
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(BASE_DIR, "runtime", "compiler.txt")
@@ -88,7 +102,13 @@ def candidates():
                         found.append(path)
         except OSError:
             continue
-    return _unique(found)
+    clean = []
+    for path in found:
+        if "\\\\" in path or not path:
+            continue
+        if path not in clean:
+            clean.append(path)
+    return clean
 
 
 def dll_dirs(exe):
@@ -112,7 +132,13 @@ def dll_dirs(exe):
                 found.append(current)
         except OSError:
             continue
-    return _unique(found)
+    clean = []
+    for path in found:
+        if "\\\\" in path or not path:
+            continue
+        if path not in clean:
+            clean.append(path)
+    return clean
 
 
 def environment(exe):
@@ -121,6 +147,19 @@ def environment(exe):
     parts = dll_dirs(exe)
     env["PATH"] = os.pathsep.join(parts + [env.get("PATH", "")])
     return env
+
+
+def link_variants(exe):
+    """Flag sets that make a produced .exe independent of MinGW's DLLs.
+
+    Windows first: -static puts libstdc++ and libgcc inside the program, so it
+    starts on a PC where C:\MinGW\bin is not on PATH. If an old MinGW rejects
+    -static, the two -static-lib* flags do the same job, and the empty list is
+    the last resort.
+    """
+    if os.name != "nt":
+        return [[]]
+    return [["-static"], ["-static-libgcc", "-static-libstdc++"], []]
 
 
 def probe(exe, timeout=40):
@@ -132,24 +171,38 @@ def probe(exe, timeout=40):
         binary = os.path.join(folder, "probe.exe" if os.name == "nt" else "probe")
         with open(source, "w", encoding="utf-8") as handle:
             handle.write("#include <iostream>\nint main(){ std::cout << \"ok\"; return 0; }\n")
-        try:
-            build = subprocess.run([exe, "-std=c++11", "-o", binary, source],
-                                   capture_output=True, text=True, timeout=timeout,
-                                   env=environment(exe))
-        except OSError as error:
-            return False, str(error)
-        except subprocess.TimeoutExpired:
-            return False, "the compiler did not finish in %d seconds" % timeout
-        if build.returncode != 0:
-            text = (build.stderr or "") + (build.stdout or "")
+        env = environment(exe)
+        build = None
+        for linker in link_variants(exe):
+            flags = ["-std=c++11"] + linker + ["-o", binary, source]
+            try:
+                attempt = subprocess.run([exe] + flags, capture_output=True,
+                                         text=True, timeout=timeout, env=env)
+            except subprocess.TimeoutExpired:
+                return False, "the compiler did not finish in %d seconds" % timeout
+            if attempt.returncode == 0:
+                build = attempt
+                break
+            build = attempt
+        if build is None or build.returncode != 0:
+            text = ((build.stderr or "") + (build.stdout or "")) if build else ""
             if "libmpc" in text.lower() or "libgmp" in text.lower():
                 return False, "cc1plus cannot load its DLLs (libmpc-3.dll missing from PATH)"
             first = next((line for line in text.splitlines() if line.strip()), "")
             return False, first[:120] or "compile failed"
         try:
-            run = subprocess.run([binary], capture_output=True, text=True, timeout=15)
+            run = subprocess.run([binary], capture_output=True, text=True, timeout=15,
+                                 env=env)
         except (OSError, subprocess.TimeoutExpired) as error:
-            return False, "compiled but could not run: %s" % error
+            return False, "compiled but could not start: %s" % error
+        if run.returncode not in (0, None) and not run.stdout.strip():
+            # 0xC0000135 = STATUS_DLL_NOT_FOUND: the exe needs a DLL that is not
+            # on PATH (usually libstdc++-6.dll / libgcc_s_dw2-1.dll).
+            missing = re.findall(r"([\w.+-]+\.dll)", (run.stderr or ""), re.I)
+            reason = "compiled but the program cannot start"
+            if run.returncode & 0xFFFFFFFF == 0xC0000135 or missing:
+                reason += " (needs %s)" % (", ".join(missing[:2]) or "a MinGW runtime DLL")
+            return False, reason
         if run.stdout.strip() != "ok":
             return False, "compiled but printed %r" % run.stdout[:40]
     return True, "tested"

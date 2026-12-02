@@ -136,8 +136,16 @@ def main():
         print("")
         print("  Re-extract Exam_AI.zip (the whole folder) and run this again.")
         return 1
-    print("  SETUP OK - this PC can run start.bat, check.bat and selfcheck.bat.")
-    print("  Nothing else needs to be installed.")
+    if state.get("ok"):
+        print("  SETUP OK - this PC can run start.bat, check.bat and selfcheck.bat.")
+        print("  The compiler was tested with a real program, so check.bat")
+        print("  will compile and run your code here.")
+    else:
+        print("  SETUP OK - answers, notes and selfcheck work on this PC.")
+        print("  The compiler above cannot run, so check.bat will skip the")
+        print("  compile and analyzer lines and still give the logic marks.")
+        print("  Fix it once (reinstall Code::Blocks with MinGW, or install")
+        print("  MSYS2), then run setup.bat again - it will say 'tested'.")
     print("=" * 66)
     return 0
 

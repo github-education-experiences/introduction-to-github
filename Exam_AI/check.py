@@ -118,13 +118,34 @@ def compile_code(code, extra=None):
             elif "warning:" in line:
                 warnings.append(line.replace(path, "your file"))
         analyzer = []
-        if not errors and extra != "skip-analyzer":
+        if not errors and extra != "skip-analyzer" and supports_analyzer(compiler):
             done2 = subprocess.run(base + ["-fanalyzer", path], capture_output=True,
                                    text=True, env=compile_env)
             for line in (done2.stderr or "").splitlines():
                 if "warning:" in line and "-Wanalyzer" in line:
                     analyzer.append(line.replace(path, "your file"))
         return (not errors), errors, warnings, analyzer
+
+
+_ANALYZER = {}
+
+
+def supports_analyzer(compiler):
+    """-fanalyzer is GCC only; clang and zig reject it."""
+    if compiler not in _ANALYZER:
+        with tempfile.TemporaryDirectory() as folder:
+            probe = os.path.join(folder, "probe.cpp")
+            with open(probe, "w", encoding="utf-8") as handle:
+                handle.write("int main() { return 0; }\n")
+            try:
+                done = subprocess.run(
+                    [compiler, "-fsyntax-only", "-fanalyzer", probe],
+                    capture_output=True, text=True, timeout=40,
+                    env=compiler_finder.environment(compiler))
+                _ANALYZER[compiler] = done.returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                _ANALYZER[compiler] = False
+    return _ANALYZER[compiler]
 
 
 def run_code(code, timeout=6):
@@ -137,13 +158,19 @@ def run_code(code, timeout=6):
         exe = os.path.join(folder, "run.exe" if os.name == "nt" else "run")
         with open(source, "w", encoding="utf-8") as handle:
             handle.write(code)
-        build = subprocess.run([compiler, "-std=c++11", "-o", exe, source],
-                               capture_output=True, text=True)
-        if build.returncode != 0:
+        compile_env = compiler_finder.environment(compiler)
+        build = None
+        for linker in compiler_finder.link_variants(compiler):
+            build = subprocess.run([compiler, "-std=c++11"] + linker + ["-o", exe, source],
+                                   capture_output=True, text=True, env=compile_env)
+            if build.returncode == 0:
+                break
+        if build is None or build.returncode != 0:
             return False, "", "does not build"
         try:
             done = subprocess.run([exe], capture_output=True, text=True,
-                                  timeout=timeout, stdin=subprocess.DEVNULL)
+                                  timeout=timeout, stdin=subprocess.DEVNULL,
+                                  env=compile_env)
             return done.returncode == 0, done.stdout, ""
         except subprocess.TimeoutExpired as expired:
             partial = expired.stdout or ""
