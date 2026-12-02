@@ -41,6 +41,11 @@ def info(text, detail=""):
     line("INFO", "%-42s %s" % (text, detail))
 
 
+def warn(text, detail=""):
+    results.append((text, True))  # a warning never blocks the exam
+    line("WARN", "%-42s %s" % (text, detail))
+
+
 def main():
     print("=" * 66)
     print("  Exam_AI - SETUP / PORTABILITY CHECK")
@@ -54,6 +59,13 @@ def main():
         check("bundled Python runtime", True, "runtime\\python\\python.exe")
     else:
         info("bundled Python runtime", "missing - using this PC's Python")
+    stdlib = os.path.join(BASE, "runtime", "python", "python313.zip")
+    if bundled:
+        # python313.zip IS the standard library: without it python.exe starts
+        # and then prints "Could not find platform independent libraries".
+        check("bundled standard library", os.path.isfile(stdlib),
+              os.path.basename(stdlib) if os.path.isfile(stdlib)
+              else "python313.zip missing - unzip again, the whole folder")
     check("Python %d.%d or newer" % (3, 8),
           sys.version_info >= (3, 8), sys.version.split()[0])
     info("interpreter in use", sys.executable)
@@ -96,18 +108,22 @@ def main():
     check("answers\\ is writable", writable,
           "" if writable else "move the folder to C:\\Exam_AI")
 
-    # ---- 5. compiler (optional) -------------------------------------------
-    compiler = None
+    # ---- 5. compiler (optional, but tested for real) ----------------------
+    state = {}
     try:
-        import check as checker
-        compiler = checker.find_compiler()
-    except Exception:  # noqa: BLE001
-        pass
-    if compiler:
-        info("compiler for check.bat", compiler)
+        import compiler as compiler_finder
+        state = compiler_finder.find_working(refresh=True)
+    except Exception as error:  # noqa: BLE001
+        state = {"ok": False, "message": "could not run the compiler probe: %s" % error}
+    if state.get("ok"):
+        check("compiler for check.bat", True,
+              "%s  (tested: compiled and ran a program)" % state["exe"])
     else:
-        info("compiler for check.bat",
-             "not found - logic checks still work, compile checks are skipped")
+        warn("compiler for check.bat", "not usable on this PC")
+        print("")
+        for row in (state.get("message") or "").splitlines():
+            print("       " + row)
+        print("")
 
     # ---- verdict -----------------------------------------------------------
     failures = [name for name, ok in results if not ok]

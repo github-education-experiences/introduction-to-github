@@ -92,6 +92,27 @@ WHICH FILE IS WHICH
   answers\        your answers, notes and reports land here
 
 
+IF SETUP ITSELF LOOKS WRONG
+  "Could not find platform independent libraries <prefix>"
+      -> runtime\python\python313.zip is missing. That file IS the
+         Python standard library, and Windows dropped it when the zip
+         was opened instead of extracted. Right click Exam_AI.zip ->
+         Extract All -> C:\ , then run setup.bat from C:\Exam_AI.
+         start.bat now tests this before running and says the same.
+
+  "cc1plus.exe - System Error ... libmpc-3.dll was not found"
+      -> the g++ on this PC is a half installed MinGW (Code::Blocks
+         20.03 without its DLLs). It is NOT this folder: the answers
+         and notes do not need a compiler at all.
+         setup.bat now compiles a test file with every g++ it finds,
+         so it tells you "compiler works" or "compiler broken" with
+         the reason instead of pretending.
+         Fix (once, then setup.bat again):
+           1. reinstall Code::Blocks WITH the compiler, or
+           2. install MSYS2:  pacman -S mingw-w64-ucrt-x86_64-gcc
+         check.bat still gives the logic marks without a compiler;
+         only the compile and analyzer lines are skipped.
+
 IF SOMETHING LOOKS WRONG
   "Question type : code / theory" on a graph question
       -> the edge table was not recognised. Keep it in one of these

@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 
+import compiler as compiler_finder
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.environ.get("EXAM_AI_OUT") or os.path.join(BASE_DIR, "answers")
 
@@ -44,20 +46,26 @@ COMPILER_HINTS = (
 )
 
 
-def find_compiler():
-    """g++, clang++ or cl - on PATH first, then the usual Windows install paths.
+_WORKING = {}
 
-    Code::Blocks and Dev-C++ ship MinGW, and every lab PC that teaches C++ has
-    one of them, so the compiler is found even when PATH was never set up.
+
+def compiler_status(refresh=False):
+    """The compiler that actually compiles on this PC, with its reason."""
+    if refresh or not _WORKING:
+        _WORKING.clear()
+        _WORKING.update(compiler_finder.find_working(refresh=refresh))
+    return _WORKING
+
+
+def find_compiler():
+    """g++/clang++ that survives a real test compile, or None.
+
+    A file that exists is not a compiler: half-installed MinGW dies inside
+    cc1plus.exe with 'libmpc-3.dll was not found'. compiler.py probes every
+    candidate, so check.bat never trusts a broken one.
     """
-    for name in ("g++", "clang++", "cl"):
-        path = shutil.which(name)
-        if path:
-            return path
-    for hint in COMPILER_HINTS:
-        if os.path.isfile(hint):
-            return hint
-    return None
+    status = compiler_status()
+    return status.get("exe") or None
 
 
 def line_of(code, pattern):
@@ -90,7 +98,8 @@ def compile_code(code, extra=None):
     """(ok, messages, warnings, analyzer_messages)."""
     compiler = find_compiler()
     if not compiler:
-        return None, ["no compiler found (g++ / clang++)"], [], []
+        reason = compiler_status().get("message") or "no compiler found (g++ / clang++)"
+        return None, [line for line in reason.splitlines() if line.strip()], [], []
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "check.cpp")
         with open(path, "w", encoding="utf-8") as handle:
@@ -98,7 +107,9 @@ def compile_code(code, extra=None):
         base = [compiler, "-std=c++11", "-Wall", "-Wextra", "-fsyntax-only"]
         if compiler.endswith("clang++") or compiler.endswith("clang"):
             base = [compiler, "-std=c++11", "-Wall", "-Wextra", "-fsyntax-only"]
-        done = subprocess.run(base + [path], capture_output=True, text=True)
+        compile_env = compiler_finder.environment(compiler)
+        done = subprocess.run(base + [path], capture_output=True, text=True,
+                              env=compile_env)
         errors = []
         warnings = []
         for line in (done.stderr or "").splitlines():
@@ -109,7 +120,7 @@ def compile_code(code, extra=None):
         analyzer = []
         if not errors and extra != "skip-analyzer":
             done2 = subprocess.run(base + ["-fanalyzer", path], capture_output=True,
-                                   text=True)
+                                   text=True, env=compile_env)
             for line in (done2.stderr or "").splitlines():
                 if "warning:" in line and "-Wanalyzer" in line:
                     analyzer.append(line.replace(path, "your file"))

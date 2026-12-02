@@ -45,25 +45,29 @@ def main():
     check("coach.py (exam notes writer)",
           os.path.exists(os.path.join(BASE_DIR, "coach.py")))
 
+    stdlib = os.path.join(BASE_DIR, "runtime", "python", "python313.zip")
+    if os.path.isdir(os.path.join(BASE_DIR, "runtime", "python")):
+        check("bundled standard library (python313.zip)", os.path.isfile(stdlib),
+              "present" if os.path.isfile(stdlib)
+              else "MISSING - unzip Exam_AI.zip again, do not copy the folder")
+
     try:
         sys.path.insert(0, BASE_DIR)
-        import coach  # noqa: E402
+        import diffnotes  # noqa: E402
         import specgen  # noqa: E402
         probe_question = ("Write a C++ program with class Stack using a fixed size array "
                           "of 5 elements, top = -1, with push, pop, peek, isEmpty, isFull "
                           "and display, printing overflow and underflow messages.")
         probe_spec = specgen.analyse(probe_question)
         probe_code = specgen.build(probe_spec)
-        probe_checks = specgen.validate(probe_spec, probe_code)
-        probe_notes = coach.build_notes(probe_question, probe_spec, probe_checks,
-                                        probe_code, "probe.cpp")
+        probe_notes = diffnotes.build_notes(probe_question, probe_code, "probe.cpp")
         notes_ok = all(part in probe_notes for part in (
-            "HOW THE MARKS ARE EARNED", "IF THE QUESTION CHANGES", "WHAT TO DELETE",
-            "SPOKEN ANSWER", "line "))
-        check("exam notes can be written from a question", notes_ok,
+            "WHAT TO CHANGE IN THIS FILE", "line ", "SAY THIS IF THE TEACHER ASKS"))
+        notes_ok = notes_ok and "HOW THE MARKS ARE EARNED" not in probe_notes
+        check("question-specific notes can be written", notes_ok,
               "%d characters" % len(probe_notes))
     except Exception as error:  # noqa: BLE001
-        check("exam notes can be written from a question", False, str(error))
+        check("question-specific notes can be written", False, str(error))
 
     try:
         sys.path.insert(0, BASE_DIR)

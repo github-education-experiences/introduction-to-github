@@ -22,7 +22,11 @@ def collect():
     for root, dirs, names in os.walk(SOURCE):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(names):
-            if name in SKIP_FILES or name.endswith((".pyc", ".zip")):
+            # python313.zip is the Python standard library: without it the
+            # bundled runtime starts and then cannot import anything, which is
+            # exactly the "Could not find platform independent libraries"
+            # failure. Only compiled .pyc leftovers are skipped.
+            if name in SKIP_FILES or name.endswith((".pyc", ".pyo")):
                 continue
             full = os.path.join(root, name)
             files.append((full, os.path.join("Exam_AI", os.path.relpath(full, SOURCE))))

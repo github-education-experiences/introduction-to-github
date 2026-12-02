@@ -108,3 +108,44 @@ generic text, every cited line number inside the file, every quoted line equal
 to the real line, no overwrite between different questions, and a friendly
 message on empty input. Result: **14 / 14 checks pass**, with the 1,280-question
 routing test still at 100 % / 100 % at 10/10 afterwards.
+
+## 7. Packaging failure found on the user's PC (fixed)
+
+The zip that was handed over could not run at all. The message on screen was
+`Could not find platform independent libraries <prefix>`, and `setup.bat`
+printed it too.
+
+Cause: `tools/make_zip.py` skipped every `*.zip` file while packing, and
+`runtime/python/python313.zip` **is** the Python standard library. The runtime
+shipped with its interpreter but without `os`, `re`, `json`, `sqlite3` and
+everything else, so it could not start a single script. The Linux-side tests
+never caught it because they ran on the system Python, not the bundled one.
+
+Fixes in this build:
+
+* `make_zip.py` keeps `python313.zip` (and no longer skips `.zip` at all) -
+  the package is 10.56 MB now, 33 runtime files instead of 32;
+* `setup.py` checks `python313.zip` by name and fails loudly if it is missing;
+* all four `.bat` launchers now run `python.exe -c "import os, sys"` before
+  using the bundled runtime, fall back to a system Python if that fails, and
+  otherwise print the real cause and the fix instead of a Python traceback;
+* `tools/package_test.py` refuses to call a build good unless the zip has the
+  runtime, the stdlib (with the four modules we import), the 8 program files,
+  CRLF launchers, the runtime guard in each launcher, >= 100 C++ and >= 15
+  assembly answers, and every module imported by the shipped code present in
+  the stdlib zip.
+
+Second problem on that PC: `cc1plus.exe - System Error ... libmpc-3.dll was not
+found`. That is a half-installed MinGW on the machine, not the folder - the
+answers and notes never need a compiler. `compiler.py` now probes every g++
+it can find by compiling and running a real file, puts the compiler's DLL
+folders on PATH first (which repairs the common "DLL exists but is not on
+PATH" case), caches the winner, and otherwise prints:
+
+    A compiler was found but it cannot run:
+       C:\Program Files\CodeBlocks\MinGW\bin\g++.exe
+          -> cc1plus cannot load its DLLs (libmpc-3.dll missing from PATH)
+    Fix: reinstall Code::Blocks with the compiler, or install MSYS2 ...
+
+`setup.bat` reports "compiler works (tested)" or that block, and `check.bat`
+still gives every logic mark when no compiler works.
