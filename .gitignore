@@ -35,3 +35,9 @@
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# generated at runtime
+Exam_AI/answers/
+Exam_AI/matched_reference.txt
+__pycache__/
+*.pyc
