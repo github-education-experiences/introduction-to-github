@@ -20,7 +20,7 @@ rem --- (python313.zip). If it cannot, this folder was not extracted whole. -
 "%BUNDLED%" -c "import os, sys" >nul 2>&1
 if errorlevel 1 goto testfallback
 rem --- and it must be able to import this folder's own modules -----
-"%BUNDLED%" -c "import spec_builder, notes_diff, toolchain, catalog" >nul 2>&1
+"%BUNDLED%" -c "import answer, grade, spec_builder, notes_diff, notes_writer, toolchain, catalog" >nul 2>&1
 if not errorlevel 1 goto bundled
 
 :testfallback
@@ -31,15 +31,15 @@ if not errorlevel 1 goto pylauncher
 goto brokenruntime
 
 :bundled
-"%BUNDLED%" setup.py
+"%BUNDLED%" setup_check.py
 goto done
 
 :pathpython
-python setup.py
+python setup_check.py
 goto done
 
 :pylauncher
-py -3 setup.py
+py -3 setup_check.py
 goto done
 
 :done

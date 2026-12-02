@@ -1,6 +1,6 @@
 // KEYWORDS: hash table chaining course code lookup collision bucket
 // Course code lookup
-// Scenario: Course code lookup. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Course code lookup. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

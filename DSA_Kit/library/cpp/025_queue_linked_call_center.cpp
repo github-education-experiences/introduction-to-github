@@ -1,6 +1,6 @@
 // KEYWORDS: call centre queue linked list waiting customer fifo
 // Call centre waiting queue
-// Scenario: Call centre waiting queue. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Call centre waiting queue. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

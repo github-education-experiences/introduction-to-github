@@ -1,4 +1,4 @@
-"""Question-specific exam notes.
+"""Question-specific notes.
 
 The old notes were a per-family essay: the same paragraphs for every stack
 question.  This module writes the opposite: it compares the question that was
@@ -264,7 +264,7 @@ def implementing_method(op, code, methods, params=None):
     """The method that implements an operation, best candidate first.
 
     The best candidate is the one a student can actually call: the exact name
-    the paper uses, then a public method (no Node* parameter), then the one
+    the question uses, then a public method (no Node* parameter), then the one
     with the shortest parameter list.  A private helper such as
     deleteNode(Node*, int) must never be offered as "this file's delete".
     """
@@ -428,7 +428,7 @@ def build_notes(question, code, answer_name, source=""):
             matches.append(
                 "capacity: the question says %d, but this %s creates one node per item, so "
                 "there is no fixed array size to change. Keep the number as the amount of "
-                "data you insert in main() so the output matches the paper." % (asked_cap, kind))
+                "data you insert in main() so the output matches the question." % (asked_cap, kind))
         elif asked_cap != code_cap:
             number = _line_of(lines, r"const\s+int\s+%s\s*=" % re.escape(found["capacity_name"] or "CAPACITY"))
             changes.append(
@@ -501,7 +501,7 @@ def build_notes(question, code, answer_name, source=""):
     if requested:
         if present:
             matches.append(
-                "already implemented under the SAME name your paper uses: "
+                "already implemented under the SAME name your question uses: "
                 + ", ".join("%s() line %d" % (name, line) for _op, name, line in present) + ".")
         if renamed:
             block = []
@@ -513,7 +513,7 @@ def build_notes(question, code, answer_name, source=""):
                     "one line under it:\n\n          %s\n"
                     % (op, name, line, line,
                        wrapper_code(op, name, params, found["type"] or "int")))
-            changes.append("THE PAPER USES A DIFFERENT NAME\n" + "\n".join(block))
+            changes.append("THE QUESTION USES A DIFFERENT NAME\n" + "\n".join(block))
         if missing:
             block = []
             family = structure_of(code)
@@ -548,7 +548,7 @@ def build_notes(question, code, answer_name, source=""):
                     "(taken from %s, lines %d-%d, same structure and type):\n\n%s\n"
                     % (op, file_name, start, end,
                        "\n".join("        " + row for row in text.splitlines())))
-            changes.append("OPERATIONS THE PAPER ASKS THAT THIS FILE DOES NOT HAVE\n"
+            changes.append("OPERATIONS THE QUESTION ASKS THAT THIS FILE DOES NOT HAVE\n"
                            + "\n".join(block))
     else:
         matches.append("operations: the question does not name individual operations, so the "
@@ -576,7 +576,7 @@ def build_notes(question, code, answer_name, source=""):
         body.append("1. WHAT TO CHANGE (and nothing else)\n\n" + "\n".join(changes))
     else:
         body.append("1. WHAT TO CHANGE\n  Nothing. This file already uses the class name, the "
-                    "capacity and the data the question gives; open it, read main(), and submit.\n")
+                    "capacity and the data the question gives; open it, read main(), and use it.\n")
 
     # --- section 2 --------------------------------------------------------
     if matches:
@@ -586,7 +586,7 @@ def build_notes(question, code, answer_name, source=""):
     # --- section 3 --------------------------------------------------------
     if found["methods"]:
         body.append(
-            "3. THE METHODS IN THIS FILE (for the viva)\n"
+            "3. THE METHODS IN THIS FILE (for the explanation)\n"
             + "\n".join("  %-22s line %d" % (name + "()", line)
                         for name, line in found["methods"][:16]))
 
@@ -599,10 +599,10 @@ def build_notes(question, code, answer_name, source=""):
         if number:
             guards.append((label, number, _line_text(lines, number)[:64]))
     if guards:
-        body.append("4. THE CHECKS THAT EARN THE ERROR MARKS\n"
+        body.append("4. THE CHECKS THAT EARN THE ERROR POINTS\n"
                     + "\n".join("  %-9s checked at line %d  ->  %s" % item for item in guards))
     else:
-        body.append("4. THE CHECKS THAT EARN THE ERROR MARKS\n  This file has no printed "
+        body.append("4. THE CHECKS THAT EARN THE ERROR POINTS\n  This file has no printed "
                     "full/empty/not-found branch. Add one for each case the question mentions, "
                     "before the operation touches the data.")
 
@@ -615,7 +615,7 @@ def build_notes(question, code, answer_name, source=""):
               "implements " + ", ".join("%s()" % name for name, _line in found["methods"][:6])
               if found["methods"] else "holds the data",
               " and ".join(guard_bits) if guard_bits else "boundary checks are at the top of each method"))
-    body.append("5. SAY THIS IF THE TEACHER ASKS (20 seconds)\n  \"" + speak + "\"")
+    body.append("5. HOW TO EXPLAIN IT (20 seconds)\n  \"" + speak + "\"")
 
     # --- section 6 --------------------------------------------------------
     typed = []
@@ -678,16 +678,16 @@ def build_asm_notes(question, code, answer_name, source=""):
         rows.append("DATA\n"
                     + "\n".join("  line %-4d %-14s %s" % (number, name, value)
                                 for name, number, value in variables[:8])
-                    + "\n  change the numbers to the values in your paper; keep the sizes.")
+                    + "\n  change the numbers to the values in your question; keep the sizes.")
     if len(facts["numbers"]) >= 2 and variables:
         rows.append("NUMBERS FROM YOUR QUESTION\n  %s\n  Put them in the data lines "
-                    "above so the printed result matches the paper."
+                    "above so the printed result matches the question."
                     % ", ".join(str(value) for value in facts["numbers"][:6]))
 
     body = [head]
     body.append("1. WHAT TO CHANGE\n" + ("\n\n".join(rows) if rows else
                 "  Nothing structural: open the file and check the messages and the numbers "
-                "against the paper."))
+                "against the question."))
     if procedures or model or origin:
         body.append("2. HOW THE FILE IS BUILT\n"
                     + ("  line %-4d .model directive\n" % model if model else "")
@@ -698,12 +698,12 @@ def build_asm_notes(question, code, answer_name, source=""):
     if calls:
         body.append("3. THE PROCEDURES IT CALLS\n  " + ", ".join(calls[:10]))
     end = _line_of(lines, r"int\s+21h")
-    body.append("4. HOW TO SUBMIT IT\n  Assemble as it is (MASM/TASM in DOSBox), run it, and "
+    body.append("4. HOW TO RUN IT\n  Assemble as it is (MASM/TASM in DOSBox), run it, and "
                 "paste the screen output under the code%s. The exit interrupt is at line %d."
                 % ("", end) if end else
-                "4. HOW TO SUBMIT IT\n  Assemble and run it, then paste the screen output "
+                "4. HOW TO RUN IT\n  Assemble and run it, then paste the screen output "
                 "under the code.")
-    body.append("5. SAY THIS IF THE TEACHER ASKS (20 seconds)\n  \"This is an 8086 program: "
+    body.append("5. HOW TO EXPLAIN IT (20 seconds)\n  \"This is an 8086 program: "
                 "%s, with the data in the data segment and the work done in %s. It prints through "
                 "DOS interrupt 21h and exits with function 4Ch.\""
                 % (("procedures " + ", ".join(name for name, _line in procedures[:3]))
@@ -759,11 +759,11 @@ def build_theory_notes(question, code, answer_name, source=""):
         compare = ("1. THE COMPARISON TO WRITE DOWN\n  Name the structure, its order, how data "
                    "moves in it, one real use, and the cost of its main operations.")
     body = [head, compare,
-            "2. THE EXAMPLE TO CITE\n  The saved program is the working example of the "
+            "2. THE EXAMPLE TO POINT TO\n  The saved program is the working example of the "
             "structure; quote one method (line numbers follow) instead of pasting the whole "
             "file into a theory answer.",
             "3. WHAT THE MARKER LOOKS FOR\n  one line of definition, one line of difference, "
-            "one example each, one line of where each is used. Four sentences beat four pages.",
+            "one example each, one line of where each is used. Four sentences beat four paragraphs.",
             RULE + "\nEND OF NOTES"]
     return "\n\n".join(body) + "\n"
 

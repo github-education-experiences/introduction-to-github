@@ -1,6 +1,6 @@
 // KEYWORDS: avl marks index rotation ll rr lr rl balance factor
 // Marks index with rotations shown
-// Scenario: Marks index with rotations shown. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Marks index with rotations shown. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

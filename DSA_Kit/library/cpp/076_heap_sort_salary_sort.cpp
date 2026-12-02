@@ -1,6 +1,6 @@
 // KEYWORDS: heap sort heapsort salary ascending order array sift down bottom up
 // Salary figures sorted by heap sort
-// Scenario: Salary figures sorted by heap sort. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Salary figures sorted by heap sort. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 using namespace std;
 

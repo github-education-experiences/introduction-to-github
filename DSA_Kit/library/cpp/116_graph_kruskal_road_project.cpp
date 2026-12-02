@@ -1,6 +1,6 @@
 // KEYWORDS: kruskal minimum spanning tree edge list union find road cost cycle
 // Road project with Kruskal
-// Scenario: Road project with Kruskal. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Road project with Kruskal. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

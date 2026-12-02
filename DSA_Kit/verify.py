@@ -1,6 +1,6 @@
 """DSA_Kit self check.
 
-Run verify.bat before exam day. Everything here must say READY: the solver,
+Run verify.bat on any new PC. Everything here must say READY: the solver,
 the notes writer, the answer checker and the vault are all that the package
 needs - there is no AI engine and no model to install.
 """
@@ -42,7 +42,7 @@ def main():
     check("answer.py (main solver)", os.path.exists(os.path.join(BASE_DIR, "answer.py")))
     check("spec_builder.py (scope-limited generator)",
           os.path.exists(os.path.join(BASE_DIR, "spec_builder.py")))
-    check("notes_writer.py (exam notes writer)",
+    check("notes_writer.py (notes writer)",
           os.path.exists(os.path.join(BASE_DIR, "notes_writer.py")))
     check("catalog.py (keyword -> template)",
           os.path.exists(os.path.join(BASE_DIR, "catalog.py")))
@@ -81,8 +81,8 @@ def main():
         probe_code = spec_builder.build(probe_spec)
         probe_notes = notes_diff.build_notes(probe_question, probe_code, "probe.cpp")
         notes_ok = all(part in probe_notes for part in (
-            "WHAT TO CHANGE IN THIS FILE", "line ", "SAY THIS IF THE TEACHER ASKS"))
-        notes_ok = notes_ok and "HOW THE MARKS ARE EARNED" not in probe_notes
+            "WHAT TO CHANGE IN THIS FILE", "line ", "HOW TO EXPLAIN IT"))
+        notes_ok = notes_ok and "HOW THE POINTS ARE EARNED" not in probe_notes
         check("question-specific notes can be written", notes_ok,
               "%d characters" % len(probe_notes))
     except Exception as error:  # noqa: BLE001

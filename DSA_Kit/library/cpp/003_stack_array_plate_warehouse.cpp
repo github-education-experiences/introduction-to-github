@@ -1,6 +1,6 @@
 // KEYWORDS: plate canteen tray warehouse stack push pop lifo
 // Plate stack in a canteen
-// Scenario: Plate stack in a canteen. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Plate stack in a canteen. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

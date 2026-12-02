@@ -1,6 +1,6 @@
 // KEYWORDS: josephus circular linked list elimination counting game
 // Josephus elimination game
-// Scenario: Josephus elimination game. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Josephus elimination game. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

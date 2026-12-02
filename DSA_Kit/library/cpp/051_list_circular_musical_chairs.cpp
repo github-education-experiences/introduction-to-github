@@ -1,6 +1,6 @@
 // KEYWORDS: musical chairs circular list elimination game players
 // Musical chairs elimination
-// Scenario: Musical chairs elimination. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Musical chairs elimination. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

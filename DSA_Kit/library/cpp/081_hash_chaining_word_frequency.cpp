@@ -1,6 +1,6 @@
 // KEYWORDS: hash table chaining word frequency document collision
 // Word frequency in a document
-// Scenario: Word frequency in a document. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Word frequency in a document. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

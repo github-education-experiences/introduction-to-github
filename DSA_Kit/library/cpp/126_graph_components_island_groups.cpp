@@ -1,6 +1,6 @@
 // KEYWORDS: connected components island groups undirected graph separate
 // Separate island groups
-// Scenario: Separate island groups. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Separate island groups. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

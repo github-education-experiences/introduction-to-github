@@ -1,6 +1,6 @@
 // KEYWORDS: bank account list customer insert delete search linked list
 // Bank account list
-// Scenario: Bank account list. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Bank account list. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

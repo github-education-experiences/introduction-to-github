@@ -1,6 +1,6 @@
 // KEYWORDS: merge two sorted linked lists marks ascending combine
 // Merge two sorted marks lists
-// Scenario: Merge two sorted marks lists. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Merge two sorted marks lists. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;
@@ -58,7 +58,7 @@ public:
     }
 
     void insertRaw(int value) {
-        // Used by main() to build the two input lists in the paper's order.
+        // Used by main() to build the two input lists in the question's order.
         MarksListNode* fresh = new MarksListNode(value);
         fresh->next = head;
         head = fresh;

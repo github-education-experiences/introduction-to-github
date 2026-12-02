@@ -1,6 +1,6 @@
 // KEYWORDS: cycle detection directed graph dfs depth first prerequisite circular dag
 // Circular prerequisites
-// Scenario: Circular prerequisites. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Circular prerequisites. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

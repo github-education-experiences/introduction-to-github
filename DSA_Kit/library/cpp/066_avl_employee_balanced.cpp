@@ -1,6 +1,6 @@
 // KEYWORDS: avl employee index balance rotation insert delete height
 // Balanced employee index
-// Scenario: Balanced employee index. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Balanced employee index. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

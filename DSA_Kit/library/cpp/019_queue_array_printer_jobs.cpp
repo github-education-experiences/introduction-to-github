@@ -1,6 +1,6 @@
 // KEYWORDS: printer job queue spool document fifo waiting
 // Printer job queue
-// Scenario: Printer job queue. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Printer job queue. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

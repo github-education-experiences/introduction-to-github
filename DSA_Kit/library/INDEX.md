@@ -1,13 +1,13 @@
-# Vault index - question to file map
+# Index - question to file map
 
 **126 complete C++ programs.** Every file compiles with `g++ -Wall -Wextra`, runs,
-and passes `check.py` at **10.0/10**. Each starts with a `KEYWORDS:` line that
-`start.bat` uses to rank it against your question.
+and scores **10.0/10** with `grade.py`. Each starts with a `KEYWORDS:` line that
+`answer.py` uses to rank it against your question.
 
-Every file is the standard implementation plus scenario data. When the paper gives
-its own scenario, open the file for that topic and change three things: the class
-name, the data fields, and the sample values in `main()`. The exam notes written
-next to it list the exact lines to touch.
+Every file is the standard implementation plus sample data. To fit a different
+question on the same topic, change three things: the class name, the data fields,
+and the sample values in `main()`. The notes file written next to it lists the
+exact lines to touch.
 
 ## Linear structures: stacks
 
@@ -92,7 +92,7 @@ next to it list the exact lines to touch.
 | Word index tree | `062_bst_word_tree.cpp` |
 | Balanced flight index | `063_avl_flight_index.cpp` |
 | Balanced dictionary index in an AVL tree | `064_avl_dictionary_index.cpp` |
-| Marks index with rotations shown | `065_avl_exam_marks.cpp` |
+| Marks index with rotations shown | `065_avl_marks_index.cpp` |
 | Balanced employee index | `066_avl_employee_balanced.cpp` |
 
 ## Heaps and heap sort
@@ -127,7 +127,7 @@ next to it list the exact lines to touch.
 | Student roll probing | `087_hash_linear_roll_probing.cpp` |
 | CNIC probing | `088_hash_linear_cnic_probing.cpp` |
 | CNIC records with quadratic probing | `089_hash_quadratic_cnic_records.cpp` |
-| Exam seat lookup quadratic probing | `090_hash_quadratic_exam_seats.cpp` |
+| Seat lookup quadratic probing | `090_hash_quadratic_seat_lookup.cpp` |
 | Book code quadratic probing | `091_hash_quadratic_book_code_probing.cpp` |
 | Double hashing lab task | `092_hash_double_double_hashing_lab.cpp` |
 | Employee record with double hashing | `093_hash_double_employee_double.cpp` |

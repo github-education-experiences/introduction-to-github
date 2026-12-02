@@ -26,9 +26,9 @@ PKG = os.path.join(ROOT, "DSA_Kit")
 sys.path.insert(0, PKG)
 
 BANNED = [
-    "How the marks are earned",
-    "IF YOU HAVE TO TYPE IT IN THE EXAM",
-    "mistakes that cost marks",
+    "How the points are earned",
+    "IF YOU HAVE TO TYPE IT OUT",
+    "mistakes that cost points",
     "WHAT TO DELETE / NEVER WRITE",
     "Nothing beyond the standard form was detected",
     "This question is an application or an advanced topic",

@@ -1,6 +1,6 @@
 // KEYWORDS: contact phone list name insert delete search linked list
 // Phone contact list
-// Scenario: Phone contact list. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Phone contact list. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

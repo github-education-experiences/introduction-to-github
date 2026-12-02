@@ -1,6 +1,6 @@
 // KEYWORDS: library book return pile stack push pop lifo shelf
 // Returned books pile in a library
-// Scenario: Returned books pile in a library. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Returned books pile in a library. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

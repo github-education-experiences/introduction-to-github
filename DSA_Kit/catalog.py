@@ -1,6 +1,6 @@
 """Keyword -> complete template program.
 
-In the exam you do not paste the question, you type what it is about: "heap",
+Instead of pasting a whole question you can type what it is about: "heap",
 "avl", "graph", "hashing", "linked list". This module turns that into one
 finished C++ file - class, every operation, and a main() that prints proof
 that each operation works - with no scenario in it, so you can paste your own
@@ -93,7 +93,7 @@ TOPICS = [
         "title": "circular linked list (+ Josephus)",
         "primary": ["circular linked list", "circular list", "ring list"],
         "keywords": ["josephus", "last node to first", "circular", "elimination"],
-        "adapt": "eliminateEvery(step) is the Josephus loop if the paper asks it",
+        "adapt": "eliminateEvery(step) is the Josephus loop if the question asks for it",
     },
     {
         "file": "10_bst.cpp",
@@ -132,7 +132,7 @@ TOPICS = [
         "primary": ["hashing", "hash", "hash table", "hash map", "hashtable"],
         "keywords": ["chaining", "collision", "bucket", "load factor", "hash function",
                      "separate chaining", "dictionary"],
-        "adapt": "change TABLE_SIZE and the hash function if the paper fixes them",
+        "adapt": "change TABLE_SIZE and the hash function if the question fixes them",
     },
     {
         "file": "15_hash_linear_probing.cpp",
@@ -154,7 +154,7 @@ TOPICS = [
         "title": "graph with adjacency list (BFS, DFS, components)",
         "primary": ["adjacency list", "graph list", "linked graph"],
         "keywords": ["sparse graph", "neighbours", "adjacent nodes", "graph nodes"],
-        "adapt": "use this one when the paper says adjacency list or linked graph",
+        "adapt": "use this one when the question says adjacency list or linked graph",
     },
     {
         "file": "18_dijkstra.cpp",
@@ -194,7 +194,7 @@ TOPICS = [
                      "heap sort", "heapsort", "mergesort", "quicksort",
                      "counting sort", "ascending order", "descending",
                      "merge", "quick"],
-        "adapt": "delete the algorithms the paper does not ask for",
+        "adapt": "delete the algorithms the question does not ask for",
     },
     {
         "file": "23_searching.cpp",
@@ -334,7 +334,7 @@ FILLER = set("""
 a an the of for to with using use used by on in into and or plus
 program programs code coding c cpp cplusplus structure structures data ds
 implement implementation implementations write wap make create giving give
-please simple basic full complete only just exam lab question paper task
+please simple basic full complete only just lab task question paper
 without any all each also should must needed need called named
 operations operation functions function methods method template
 class classes struct object oop source file answer solution
@@ -588,14 +588,14 @@ def notes(topic, code, answer_name, question, alternatives=None):
             % (main_start, main_end))
         add("   The class above main() is finished - do not retype it.")
     if classes:
-        add("   If the paper names the class differently, rename: %s"
+        add("   If the question names the class differently, rename: %s"
             % ", ".join(classes[:4]))
         for name in classes[:4]:
             where = [str(number) for number, line in enumerate(clean.splitlines(), 1)
                      if re.search(r"\b(?:class|struct)\s+" + name + r"\b", line)]
             add("     %-18s declared at line %s" % (name, ", ".join(where)))
     add("")
-    add("2. THE FUNCTIONS ALREADY WRITTEN (name them in the viva)")
+    add("2. THE FUNCTIONS ALREADY WRITTEN (name them when explaining)")
     if methods:
         for name, number in methods:
             add("   %-22s line %d" % (name + "()", number))
@@ -607,13 +607,13 @@ def notes(topic, code, answer_name, question, alternatives=None):
     add("   with the error case (empty or full), so the marker sees the checks")
     add("   working without typing anything.")
     add("")
-    add("4. IF THE PAPER WANTS A DIFFERENT PROGRAM")
+    add("4. IF THE QUESTION WANTS A DIFFERENT PROGRAM")
     if alternatives:
         for other in alternatives[:3]:
             add("   type %-18s -> %s" % (", ".join(other["primary"][:2]), other["title"]))
     add("   Type help in ask.bat for the whole keyword list.")
     add("")
-    add("5. BEFORE YOU SUBMIT")
+    add("5. BEFORE YOU FINISH")
     add("   grade.bat  %s" % answer_name)
     add("   then compile it once with g++ -std=c++11 -Wall -Wextra.")
     add("")

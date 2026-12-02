@@ -1,6 +1,6 @@
 // KEYWORDS: hash table linear probing vehicle registration collision slot
 // Vehicle registration lookup
-// Scenario: Vehicle registration lookup. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Vehicle registration lookup. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

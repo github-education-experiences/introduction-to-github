@@ -1,7 +1,7 @@
 """Check your own C++ answer against the marker's checklist.
 
 This is the part that replaces "AI review": no model, no internet, no idea that
-can be wrong.  It reads the file you wrote (in the exam, or from the generated
+can be wrong.  It reads the file you wrote (your own code, or the generated
 answer), runs the same checks a marker uses, compiles it with the compiler that
 is already on the machine, lets GCC's built-in static analyzer look for real
 bugs, runs the program, and prints what is still missing - with line numbers.
@@ -191,13 +191,13 @@ def deep_checks(code, question=None):
         "" if bodies else "the question asks for a class - wrap the data and the "
                           "operations in one", line_of(code, r'\bclass\b'))
     add(PASS if has_main else FAIL, "main() is present",
-        "" if has_main else "without main() nothing runs and the demo marks are lost",
+        "" if has_main else "without main() nothing runs and the demo points are lost",
         line_of(code, r'\bint\s+main'))
 
     private_data = re.search(r'\b(private|protected)\s*:', code) is not None
     add(PASS if private_data else WARN, "data members are private",
         "" if private_data else "put the array/index under 'private:' and the methods "
-                                "under 'public:' - presentation marks",
+                                "under 'public:' - presentation points",
         line_of(code, r'\b(private|protected)\s*:'))
 
     constructor = re.search(r'\b(\w+)\s*\(\s*\)\s*(?::[^{]*)?\{', code) is not None
@@ -228,7 +228,7 @@ def deep_checks(code, question=None):
     comments = len(re.findall(r'//', code))
     add(PASS if comments >= 2 else WARN, "the code is commented",
         "" if comments >= 2 else "two short comments (what the index means, why the "
-                                 "check is before the write) are easy marks",
+                                 "check is before the write) are easy points",
         line_of(code, r'^\s*//'))
 
     long_functions = 0
@@ -282,7 +282,7 @@ def deep_checks(code, question=None):
 
 
 def score(findings):
-    """Weighted marks out of 10, by category, so the estimate matches a marker."""
+    """Weighted points out of 10, by category, so the estimate matches a reviewer."""
     weights = {"a class is declared": 1.5, "main() is present": 1.0,
                "data members are private": 0.5, "a constructor initialises the state": 0.5,
                "no STL containers used": 1.5, "error cases are reported": 1.5,
@@ -356,12 +356,12 @@ def report(findings, code, question):
     lines.append("ESTIMATE: %.1f / 10 by these checks" % estimate)
     if missing:
         lines.append("")
-        lines.append("TO GET FULL MARKS, FIX THESE %d FIRST:" % len(missing))
+        lines.append("TO GET FULL POINTS, FIX THESE %d FIRST:" % len(missing))
         for number, finding in enumerate(missing, 1):
             lines.append("  %d. %s%s" % (number, finding["item"],
                                          ("  -> " + finding["hint"]) if finding["hint"] else ""))
     else:
-        lines.append("Nothing failed. Compile it once more on the exam machine, then submit.")
+        lines.append("Nothing failed. Compile it once more on your own machine, then hand it in.")
     lines += ["", "-" * 70,
               "Checks used: class/private/constructor, STL ban, error messages, named "
               "capacity, comments, function length, indentation, g++ -Wall -Wextra, "

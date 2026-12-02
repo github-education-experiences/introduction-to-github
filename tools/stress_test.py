@@ -58,7 +58,7 @@ def generated_file(text):
     match = re.search(r"^File : (\S+)", text, re.M)
     if match:
         return os.path.join(ANSWERS, match.group(1))
-    match = re.search(r"^Exam notes : (.+)$", text, re.M)
+    match = re.search(r"^Notes file : (.+)$", text, re.M)
     return None
 
 

@@ -1,6 +1,6 @@
 // KEYWORDS: car wash queue line service fifo waiting vehicle
 // Car wash service line
-// Scenario: Car wash service line. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Car wash service line. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

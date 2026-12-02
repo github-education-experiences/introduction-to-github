@@ -1,6 +1,6 @@
-// KEYWORDS: hash table quadratic probing exam seat collision slot
-// Exam seat lookup quadratic probing
-// Scenario: Exam seat lookup quadratic probing. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// KEYWORDS: hash table quadratic probing seat lookup collision slot
+// Seat lookup quadratic probing
+// Scenario: Seat lookup quadratic probing. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

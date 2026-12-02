@@ -1,6 +1,6 @@
 """DSA_Kit setup / portability check.
 
-Run this once on any new PC, before the exam:  double click setup.bat
+Run this once on a new PC:  double click setup.bat
 
 It answers one question - "will this folder work on THIS machine?" - and it
 checks the things that actually break when a folder is copied to another
@@ -42,7 +42,7 @@ def info(text, detail=""):
 
 
 def warn(text, detail=""):
-    results.append((text, True))  # a warning never blocks the exam
+    results.append((text, True))  # a warning never blocks the run
     line("WARN", "%-42s %s" % (text, detail))
 
 
@@ -73,13 +73,13 @@ def main():
     # ---- 2. the modules ----------------------------------------------------
     sys.path.insert(0, BASE)
     modules_ok = True
-    for name in ("solve", "specgen", "coach", "check"):
+    for name in ("answer", "spec_builder", "notes_writer", "grade"):
         try:
             __import__(name)
         except Exception as error:  # noqa: BLE001
             modules_ok = False
             print("       %s -> %s" % (name, error))
-    check("all four modules import", modules_ok, "solve, specgen, coach, check")
+    check("all program modules import", modules_ok, "answer, spec_builder, notes_writer, grade")
 
     # ---- 3. the vault ------------------------------------------------------
     cpp = asm = 0
@@ -141,9 +141,9 @@ def main():
         print("  The compiler was tested with a real program, so grade.bat")
         print("  will compile and run your code here.")
     else:
-        print("  SETUP OK - answers, notes and selfcheck work on this PC.")
+        print("  SETUP OK - answers and notes work on this PC.")
         print("  The compiler above cannot run, so grade.bat will skip the")
-        print("  compile and analyzer lines and still give the logic marks.")
+        print("  compile and analyzer lines and still give the logic points.")
         print("  Fix it once (reinstall Code::Blocks with MinGW, or install")
         print("  MSYS2), then run setup.bat again - it will say 'tested'.")
     print("=" * 66)

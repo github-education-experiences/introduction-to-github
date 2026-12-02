@@ -1,6 +1,6 @@
 // KEYWORDS: browser back button history page navigation stack lifo
 // Browser back button history
-// Scenario: Browser back button history. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Browser back button history. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

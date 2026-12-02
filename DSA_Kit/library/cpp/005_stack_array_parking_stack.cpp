@@ -1,6 +1,6 @@
 // KEYWORDS: parking car lane stack push pop lifo overflow
 // Cars in a single lane parking stack
-// Scenario: Cars in a single lane parking stack. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Cars in a single lane parking stack. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

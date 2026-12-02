@@ -1,6 +1,6 @@
 // KEYWORDS: min heap waiting time shortest service priority
 // Shortest waiting time first
-// Scenario: Shortest waiting time first. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Shortest waiting time first. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

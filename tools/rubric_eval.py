@@ -995,7 +995,7 @@ def grade_vault_cpp(case, code, stdout, summary):
         if not os.path.isdir(folder):
             continue
         for name in sorted(os.listdir(folder), reverse=True):
-            if name.startswith(("exam_notes_reference_", "exam_notes_answer_", "notes_")):
+            if name.startswith(("notes_",)):
                 try:
                     reference_notes = open(os.path.join(folder, name), encoding="utf-8",
                                            errors="ignore").read()
@@ -1056,7 +1056,7 @@ def grade_vault_asm(case, code, stdout, summary):
     accepted = expected in stdout or (spec_mode and expected in topic_files.get(spec_topic, ()))
     reference_notes = ""
     for name in os.listdir(case.get("_outdir", ".") or "."):
-        if name.startswith("exam_notes_reference_"):
+        if name.startswith("notes_"):
             reference_notes = open(os.path.join(case["_outdir"], name), encoding="utf-8",
                                    errors="ignore").read()
     item("reference notes written for this question", 2,
@@ -1218,9 +1218,9 @@ def grade_spec(case, code, stdout, summary):
              "->" in stdout and "found" in stdout.lower())
 
     notes = case.get("_notes", "")
-    item("exam notes file written", 2, bool(notes))
-    item("notes say what to change, what to delete and how marks are earned", 2,
-         all(part in notes for part in ("HOW THE MARKS ARE EARNED",
+    item("notes file written", 2, bool(notes))
+    item("notes say what to change, what to delete and how points are earned", 2,
+         all(part in notes for part in ("HOW THE POINTS ARE EARNED",
                                         "IF THE QUESTION CHANGES",
                                         "WHAT TO DELETE", "line ")))
     return items
@@ -1288,7 +1288,7 @@ def evaluate_in(case, outdir):
         case["_build_error"] = build_error
         case["_notes"] = ""
         for name in os.listdir(outdir):
-            if name.endswith(".txt") and (name.startswith("exam_notes_")
+            if name.endswith(".txt") and (name.startswith("notes_")
                                           or name.startswith("notes_")):
                 case["_notes"] = open(os.path.join(outdir, name), encoding="utf-8",
                                       errors="ignore").read()

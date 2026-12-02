@@ -1,6 +1,6 @@
 // KEYWORDS: token ring circular linked list round robin network
 // Token ring network
-// Scenario: Token ring network. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Token ring network. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

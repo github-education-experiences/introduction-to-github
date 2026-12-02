@@ -1,16 +1,16 @@
-"""Exam notes writer.
+"""Notes writer.
 
 The solver already knows everything a marker needs: what structure the question
 asked for, which operations it demanded, whether the error cases are handled and
 which requirement checks passed.  This module turns those facts into the
-paragraphs a student can read in Notepad before the exam:
+paragraphs you can read in Notepad:
 
     what the program does, line by line
     why it is correct
     what to change when the scenario changes
     what to delete / never write
-    how the marks are earned
-    the mistakes that cost marks
+    how the points are earned
+    the mistakes that cost points
     a 20 second spoken answer
 
 Everything is written by rules in this file - no model, no guessing, so it
@@ -95,7 +95,7 @@ FAMILY_TEXT = {
             "returning the value but forgetting top--, so every pop returns the same item",
             "printing nothing on overflow, so the marker cannot see that the case is handled",
         ],
-        "viva": "A stack is LIFO. The array holds the values and top is the index of the "
+        "explain": "A stack is LIFO. The array holds the values and top is the index of the "
                 "newest one, starting at -1 when empty. Push increments top then stores, "
                 "pop reads then decrements, and both check isFull()/isEmpty() before "
                 "touching the array so the program never leaves its own bounds.",
@@ -115,7 +115,7 @@ FAMILY_TEXT = {
         ],
         "delete": [
             "Do not shift every element on dequeue - that turns an O(1) queue into O(n) "
-            "and loses the circular-queue marks.",
+            "and loses the circular-queue points.",
             "Do not use std::queue or std::deque.",
             "Do not keep two different emptiness tests (front == rear and count == 0); "
             "pick count and use it everywhere.",
@@ -126,7 +126,7 @@ FAMILY_TEXT = {
             "decrementing the wrong index in dequeue()",
             "not resetting front/rear to -1 when the queue becomes empty",
         ],
-        "viva": "A circular queue keeps two indices, front and rear, and wraps both with "
+        "explain": "A circular queue keeps two indices, front and rear, and wraps both with "
                 "modulo capacity so the array is reused. count tells empty from full "
                 "without wasting a slot. Enqueue writes at rear then advances it; dequeue "
                 "reads at front then advances it.",
@@ -138,7 +138,7 @@ FAMILY_TEXT = {
             "head points at the first node and the last node's next is NULL, which is how "
             "every loop knows where to stop.",
             "insertAtEnd() walks to the last node and links it, insertAtStart() only moves "
-            "head - that difference is worth marks.",
+            "head - that difference is worth points.",
             "remove() keeps a prev pointer so the node before the target can be relinked; "
             "without it the list breaks.",
             "The destructor walks the list and deletes every node, so the program does not "
@@ -157,7 +157,7 @@ FAMILY_TEXT = {
             "walking with current = current->next before using current",
             "returning a bool from remove() but printing nothing when the value is absent",
         ],
-        "viva": "A singly linked list stores each value in a node with a next pointer. "
+        "explain": "A singly linked list stores each value in a node with a next pointer. "
                 "head is the only entry point, insertion at the start is O(1), insertion at "
                 "the end and deletion are O(n) because the list has to be walked. remove() "
                 "relinks prev to current->next and deletes current.",
@@ -176,7 +176,7 @@ FAMILY_TEXT = {
         ],
         "delete": [
             "Do not mix AVL rotations into a BST answer - the question asked for a BST, "
-            "and extra balancing code costs presentation marks and can break the build.",
+            "and extra balancing code costs presentation points and can break the build.",
             "Do not use std::map or std::set.",
             "Do not store the tree in an array unless the question says so.",
         ],
@@ -192,7 +192,7 @@ FAMILY_TEXT = {
             "deleting a two-child node by simply freeing it, which orphans a subtree",
             "searching with a loop that never moves to the correct child",
         ],
-        "viva": "A BST is a binary tree where every left descendant is smaller and every "
+        "explain": "A BST is a binary tree where every left descendant is smaller and every "
                 "right descendant is larger than its node. Insert and search follow that "
                 "rule down one path, so they cost the height of the tree. Inorder traversal "
                 "prints the values in sorted order, which is the standard way to prove the "
@@ -242,7 +242,7 @@ SCENARIO_CUES = [
      "BST) or insert in the right position."),
     (r'\bdelete\b|\bremove\b',
      "Deletion is asked for: handle the empty structure and the value-not-found case explicitly "
-     "and print a line for each, otherwise those marks are lost."),
+     "and print a line for each, otherwise those points are lost."),
     (r'\bcount\b|\bsize\b|\bnumber\s+of\b|\btotal\b',
      "It asks for a count or a total: keep one int member and update it in the same place the "
      "structure changes, so the two can never disagree."),
@@ -399,7 +399,7 @@ def _scenario_changes(spec, code):
                 "'not found' line instead of crashing.")
         changes.append(
             "Question says AVL or balanced: that is a different answer - rotations "
-            "(LL, RR, LR, RL) and a balance factor are required, so do not submit this "
+            "(LL, RR, LR, RL) and a balance factor are required, so do not hand this in "
             "file for an AVL question.")
     changes.append(
         "The question adds an operation (size, count, reverse, print in reverse): add one "
@@ -419,15 +419,15 @@ def _what_to_delete(spec):
         "\n".join("  x " + item for item in items)
 
 
-def _marks(spec, checks):
+def _points(spec, checks):
     passed = sum(1 for _, ok, _ in checks if ok)
     rows = []
     for name, ok, note in checks:
         rows.append("  [%s] %s%s" % ("PASS" if ok else "TODO", name,
                                      ("  (" + note + ")") if note and not ok else ""))
-    head = ("How the marks are earned for THIS question: %d of %d requirement checks "
+    head = ("How the points are earned for THIS question: %d of %d requirement checks "
             "pass. Each line below is one thing the marker can tick." % (passed, len(checks)))
-    tail = ("The same list is what to check in the exam if you have to type the program "
+    tail = ("The same list is what to check if you have to type the program "
             "by hand: one class, the asked names, the asked capacity, the asked "
             "operations, printed error cases, and a main() that demonstrates them.")
     return head + "\n" + "\n".join(rows) + "\n\n" + tail
@@ -436,16 +436,16 @@ def _marks(spec, checks):
 def _mistakes(spec):
     text = FAMILY_TEXT.get(spec["family"], {})
     items = text.get("mistakes", [])
-    return "The mistakes that cost marks on this exact question:\n" + \
+    return "The mistakes that cost points on this exact question:\n" + \
         "\n".join("  %d. %s" % (n, item) for n, item in enumerate(items, 1))
 
 
-def _viva(spec):
+def _explain(spec):
     text = FAMILY_TEXT.get(spec["family"], {})
     if not text:
         return ""
-    return ("If you have to explain it out loud (viva / lab check), say this:\n  \"" +
-            text["viva"] + "\"")
+    return ("If you have to explain it out loud, say this:\n  \"" +
+            text["explain"] + "\"")
 
 
 def fact_sheet(question, spec, checks, code):
@@ -471,7 +471,7 @@ def build_notes(question, spec, checks, code, answer_name):
     family = spec.get("family")
     title = FAMILY_TEXT.get(family, {}).get("name", family)
     header = (
-        "%s\nEXAM NOTES - %s\n%s\n\nQuestion (as typed):\n  %s\n\nAnswer file: %s\n"
+        "%s\nNOTES - %s\n%s\n\nQuestion (as typed):\n  %s\n\nAnswer file: %s\n"
         "Structure: %s | class: %s%s\n"
     ) % (RULE, title.upper(), RULE, " ".join(question.split())[:400], answer_name,
          title, spec.get("class"),
@@ -494,13 +494,13 @@ def build_notes(question, spec, checks, code, answer_name):
             "4. " + _what_to_delete(spec).replace(
                 "What to delete, and what never to write:",
                 "WHAT TO DELETE / NEVER WRITE"),
-            "5. " + _marks(spec, checks).replace(
-                "How the marks are earned for THIS question:", "HOW THE MARKS ARE EARNED"),
+            "5. " + _points(spec, checks).replace(
+                "How the points are earned for THIS question:", "HOW THE POINTS ARE EARNED"),
             "6. " + _mistakes(spec).replace(
-                "The mistakes that cost marks on this exact question:",
-                "MISTAKES THAT COST MARKS"),
-            "7. " + _viva(spec).replace(
-                "If you have to explain it out loud (viva / lab check), say this:",
+                "The mistakes that cost points on this exact question:",
+                "MISTAKES THAT COST POINTS"),
+            "7. " + _explain(spec).replace(
+                "If you have to explain it out loud, say this:",
                 "SPOKEN ANSWER (20 SECONDS)"),
         ]
     else:
@@ -511,7 +511,7 @@ def build_notes(question, spec, checks, code, answer_name):
 
     if family in FAMILY_TEXT:
         parts.append(
-            "8. IF YOU HAVE TO TYPE IT IN THE EXAM (ORDER OF WRITING)\n"
+            "8. IF YOU HAVE TO TYPE IT OUT (ORDER OF WRITING)\n"
             "  1. Write the class skeleton with private data and the constructor first "
             "(about 6 lines). A skeleton that compiles is worth more than a perfect method "
             "in a file that does not build.\n"
@@ -540,7 +540,7 @@ def build_reference_notes(question, file_name, code):
         r'\b(?:void|int|bool|float|double|long)\s+(\w+)\s*\(', code)))[:10])
     cues = scenario_notes(question, {"family": "none"})
     parts = [
-        "%s\nEXAM NOTES - REFERENCE ANSWER\n%s\n\nQuestion (as typed):\n  %s\n\n"
+        "%s\nNOTES - REFERENCE ANSWER\n%s\n\nQuestion (as typed):\n  %s\n\n"
         "Reference file: %s\nTopic: %s\nFunctions found: %s\n"
         % (RULE, RULE, " ".join(question.split())[:400], file_name, topic,
            methods or "see the file"),
@@ -552,7 +552,7 @@ def build_reference_notes(question, file_name, code):
             "\n".join("  - " + item for item in cues) if cues else
             "  Nothing beyond the standard form was detected; keep the program as it is and "
             "adjust the sample data to the question."),
-        "3. WHAT TO CHANGE BEFORE SUBMITTING\n"
+        "3. WHAT TO CHANGE BEFORE YOU FINISH\n"
         "  - put the question's own names in: structure name, capacity, the fields it mentions\n"
         "  - replace the sample values in main() with the ones from the question (or with cin)\n"
         "  - make main() print one line per operation, in the order the question lists them\n"
@@ -563,14 +563,14 @@ def build_reference_notes(question, file_name, code):
         "unrelated class or an algorithm the marker did not ask for reads as not answering\n"
         "  x do not use STL containers when the question says to implement the structure\n"
         "  x do not leave a function that silently returns on error; print the message",
-        "5. HOW THE MARKS COME\n  one mark for the class/structure, one for the operations the "
+        "5. HOW THE POINTS COME\n  one mark for the class/structure, one for the operations the "
         "question names, one for correct behaviour on the sample data, one for the printed "
         "output, one for the error cases, one for clean compilation. Check each before you "
-        "submit, in that order.",
+        "finish, in that order.",
         "6. SPOKEN ANSWER\n  \"The program implements %s. The structure keeps the values in "
         "the order the question needs, each operation is a separate function, and main() "
         "demonstrates every one of them including the failure case.\"" % topic,
-        "7. IF YOU HAVE TO TYPE IT IN THE EXAM\n  write the structure first, then the two "
+        "7. IF YOU HAVE TO TYPE IT OUT\n  write the structure first, then the two "
         "operations the question names, then main() with three calls and one error case. "
         "Compile before adding anything else.",
     ]
@@ -578,9 +578,9 @@ def build_reference_notes(question, file_name, code):
 
 
 def write_notes(question, spec, checks, code, answer_name, out_dir):
-    """Write <out_dir>/exam_notes_<answer>.txt and return the path."""
+    """Write <out_dir>/notes_<answer>.txt and return the path."""
     notes = build_notes(question, spec, checks, code, answer_name)
-    path = os.path.join(out_dir, "exam_notes_" + answer_name.replace(".cpp", "") + ".txt")
+    path = os.path.join(out_dir, "notes_" + answer_name.replace(".cpp", "") + ".txt")
     os.makedirs(out_dir, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(notes + "\n")
@@ -591,7 +591,7 @@ def write_reference_notes(question, file_name, code, out_dir):
     """Notes for the reference-program path, same file naming as the answer path."""
     notes = build_reference_notes(question, file_name, code)
     title = re.sub(r"[^A-Za-z0-9]+", "_", file_name.rsplit(".", 1)[0])[:40]
-    path = os.path.join(out_dir, "exam_notes_reference_%s.txt" % title)
+    path = os.path.join(out_dir, "notes_reference_%s.txt" % title)
     os.makedirs(out_dir, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(notes + "\n")

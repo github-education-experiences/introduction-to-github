@@ -163,7 +163,7 @@ def analyse(question):
         r'holds?\s+(?:up\s+to\s+)?(\d{1,4})',
     ], 10)
     spec["names"] = _identifiers(text, spec["names"])
-    # A method cannot share its name with a data member: if the paper calls the
+    # A method cannot share its name with a data member: if the question calls the
     # accessor front()/top(), the index member gets the -Index suffix.
     if spec["family"] == "queue" and spec["accessor"] == "front" \
             and spec["names"]["front"] == "front":

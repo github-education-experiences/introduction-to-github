@@ -1,6 +1,6 @@
 // KEYWORDS: playlist song deque add front back remove music
 // Music playlist with both end edits
-// Scenario: Music playlist with both end edits. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Music playlist with both end edits. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

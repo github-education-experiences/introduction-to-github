@@ -1,6 +1,6 @@
 // KEYWORDS: hash table chaining bank account lookup collision bucket
 // Bank account lookup by number
-// Scenario: Bank account lookup by number. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Bank account lookup by number. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

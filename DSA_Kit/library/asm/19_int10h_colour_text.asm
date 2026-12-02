@@ -5,7 +5,7 @@
 ; Build   : nasm -f bin int10h_text.asm -o vidtext.com
 ; Run     : DOSBox -> vidtext.com
 ; Expected output:
-;   line 1 in white:    EXAM_AI VIDEO TEST
+;   line 1 in white:    DSA_KIT VIDEO TEST
 ;   line 3 in green:    BIOS INT 10h SERVICE 13h
 ;   line 5 in cyan:     ATTRIBUTE 0x0B
 ;   line 7 in red:      PRESS ANY KEY
@@ -13,7 +13,7 @@
 org 100h
 
 section .data
-line1       db "EXAM_AI VIDEO TEST"
+line1       db "DSA_KIT VIDEO TEST"
 line1Len    equ $ - line1
 line2       db "BIOS INT 10h SERVICE 13h"
 line2Len    equ $ - line2

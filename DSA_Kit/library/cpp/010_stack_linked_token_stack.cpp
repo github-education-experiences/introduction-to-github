@@ -1,6 +1,6 @@
 // KEYWORDS: token stack compiler linked list push pop peek underflow
 // Token stack for a compiler
-// Scenario: Token stack for a compiler. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Token stack for a compiler. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

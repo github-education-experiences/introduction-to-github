@@ -1,6 +1,6 @@
 // KEYWORDS: double hashing employee record probe collision table
 // Employee record with double hashing
-// Scenario: Employee record with double hashing. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Employee record with double hashing. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

@@ -1,6 +1,6 @@
 // KEYWORDS: student record list insert delete search reverse linked list
 // Student record list
-// Scenario: Student record list. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Student record list. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

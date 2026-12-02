@@ -1,6 +1,6 @@
 // KEYWORDS: ward triage severity priority patient queue emergency
 // Ward triage by severity code
-// Scenario: Ward triage by severity code. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Ward triage by severity code. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

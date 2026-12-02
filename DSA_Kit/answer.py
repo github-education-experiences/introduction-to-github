@@ -1,6 +1,6 @@
 """DSA_Kit solver - the default brain of this package.
 
-No AI, no model, no internet. It reads the exam question, extracts the real
+No AI, no model, no internet. It reads the question you paste, extracts the real
 data (nodes, edges, weights), solves the task with graph algorithms, and writes
 a complete compilable C++ answer file for each part of the question, plus a
 summary with the actual computed answer.
@@ -117,7 +117,7 @@ def topic_scenario(topic):
     return "", ""
 
 
-def write_exam_notes(question, code, answer_name, source=""):
+def write_notes(question, code, answer_name, source=""):
     """Question-specific notes next to the answer, and a pointer to them."""
     path = notes_diff.write_notes(question, code, answer_name, OUT_DIR, source)
     pointer = os.path.join(OUT_DIR, "_LAST.txt")
@@ -1300,7 +1300,7 @@ def main():
 
     os.makedirs(OUT_DIR, exist_ok=True)
     # Old answers stay in the folder on purpose: a second question must not
-    # overwrite the first one, and nothing is deleted while the exam is on.
+    # overwrite the first one, and nothing is deleted while you work.
     labels = parse_labels(question)
     edges = parse_edges(question, labels)
     named_labels, named_edges = parse_named_edges(question)
@@ -1421,7 +1421,7 @@ def main():
 
         summary_path = os.path.join(OUT_DIR, "ANSWER_SUMMARY.txt")
         with open(summary_path, "w", encoding="utf-8") as handle:
-            handle.write("EXAM ANSWER SUMMARY\n")
+            handle.write("ANSWER SUMMARY\n")
             handle.write("===================\n\n")
             handle.write("Nodes: %d, edges: %d, %s\n\n" % (
                 len(nodes), len(edges), "directed" if directed else "undirected"))
@@ -1535,14 +1535,14 @@ def main():
             print("  every requirement is implemented in the requested class")
         print("")
         print("File : %s" % saved_name)
-        print("Compile it before submitting: g++ -std=c++11 -Wall -Wextra %s"
+        print("Compile it: g++ -std=c++11 -Wall -Wextra %s"
               % saved_name)
 
-        notes_path = write_exam_notes(question, code, saved_name)
+        notes_path = write_notes(question, code, saved_name)
         print("")
-        print("Exam notes : %s" % os.path.basename(notes_path))
+        print("Notes file : %s" % os.path.basename(notes_path))
         print("  what to change in this file for YOUR question, line by line")
-        print("  open it in Notepad before the exam.")
+        print("  open it in Notepad; item 1 says what to change first.")
         return
 
     # not a graph question -> curated vault
@@ -1560,18 +1560,18 @@ def main():
     print(rows[0][1])
     print("=" * 70)
 
-    # The chosen program is what gets submitted, so it is saved as a file of
+    # The chosen program is what you keep, so it is saved as a file of
     # its own - the old code path only printed it to the console.
     extension = os.path.splitext(rows[0][0])[1] or ".cpp"
     path, saved_name = save_answer(rows[0][1], question, extension)
     print("")
     print("File : %s" % saved_name)
 
-    notes_path = write_exam_notes(question, rows[0][1], saved_name, rows[0][0])
-    print("Exam notes : %s" % os.path.basename(notes_path))
+    notes_path = write_notes(question, rows[0][1], saved_name, rows[0][0])
+    print("Notes file : %s" % os.path.basename(notes_path))
     print("  what to change in this file for YOUR question, line by line,")
-    print("  and the methods to paste if the paper asks for more")
-    print("  open it in Notepad before the exam.")
+    print("  and methods to paste if the question asks for more")
+    print("  open it in Notepad; item 1 says what to change first.")
 
 
 if __name__ == "__main__":

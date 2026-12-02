@@ -4567,7 +4567,7 @@ SCENARIOS["avl"] = [
     scenario("dictionary_index", "Balanced dictionary index in an AVL tree",
              "avl dictionary word index balance rotation insert delete",
              [30, 20, 10, 40], "AVLTree", "int", 0),
-    scenario("exam_marks", "Marks index with rotations shown",
+    scenario("marks_index", "Marks index with rotations shown",
              "avl marks index rotation ll rr lr rl balance factor",
              [40, 20, 60, 10], "AVLTree", "int", 0),
 ]
@@ -4636,8 +4636,8 @@ SCENARIOS["hash_quadratic"] = [
     scenario("cnic_records", "CNIC records with quadratic probing",
              "hash table quadratic probing cnic record collision slot",
              [121, 232, 343, 454], "CnicHash", "int", 11),
-    scenario("exam_seats", "Exam seat lookup quadratic probing",
-             "hash table quadratic probing exam seat collision slot",
+    scenario("seat_lookup", "Seat lookup quadratic probing",
+             "hash table quadratic probing seat lookup collision slot",
              [131, 242, 353, 464], "SeatHash", "int", 13),
 ]
 
@@ -4862,8 +4862,8 @@ def render(template_name, entry):
         "{{MISS2}}": missing,
         "{{TITLE}}": entry["title"],
         "{{SCENARIO}}": "Scenario: " + entry["title"] + ". The structure itself is the "
-                        "standard one the paper expects; rename the class and the data "
-                        "to match the question.",
+                        "standard one for this question; rename the class and the data "
+                        "to match it.",
         "{{KEYWORDS}}": entry["keywords"],
         "{{CLASS}}": entry["cls"],
         "{{NODE}}": entry["cls"] + "Node",
@@ -5007,7 +5007,7 @@ public:
     }
 
     void insertRaw({{TYPE}} value) {
-        // Used by main() to build the two input lists in the paper's order.
+        // Used by main() to build the two input lists in the question's order.
         {{NODE}}* fresh = new {{NODE}}(value);
         fresh->next = head;
         head = fresh;

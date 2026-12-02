@@ -1,6 +1,6 @@
 // KEYWORDS: infix postfix conversion expression operator precedence stack
 // Infix to postfix for a calculator
-// Scenario: Infix to postfix for a calculator. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Infix to postfix for a calculator. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

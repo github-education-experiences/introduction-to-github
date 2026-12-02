@@ -1,6 +1,6 @@
 // KEYWORDS: topological sort course sequence prerequisite indegree dag
 // Course sequence plan
-// Scenario: Course sequence plan. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Course sequence plan. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

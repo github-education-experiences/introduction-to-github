@@ -1,6 +1,6 @@
 // KEYWORDS: postfix evaluation expression stack operand operator calculator
 // Postfix calculator
-// Scenario: Postfix calculator. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Postfix calculator. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

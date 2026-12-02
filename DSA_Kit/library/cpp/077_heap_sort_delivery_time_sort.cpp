@@ -1,6 +1,6 @@
 // KEYWORDS: heap sort heapsort delivery time ascending order array sift down bottom up
 // Delivery times sorted by heap sort
-// Scenario: Delivery times sorted by heap sort. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Delivery times sorted by heap sort. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 using namespace std;
 

@@ -54,7 +54,7 @@
 <div class="wrap">
   <header>
     <h1>DSA_Kit — status report</h1>
-    <div class="meta">Build 6 · 30 November 2025 · commit <span class="mono">1569132 Add STATUS.html: full test report of the shipped zip</span></div>
+    <div class="meta">Build 6 · 30 November 2025 · commit <span class="mono">22920b6</span></div>
   </header>
 
   <div class="banner">
@@ -63,10 +63,10 @@
   </div>
 
   <div class="cards">
-<div class='card'><div class='big'>36</div><div class='label'>programs shipped</div><div class='sub'>29 keyword templates + 7 written examples</div></div>
-<div class='card'><div class='big'>10.0</div><div class='label'>grade.py mark on every one</div><div class='sub'>same rubric grade.bat runs</div></div>
+<div class='card'><div class='big'>36</div><div class='label'>programs shipped</div><div class='sub'>29 keyword templates + 7 worked examples</div></div>
+<div class='card'><div class='big'>10.0</div><div class='label'>score on every one</div><div class='sub'>the same rules grade.bat applies</div></div>
 <div class='card'><div class='big'>58</div><div class='label'>files from 29 keywords</div><div class='sub'>two per keyword, nothing else</div></div>
-<div class='card'><div class='big'>1280</div><div class='label'>exam-style questions tested</div><div class='sub'>100 % scored at least 8/10</div></div>
+<div class='card'><div class='big'>1280</div><div class='label'>questions tested end to end</div><div class='sub'>100 % scored at least 8/10</div></div>
   </div>
 
   <h2>What a question produces now</h2>
@@ -82,60 +82,61 @@
     </tr>
     <tr>
       <td class="kw">an 8086 assembly question</td>
-      <td>the matching <span class="mono">.asm</span> program from the vault (20 of them).</td>
+      <td>the matching <span class="mono">.asm</span> program from the library (20 of them).</td>
     </tr>
   </table>
 
   <h2>Test suites</h2>
   <table>
     <tr><th>Suite</th><th>Command</th><th>Result</th><th></th></tr>
-<tr><td>Template + example programs</td><td class='mono'>template_test.py · part 1</td><td>36 / 36 compile with -Wall -Wextra, zero warnings, run to exit 0</td><td class='ok'>PASS</td></tr>
-<tr><td>grade.py marks</td><td class='mono'>template_test.py · part 1b</td><td>36 / 36 programs score 10.0 / 10</td><td class='ok'>PASS</td></tr>
+<tr><td>Template and example programs</td><td class='mono'>template_test.py · part 1</td><td>36 / 36 compile with -Wall -Wextra, zero warnings, run to exit 0</td><td class='ok'>PASS</td></tr>
+<tr><td>grade.py scores</td><td class='mono'>template_test.py · part 1b</td><td>36 / 36 programs score 10.0 / 10</td><td class='ok'>PASS</td></tr>
 <tr><td>Keyword routing</td><td class='mono'>template_test.py · part 2</td><td>83 / 83 hand-written phrasings</td><td class='ok'>PASS</td></tr>
 <tr><td>Keyword phrasings</td><td class='mono'>template_test.py · part 2c</td><td>174 / 174 generated phrasings across all 29 topics</td><td class='ok'>PASS</td></tr>
 <tr><td>Two files per keyword</td><td class='mono'>template_test.py · part 3</td><td>29 / 29 topics, no notes file, no stray file</td><td class='ok'>PASS</td></tr>
 <tr><td>Files written by answer.py</td><td class='mono'>template_test.py · part 4</td><td>12 / 12 compile and run</td><td class='ok'>PASS</td></tr>
-<tr><td>Scenario questions</td><td class='mono'>template_test.py · part 5</td><td>6 / 6 kept out of keyword mode</td><td class='ok'>PASS</td></tr>
+<tr><td>Whole-sentence questions</td><td class='mono'>template_test.py · part 5</td><td>6 / 6 kept out of keyword mode</td><td class='ok'>PASS</td></tr>
 <tr><td>Output folder rules</td><td class='mono'>output_test.py</td><td>14 / 14 checks, 0 failed</td><td class='ok'>PASS</td></tr>
-<tr><td>Question stress test</td><td class='mono'>stress_test.py</td><td>1280 questions, 100 % ≥ 8/10, 100 % 10/10, topic@1 98.8 %</td><td class='ok'>PASS</td></tr>
+<tr><td>Question stress test</td><td class='mono'>stress_test.py</td><td>1280 questions, 100 % ≥ 8/10, 100 % 10/10, right topic first 98.8 %</td><td class='ok'>PASS</td></tr>
 <tr><td>Package integrity</td><td class='mono'>package_test.py</td><td>232 files, stdlib intact, launchers guarded</td><td class='ok'>PASS</td></tr>
+<tr><td>Launchers</td><td class='mono'>launcher_test.py</td><td>84 / 84 — every .bat target exists, every guard module imports, CRLF</td><td class='ok'>PASS</td></tr>
 <tr><td>Runtime self check</td><td class='mono'>verify.py</td><td>READY — ask.bat answers questions offline</td><td class='ok'>PASS</td></tr>
 <tr><td>Python lint</td><td class='mono'>pyflakes DSA_Kit/*.py</td><td>no findings</td><td class='ok'>PASS</td></tr>
-<tr><td>Fresh unzip end to end</td><td class='mono'>unzip → 29 keywords → compile → mark</td><td>58 files, all compile, all 10.0 / 10</td><td class='ok'>PASS</td></tr>
+<tr><td>New-PC rehearsal</td><td class='mono'>fresh unzip, clean environment</td><td>setup READY, 29 keywords → 58 files, all compile, all 10.0 / 10</td><td class='ok'>PASS</td></tr>
   </table>
 
   <h2>All 29 keywords, tested from a fresh unzip of the shipped zip</h2>
   <table>
     <tr><th>Keyword</th><th>File 1 — template</th><th>File 2 — scenario</th><th>Time</th><th>Mark 1</th><th>Mark 2</th><th></th></tr>
-<tr><td class='kw'>array</td><td class='mono'>01_array_operations.cpp</td><td class='mono'>scenario_array.cpp</td><td class='num'>0.04s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>stack</td><td class='mono'>02_stack_array.cpp</td><td class='mono'>scenario_stack.cpp</td><td class='num'>0.11s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>linked stack</td><td class='mono'>03_stack_linked.cpp</td><td class='mono'>scenario_linked_stack.cpp</td><td class='num'>0.12s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>queue</td><td class='mono'>04_queue_array.cpp</td><td class='mono'>scenario_queue.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>linked queue</td><td class='mono'>05_queue_linked.cpp</td><td class='mono'>scenario_linked_queue.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>deque</td><td class='mono'>06_deque.cpp</td><td class='mono'>scenario_deque.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>linked list</td><td class='mono'>07_list_singly.cpp</td><td class='mono'>scenario_linked_list.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>doubly linked list</td><td class='mono'>08_list_doubly.cpp</td><td class='mono'>scenario_doubly_linked_list.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>circular linked list</td><td class='mono'>09_list_circular.cpp</td><td class='mono'>scenario_circular_linked_list.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>bst</td><td class='mono'>10_bst.cpp</td><td class='mono'>scenario_bst.cpp</td><td class='num'>0.11s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>avl</td><td class='mono'>11_avl.cpp</td><td class='mono'>scenario_avl.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>heap</td><td class='mono'>12_heap.cpp</td><td class='mono'>scenario_heap.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>priority queue</td><td class='mono'>13_priority_queue.cpp</td><td class='mono'>scenario_priority_queue.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>hashing</td><td class='mono'>14_hash_chaining.cpp</td><td class='mono'>scenario_hashing.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>linear probing</td><td class='mono'>15_hash_linear_probing.cpp</td><td class='mono'>scenario_linear_probing.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>graph</td><td class='mono'>16_graph_matrix.cpp</td><td class='mono'>scenario_graph.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>adjacency list</td><td class='mono'>17_graph_list.cpp</td><td class='mono'>scenario_adjacency_list.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>dijkstra</td><td class='mono'>18_dijkstra.cpp</td><td class='mono'>scenario_dijkstra.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>prim</td><td class='mono'>19_prim.cpp</td><td class='mono'>scenario_prim.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>kruskal</td><td class='mono'>20_kruskal.cpp</td><td class='mono'>scenario_kruskal.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>topological sort</td><td class='mono'>21_topological_sort.cpp</td><td class='mono'>scenario_topological_sort.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>sorting</td><td class='mono'>22_sorting.cpp</td><td class='mono'>scenario_sorting.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>searching</td><td class='mono'>23_searching.cpp</td><td class='mono'>scenario_searching.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>recursion</td><td class='mono'>24_recursion.cpp</td><td class='mono'>scenario_recursion.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>infix</td><td class='mono'>25_expression.cpp</td><td class='mono'>scenario_infix.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>matrix</td><td class='mono'>26_matrix_operations.cpp</td><td class='mono'>scenario_matrix.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>sparse matrix</td><td class='mono'>27_sparse_matrix.cpp</td><td class='mono'>scenario_sparse_matrix.cpp</td><td class='num'>0.04s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>string</td><td class='mono'>28_string_operations.cpp</td><td class='mono'>scenario_string.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
-<tr><td class='kw'>polynomial</td><td class='mono'>29_polynomial.cpp</td><td class='mono'>scenario_polynomial.cpp</td><td class='num'>0.04s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>array</td><td class='mono'>scenario_array.cpp</td><td class='mono'>template_array.cpp</td><td class='num'>0.04s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>stack</td><td class='mono'>scenario_stack.cpp</td><td class='mono'>template_stack.cpp</td><td class='num'>0.12s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>linked stack</td><td class='mono'>scenario_linked_stack.cpp</td><td class='mono'>template_linked_stack.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>queue</td><td class='mono'>scenario_queue.cpp</td><td class='mono'>template_queue.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>linked queue</td><td class='mono'>scenario_linked_queue.cpp</td><td class='mono'>template_linked_queue.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>deque</td><td class='mono'>scenario_deque.cpp</td><td class='mono'>template_deque.cpp</td><td class='num'>0.11s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>linked list</td><td class='mono'>scenario_linked_list.cpp</td><td class='mono'>template_linked_list.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>doubly linked list</td><td class='mono'>scenario_doubly_linked_list.cpp</td><td class='mono'>template_doubly_linked_list.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>circular linked list</td><td class='mono'>scenario_circular_linked_list.cpp</td><td class='mono'>template_circular_linked_list.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>bst</td><td class='mono'>scenario_bst.cpp</td><td class='mono'>template_bst.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>avl</td><td class='mono'>scenario_avl.cpp</td><td class='mono'>template_avl.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>heap</td><td class='mono'>scenario_heap.cpp</td><td class='mono'>template_heap.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>priority queue</td><td class='mono'>scenario_priority_queue.cpp</td><td class='mono'>template_priority_queue.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>hashing</td><td class='mono'>scenario_hashing.cpp</td><td class='mono'>template_hashing.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>linear probing</td><td class='mono'>scenario_linear_probing.cpp</td><td class='mono'>template_linear_probing.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>graph</td><td class='mono'>scenario_graph.cpp</td><td class='mono'>template_graph.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>adjacency list</td><td class='mono'>scenario_adjacency_list.cpp</td><td class='mono'>template_adjacency_list.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>dijkstra</td><td class='mono'>scenario_dijkstra.cpp</td><td class='mono'>template_dijkstra.cpp</td><td class='num'>0.11s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>prim</td><td class='mono'>scenario_prim.cpp</td><td class='mono'>template_prim.cpp</td><td class='num'>0.09s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>kruskal</td><td class='mono'>scenario_kruskal.cpp</td><td class='mono'>template_kruskal.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>topological sort</td><td class='mono'>scenario_topological_sort.cpp</td><td class='mono'>template_topological_sort.cpp</td><td class='num'>0.13s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>sorting</td><td class='mono'>scenario_sorting.cpp</td><td class='mono'>template_sorting.cpp</td><td class='num'>0.12s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>searching</td><td class='mono'>scenario_searching.cpp</td><td class='mono'>template_searching.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>recursion</td><td class='mono'>scenario_recursion.cpp</td><td class='mono'>template_recursion.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>infix</td><td class='mono'>scenario_infix.cpp</td><td class='mono'>template_infix.cpp</td><td class='num'>0.10s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>matrix</td><td class='mono'>scenario_matrix.cpp</td><td class='mono'>template_matrix.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>sparse matrix</td><td class='mono'>scenario_sparse_matrix.cpp</td><td class='mono'>template_sparse_matrix.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>string</td><td class='mono'>scenario_string.cpp</td><td class='mono'>template_string.cpp</td><td class='num'>0.03s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
+<tr><td class='kw'>polynomial</td><td class='mono'>scenario_polynomial.cpp</td><td class='mono'>template_polynomial.cpp</td><td class='num'>0.04s</td><td class='mark'>10.0</td><td class='mark'>10.0</td><td class='ok'>PASS</td></tr>
   </table>
 
   <h2>The zip</h2>
@@ -143,11 +144,11 @@
     <tr><th>Item</th><th>Count</th><th>Note</th></tr>
     <tr><td>Files in the archive</td><td class="num">232</td><td>10.61 MB, self-contained, no install</td></tr>
     <tr><td>Keyword templates</td><td class="num">29</td><td>templates/01 … 29, each a complete program</td></tr>
-    <tr><td>Scenario programs</td><td class="num">7</td><td>templates/examples/, the second file where the vault has none</td></tr>
-    <tr><td>Vault answers</td><td class="num">126</td><td>verified C++ scenarios</td></tr>
+    <tr><td>Scenario programs</td><td class="num">7</td><td>templates/examples/, the second file where the library has none</td></tr>
+    <tr><td>Library answers</td><td class="num">126</td><td>verified C++ scenarios</td></tr>
     <tr><td>Assembly answers</td><td class="num">20</td><td>8086 programs</td></tr>
     <tr><td>Bundled runtime</td><td class="num">33</td><td>CPython 3.13 with python313.zip — no Python install needed</td></tr>
-    <tr><td>MD5</td><td class="num">—</td><td class="mono">1ce2096be8d7722400005fe407ee5fef</td></tr>
+    <tr><td>MD5</td><td class="num">—</td><td class="mono">f46d5703a4e9a2622c8cd3f4ff217902</td></tr>
   </table>
 
   <h2>Honest limits</h2>

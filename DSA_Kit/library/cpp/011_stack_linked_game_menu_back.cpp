@@ -1,6 +1,6 @@
 // KEYWORDS: game menu back stack dynamic linked list navigation
 // Back stack for a game menu
-// Scenario: Back stack for a game menu. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Back stack for a game menu. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

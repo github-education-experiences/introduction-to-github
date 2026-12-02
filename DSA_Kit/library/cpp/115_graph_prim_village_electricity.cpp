@@ -1,6 +1,6 @@
 // KEYWORDS: prim minimum spanning tree village electricity cost connect
 // Electricity poles to connect villages
-// Scenario: Electricity poles to connect villages. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Scenario: Electricity poles to connect villages. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;
