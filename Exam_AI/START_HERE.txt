@@ -9,6 +9,20 @@ WHAT IS IN THIS FOLDER
   1. ANSWER      start.bat
      Paste an exam question, type END, and get the complete C++
      (or 8086 assembly) answer, written to answers\.
+
+     TYPE KEYWORDS INSTEAD OF THE QUESTION - the fastest way now.
+       heap            full MaxHeap + MinHeap class, every operation,
+                       build-heap, extract, and a main() that proves it
+       avl             AVL tree with all four rotations
+       graph bfs dfs   adjacency matrix graph, BFS, DFS, components
+       hashing         hash table with chaining
+       linked list     singly linked list, every operation
+     "heap" gives the heap structure itself; "heap sort" gives the
+     sorting file. Type "help" to see all 29 programs.
+     Every one of them is a finished program from line 1 to main():
+     no scenario, no placeholder - you paste your question's data
+     into main() and rename the class. ~70% is already written.
+     The notes file tells you the line numbers to touch.
      * "stack / queue / linked list / BST ..." questions are built
        from YOUR words: your class name, your capacity, your
        operations. A requirement list is checked before you see it.
@@ -17,7 +31,8 @@ WHAT IS IN THIS FOLDER
        numbers computed from your own edge table.
      * Everything else (AVL, heap, hashing, graphs, 8086 code) comes
        from the vault - 126 verified C++ programs and 20 assembly
-       programs, each one complete and compile-tested.
+       programs, each one complete and compile-tested, or from the
+       29 keyword templates in programs\ when you type only keywords.
 
   2. NOTES       written next to every answer, ABOUT YOUR question
      answers\notes_<answer>.txt  - open it in Notepad:

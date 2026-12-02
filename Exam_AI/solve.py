@@ -22,6 +22,7 @@ import sqlite3
 import coach
 import diffnotes
 import specgen
+import templates
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
@@ -91,6 +92,20 @@ def save_answer(code, question, ext=".cpp", extra=""):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(code)
     return path, os.path.basename(path)
+
+
+def write_template_notes(question, code, answer_name, topic, alternatives):
+    """Notes written for the template itself: lines, class names, functions."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+    text = templates.notes(topic, code, answer_name, question, alternatives)
+    name = "notes_" + os.path.splitext(answer_name)[0] + ".txt"
+    path = os.path.join(OUT_DIR, name)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    pointer = os.path.join(OUT_DIR, "_LAST.txt")
+    with open(pointer, "w", encoding="utf-8") as handle:
+        handle.write("Latest answer : %s\nNotes         : %s\n" % (answer_name, name))
+    return path
 
 
 def write_exam_notes(question, code, answer_name, source=""):
@@ -1257,7 +1272,9 @@ def describe(label, index, labels):
 
 def main():
     print("=== Exam_AI SOLVER (no AI, real answers) ===")
-    print("Paste the whole question, then type END on a new line:\n")
+    print("Paste the whole question, OR just the keywords")
+    print("(heap / avl / graph bfs dfs / hashing / linked list ...).")
+    print("Type help for the keyword list. Finish with END on its own line:\n")
     lines = []
     while True:
         try:
@@ -1271,6 +1288,17 @@ def main():
     if not question:
         print("No question was pasted. Run start.bat again, paste the question,")
         print("then type END on its own line and press Enter.")
+        return
+
+    if question.strip().lower() in ("help", "topics", "keywords", "?", "list topics"):
+        print("Type one of these words (or a few) and you get the whole program,")
+        print("complete from start to end, with nothing about any scenario in it:")
+        print("")
+        for number, title, words in templates.catalogue():
+            print("  %2d  %-56s %s" % (number, title, words))
+        print("")
+        print("Add 'sort' for a sorting program: 'heap' gives the heap,")
+        print("'heap sort' gives the sorting file.")
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -1410,6 +1438,49 @@ def main():
         print("Summary saved to: %s" % summary_path)
         print("Complete C++ answers are in: %s" % OUT_DIR)
         return
+
+    # ---------------------------------------------------------------
+    # keywords only ("heap", "avl", "graph bfs dfs") -> hand over the whole
+    # finished template: class, every operation, main().  In the exam the
+    # student types what the question is ABOUT, not the question itself.
+    # ---------------------------------------------------------------
+    if not ASM_CUE.search(question.lower()):
+        match = templates.detect(question)
+        if match and templates.is_keyword_like(question):
+            topic = match["topic"]
+            code = templates.program(topic)
+
+            os.makedirs(OUT_DIR, exist_ok=True)
+            path, saved_name = save_answer(code, question, ".cpp", "template")
+
+            print("Question type : keywords -> complete template (no scenario)")
+            print("Template      : %s" % topic["title"])
+            print("Words found   : %s" % ", ".join(match["matched"][:6]))
+            if match["ties"]:
+                print("")
+                print("More than one program fits those words. This file is the")
+                print("first one; say the single word to get another:")
+                for other in match["ties"][:3]:
+                    print("  %-18s %s" % (other["file"], other["title"]))
+            elif match["alternatives"]:
+                print("Also close   : %s" % ", ".join(
+                    other["file"] for other in match["alternatives"][:2]))
+            print("")
+            print("=" * 70)
+            print(code)
+            print("=" * 70)
+            print("")
+            print("File : %s" % saved_name)
+            print("Every function is written and main() proves it runs.")
+            print("To fit YOUR question: %s" % templates.adapt_note(topic))
+            print("Then compile it: g++ -std=c++11 -Wall -Wextra %s" % saved_name)
+
+            notes_path = write_template_notes(question, code, saved_name, topic,
+                                             match["alternatives"])
+            print("")
+            print("Exam notes : %s" % os.path.basename(notes_path))
+            print("  which part of this file to keep, which to change, line by line")
+            return
 
     # ---------------------------------------------------------------
     # one container, asked precisely -> build it from the question spec

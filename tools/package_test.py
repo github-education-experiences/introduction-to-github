@@ -33,6 +33,10 @@ REQUIRED = [
     "Exam_AI/check.py",
     "Exam_AI/setup.py",
     "Exam_AI/selfcheck.py",
+    "Exam_AI/templates.py",
+    "Exam_AI/programs/12_heap.cpp",
+    "Exam_AI/programs/16_graph_matrix.cpp",
+    "Exam_AI/programs/29_polynomial.cpp",
     "Exam_AI/vault/INDEX.md",
     "Exam_AI/start.bat",
     "Exam_AI/setup.bat",
@@ -56,6 +60,12 @@ def main():
         for needed in REQUIRED:
             if needed not in names:
                 problems.append("missing from the zip: %s" % needed)
+
+        # every template the keyword mode can hand over
+        programs = sorted(name for name in names
+                          if name.startswith("Exam_AI/programs/") and name.endswith(".cpp"))
+        if len(programs) < 29:
+            problems.append("only %d template programs in the zip (expected 29)" % len(programs))
 
         # the standard library itself, and the four modules we import from it
         stdlib = "Exam_AI/runtime/python/python313.zip"

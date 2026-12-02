@@ -207,3 +207,62 @@ build once shipped without the standard library.
 Still not proven: whether `-static` fixes the linking on **that** PC. Only
 `setup.bat` on the student's machine can answer that; the fallback path keeps
 the folder useful if it cannot.
+
+## 9. Keyword mode: type the topic, get the whole program (build 4)
+
+In the lab the student does not paste the question - they type what it is
+about: `heap`, `avl`, `graph bfs dfs`, `hashing`. Until now that went through
+vault search, which returned a *scenario* answer: typing `heap` gave
+`075_heap_sort_marks_sort.cpp` (heap sort for student marks), not a heap.
+
+New path: `templates.py` + `programs/` (29 complete programs).
+
+| What was asked | Before | Now |
+|---|---|---|
+| `heap` | heap sort, marks scenario | `12_heap.cpp` - MaxHeap and MinHeap classes, insert, extract, peek, build-heap, heap sort, display |
+| `heap sort` | same file | `22_sorting.cpp` - every sort, heap sort included |
+| `avl` | a scenario AVL answer | `11_avl.cpp` - all four rotations, delete, traversals |
+| `graph bfs dfs` | one graph scenario | `16_graph_matrix.cpp` - BFS, DFS, components, cycle check |
+| `hashing` | a scenario hash answer | `14_hash_chaining.cpp` |
+
+The 29 programs cover arrays, stack (array/linked), queue (array/linked),
+deque, singly/doubly/circular list, BST, AVL, heap, priority queue, hashing
+(chaining and linear probing), graph (matrix/list), Dijkstra, Prim, Kruskal,
+topological sort, all sorting algorithms, linear/binary search, recursion,
+expression conversion, matrix operations, sparse matrix, strings and
+polynomials. Each one is a finished program: class, every operation, and a
+`main()` that calls each operation and prints the result, then `system("pause")`.
+No scenario text, no placeholder, no `TODO`.
+
+Two rules keep it honest:
+
+1. **A template is only handed out for keywords.** `is_keyword_like()` rejects
+   the input when any word is not a topic word or filler, when there are more
+   than two numbers (scenario data), when it is longer than 12 words, or when it
+   matches a scenario cue ("two stacks", "loop in a linked list"). A real
+   question still goes to the vault or the generator - a blank template is never
+   the answer to a scenario question.
+2. **Notes are written about that file, not about a fiction.** `templates.notes()`
+   prints the class names with line numbers, every function with its line, the
+   exact line range of `main()` that the question will change, and which keyword
+   gets the neighbouring program.
+
+Verified in this sandbox (Linux `g++`):
+
+| Check | Result |
+|---|---|
+| `tools/template_test.py` part 1 - all 29 programs compile `-Wall -Wextra` with no warning and run (exit 0, real output) | 29 / 29 |
+| part 2 - 83 keyword phrasings route to the expected program | 83 / 83 |
+| part 2b - 5 scenario sentences are kept out of keyword mode | 5 / 5 |
+| part 3 - 5 keywords write 5 separate answer files, each byte-identical to its program | pass |
+| part 3 - a scenario sentence still takes the normal path | pass |
+| `check.py` on `template_heap.cpp` | 10.0 / 10 |
+| `selfcheck.py` | `keyword 'heap' -> the heap program` OK, `programs/ 29 programs` OK |
+| `tools/answers_test.py` | 14 checks, 0 failed |
+| `tools/stress_test.py` (1280 questions) | 100 % >=8/10, 100 % 10/10, topic@1 1268/1280 (99.1 %), right file first 999/1280 (78.0 %) |
+| `tools/package_test.py` | 225 files, 10.60 MB, stdlib intact, cpp 126 / asm 20 |
+
+The 12 questions that lost their "right file first" mark are not questions:
+they are pure keyword strings such as `bst binary search tree insert search -
+write the full program`. A template is the correct answer to those, which is
+exactly the behaviour this build was asked for.

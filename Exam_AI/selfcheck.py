@@ -44,6 +44,22 @@ def main():
           os.path.exists(os.path.join(BASE_DIR, "specgen.py")))
     check("coach.py (exam notes writer)",
           os.path.exists(os.path.join(BASE_DIR, "coach.py")))
+    check("templates.py (keyword -> template)",
+          os.path.exists(os.path.join(BASE_DIR, "templates.py")))
+
+    programs_dir = os.path.join(BASE_DIR, "programs")
+    program_files = count_files(programs_dir, ".cpp")
+    check("programs/ (complete templates, keywords)", program_files >= 29,
+          "%d programs" % program_files)
+    if program_files:
+        try:
+            import templates                                    # noqa: F401
+            probe = templates.detect("heap")
+            expected = "12_heap.cpp"
+            got = probe["topic"]["file"] if probe else "none"
+            check("keyword 'heap' -> the heap program", got == expected, got)
+        except Exception as error:                              # noqa: BLE001
+            check("keyword 'heap' -> the heap program", False, str(error))
 
     stdlib = os.path.join(BASE_DIR, "runtime", "python", "python313.zip")
     if os.path.isdir(os.path.join(BASE_DIR, "runtime", "python")):
