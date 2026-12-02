@@ -20,6 +20,7 @@ import sys
 import sqlite3
 
 import coach
+import diffnotes
 import specgen
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +34,75 @@ if "--out" in sys.argv:
         OUT_DIR = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
     except IndexError:
         pass
+elif os.environ.get("EXAM_AI_OUT"):
+    # The evaluation harness points this at a scratch folder.
+    OUT_DIR = os.path.abspath(os.environ["EXAM_AI_OUT"])
+
+
+# ==========================================================================
+# saving answers - one file per question, never overwritten by another one
+# ==========================================================================
+
+NAME_STOP = set("""write wap program code cpp c++ using use class implement implementation
+complete full please give create make draw a an the of for with and or in to that this
+it its your own all every also must should lab task assignment question paper needs need
+called named include includes demonstrate show output input value values number numbers
+array size maximum max minimum min capacity holds hold store stores able such as if then
+else while return void main functions function method methods operation operations""".split())
+
+
+def answer_slug(question, extra=""):
+    """A short, readable file name taken from the question's own words."""
+    words = [word for word in re.findall(r"[a-z0-9]+", question.lower())
+             if word not in NAME_STOP and len(word) > 2]
+    keep = []
+    for word in words:
+        if word not in keep:
+            keep.append(word)
+    slug = "_".join(keep[:4])
+    if extra:
+        slug = (extra + "_" + slug).strip("_")
+    return (slug or "answer")[:52]
+
+
+def save_answer(code, question, ext=".cpp", extra=""):
+    """Write the answer into OUT_DIR under a name from the question.
+
+    The same question run twice reuses its file; a different question gets a
+    different file, and a name clash gets _2, _3 ... - nothing is ever
+    overwritten by another question's answer.
+    """
+    os.makedirs(OUT_DIR, exist_ok=True)
+    slug = answer_slug(question, extra)
+    for number in range(1, 60):
+        name = "%s%s%s" % (slug, "" if number == 1 else "_%d" % number, ext)
+        path = os.path.join(OUT_DIR, name)
+        if not os.path.exists(path):
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(code)
+            return path, name
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as handle:
+                if handle.read() == code:
+                    return path, name
+        except OSError:
+            pass
+    path = os.path.join(OUT_DIR, slug + ext)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(code)
+    return path, os.path.basename(path)
+
+
+def write_exam_notes(question, code, answer_name, source=""):
+    """Question-specific notes next to the answer, and a pointer to them."""
+    path = diffnotes.write_notes(question, code, answer_name, OUT_DIR, source)
+    pointer = os.path.join(OUT_DIR, "_LAST.txt")
+    with open(pointer, "w", encoding="utf-8") as handle:
+        handle.write("Latest answer : %s\nNotes         : %s\n"
+                     % (answer_name, os.path.basename(path)))
+    return path
+
+
 
 INF = 10 ** 9
 
@@ -1204,13 +1274,8 @@ def main():
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    for old in os.listdir(OUT_DIR):
-        if old.startswith("answer_") or old.startswith("exam_notes_") \
-                or old == "ANSWER_SUMMARY.txt" or old == "matched_reference.txt":
-            try:
-                os.remove(os.path.join(OUT_DIR, old))
-            except OSError:
-                pass
+    # Old answers stay in the folder on purpose: a second question must not
+    # overwrite the first one, and nothing is deleted while the exam is on.
     labels = parse_labels(question)
     edges = parse_edges(question, labels)
     named_labels, named_edges = parse_named_edges(question)
@@ -1264,9 +1329,8 @@ def main():
                 "dijkstra": "shortest_path_dijkstra",
                 "prim": "minimum_spanning_tree_prim",
             }.get(task, task)
-            path = os.path.join(OUT_DIR, "answer_%d_%s.cpp" % (number, title))
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(code)
+            path, saved_name = save_answer(
+                code, question, ".cpp", "task%d_%s" % (number, title))
             written.append(path)
 
             print("--- TASK %d: %s ---" % (number, title.replace("_", " ").upper()))
@@ -1361,10 +1425,8 @@ def main():
         passed, total = specgen.score(checks)
 
         os.makedirs(OUT_DIR, exist_ok=True)
-        title = "%s_%s" % (spec["family"], spec["storage"])
-        path = os.path.join(OUT_DIR, "answer_1_%s.cpp" % title)
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(code)
+        path, saved_name = save_answer(
+            code, question, ".cpp", "%s_%s" % (spec["family"], spec["storage"]))
 
         print("Question type : single data structure (%s, %s storage)" % (
             spec["family"], spec["storage"]))
@@ -1382,16 +1444,14 @@ def main():
         if passed == total:
             print("  every requirement is implemented in the requested class")
         print("")
-        print("File : %s" % os.path.basename(path))
+        print("File : %s" % saved_name)
         print("Compile it before submitting: g++ -std=c++11 -Wall -Wextra %s"
-              % os.path.basename(path))
+              % saved_name)
 
-        notes_path = coach.write_notes(
-            question, spec, checks, code, os.path.basename(path), OUT_DIR)
+        notes_path = write_exam_notes(question, code, saved_name)
         print("")
         print("Exam notes : %s" % os.path.basename(notes_path))
-        print("  what the code does, what to change for each scenario, what to delete,")
-        print("  how the marks are earned, the mistakes to avoid")
+        print("  what to change in this file for YOUR question, line by line")
         print("  open it in Notepad before the exam.")
         return
 
@@ -1402,23 +1462,26 @@ def main():
         print("No vault match. Add the data structure name (linked list, stack,")
         print("queue, bst, avl, heap, sorting, 8086) and try again.")
         return
-    ref_path = os.path.join(OUT_DIR, "matched_reference.txt")
-    with open(ref_path, "w", encoding="utf-8") as handle:
-        for index, (fname, content) in enumerate(rows, 1):
-            print("[VAULT MATCH #%d] %s" % (index, fname))
-            handle.write("=== MATCH #%d: %s ===\n%s\n\n" % (index, fname, content))
+    for index, (fname, content) in enumerate(rows, 1):
+        print("[VAULT MATCH #%d] %s" % (index, fname))
     print("")
     print("Best match (%s) - complete verified code:" % rows[0][0])
     print("=" * 70)
     print(rows[0][1])
     print("=" * 70)
-    print("All matches saved to: %s" % ref_path)
 
-    notes_path = coach.write_reference_notes(question, rows[0][0], rows[0][1], OUT_DIR)
+    # The chosen program is what gets submitted, so it is saved as a file of
+    # its own - the old code path only printed it to the console.
+    extension = os.path.splitext(rows[0][0])[1] or ".cpp"
+    path, saved_name = save_answer(rows[0][1], question, extension)
     print("")
+    print("File : %s" % saved_name)
+
+    notes_path = write_exam_notes(question, rows[0][1], saved_name, rows[0][0])
     print("Exam notes : %s" % os.path.basename(notes_path))
-    print("  what to change for your question, what to delete, how the marks come,")
-    print("  and the spoken answer - open it in Notepad.")
+    print("  what to change in this file for YOUR question, line by line,")
+    print("  and the methods to paste if the paper asks for more")
+    print("  open it in Notepad before the exam.")
 
 
 if __name__ == "__main__":

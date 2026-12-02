@@ -65,3 +65,46 @@ min 10.00, 100 % at 7/10 or better.
   than two comments - that is deliberate, those are the real marking rules.
 * The assembly paper itself (the second paper) is not built yet; the 20
   assembly answers that exist are already wired into the solver.
+
+## 6. Answer folder and question-specific notes (second pass)
+
+The old solver wrote every generated answer to the same name
+(`answer_1_stack_array.cpp`), deleted the folder at the start of each run, and
+on the vault path printed the program without ever saving a file. That is what
+made the folder look "fucked up": answers overwrote each other, and sometimes
+no file appeared at all.
+
+What it does now:
+
+* every answer is saved as a real file named from the question
+  (`queue_array_hospital_patient_queue_patientqueue.cpp`), so a second question
+  never touches the first answer, and nothing is deleted at start-up;
+* the vault path saves the chosen program too, with the right extension
+  (`.cpp` / `.asm`);
+* asking the same question twice reuses its file instead of making a copy;
+* `answers\_LAST.txt` always points at the newest answer and its notes.
+
+The notes are no longer a per-family essay. `diffnotes.py` compares the pasted
+question with the produced file and prints only differences, with line numbers
+and the exact text to replace:
+
+    CLASS NAME   your question: EmployeeTree / this file: EmployeeIndex
+                 change line 23 ... also lines 183, 188, 249 ...
+    CAPACITY     your question: 50 / this file: TABLE_SIZE = 11 (line 8)
+    DATA TYPE    int -> string, with the lines that use it
+    NAME         display -> this file calls it print() (241), wrapper given
+    MISSING OPS  deleteAt - paste this method (from a verified file, same
+                 structure and same type), or one-line wrapper when a synonym
+                 already exists
+    SAMPLES      the file inserts 104, 215 ... your paper says 7, 3, 9
+
+Assembly answers get an assembly note (messages, data, procedures with line
+numbers) and comparison questions get a written comparison table instead of a
+program pretending to answer them.
+
+`tools/answers_test.py` runs 12 questions plus three folder rules and checks
+every one of them: one file per question, correct extension, notes present, no
+generic text, every cited line number inside the file, every quoted line equal
+to the real line, no overwrite between different questions, and a friendly
+message on empty input. Result: **14 / 14 checks pass**, with the 1,280-question
+routing test still at 100 % / 100 % at 10/10 afterwards.

@@ -21,6 +21,7 @@ import io
 import os
 import re
 import sys
+import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,7 +33,11 @@ import build_vault  # noqa: E402
 import check as checker  # noqa: E402
 import solve  # noqa: E402
 
-ANSWERS = os.path.join(PKG, "answers")
+# Answers and notes go to a scratch folder: the stress run must never leave
+# 1,200 files in the student's answers folder.
+ANSWERS = tempfile.mkdtemp(prefix="exam_stress_")
+os.environ["EXAM_AI_OUT"] = ANSWERS
+solve.OUT_DIR = ANSWERS
 _compile_cache = {}
 
 

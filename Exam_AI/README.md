@@ -22,7 +22,10 @@ Each launcher uses `runtime\python\python.exe`, falls back to an installed `pyth
 | scenario with nodes, routes, distances, costs | `solve.py` parses the table and runs BFS / DFS / Dijkstra / cycle detection / Prim | the real numbers, embedded in a complete program that prints them |
 | anything else (AVL, heap, hashing, graphs, 8086) | `vault/` retrieval: BM25 over 142 verified files, narrowed by structure family | the matching complete answer |
 
-Every answer comes with `answers\exam_notes_<answer>.txt`: line-by-line explanation, why it is
+Every answer comes with `answers\notes_<answer>.txt`: a diff between your question and that
+answer file - class name, capacity, data type, sample values and the operations your paper names
+that the file lacks, each with its line number and the exact text to replace. It is not a generic
+essay:
 correct, scenario edits, what to delete, where the marks are, common losses, a spoken answer and
 the typing order. `coach.py` writes it from facts (line numbers read out of the generated file),
 so it cannot invent anything.

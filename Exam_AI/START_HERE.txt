@@ -19,12 +19,15 @@ WHAT IS IN THIS FOLDER
        from the vault - 126 verified C++ programs and 20 assembly
        programs, each one complete and compile-tested.
 
-  2. NOTES       written after every answer
-     answers\exam_notes_<answer>.txt  - open it in Notepad:
-       what the code does with line numbers, why it is correct,
-       what to change if the scenario changes, what to delete,
-       where the marks are, the mistakes that cost marks, the
-       20 second spoken answer, and the order to type it in.
+  2. NOTES       written next to every answer, ABOUT YOUR question
+     answers\notes_<answer>.txt  - open it in Notepad:
+       what to change in THAT file for YOUR paper - the class
+       name, the capacity, the data type, the sample values, the
+       operations your question names that the file does not have
+       (with the method to paste, taken from the same structure),
+       the line numbers of the checks, and the 20 second answer.
+     Nothing in it is a generic essay: every line is a difference
+     between what you typed and what the file contains.
 
   3. CHECK       check.bat
      Paste the code YOU wrote in the lab. It compiles it, runs
@@ -60,7 +63,12 @@ STEP 2 - EXAM DAY
   Paste the whole question (scenario, class name, capacity,
   operations - everything the paper says).
   Type  END  on its own line, press Enter.
-  Open  answers\  ->  the .cpp file is what you submit.
+  Open  answers\  ->  the .cpp file is what you submit, and
+  answers\notes_<same name>.txt says what to edit first.
+  Every question gets its OWN file, named from your question
+  (queue_hospital_patients.cpp), so asking a second question
+  never overwrites the first answer. answers\_LAST.txt points
+  at the newest pair.
   Whole thing takes about 5 seconds.
 
 STEP 3 - BEFORE THE LAB CHECK

@@ -23,7 +23,7 @@ import sys
 import tempfile
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_DIR = os.path.join(BASE_DIR, "answers")
+OUT_DIR = os.environ.get("EXAM_AI_OUT") or os.path.join(BASE_DIR, "answers")
 
 PASS, WARN, FAIL, INFO = "PASS", "WARN", "FAIL", "INFO"
 

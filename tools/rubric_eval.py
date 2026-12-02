@@ -768,8 +768,10 @@ def run_solver(question, outdir):
 def newest_answers(folder):
     if not os.path.isdir(folder):
         return []
+    # Answer files are named from the question now; anything that is not a
+    # notes file, a pointer or a build folder counts as an answer.
     return [os.path.join(folder, f) for f in sorted(os.listdir(folder))
-            if f.startswith("answer_") and f.endswith(".cpp")]
+            if f.endswith(".cpp") and not f.startswith(("notes_", "_", "build_"))]
 
 
 def compile_and_run(path, workdir):
@@ -993,7 +995,7 @@ def grade_vault_cpp(case, code, stdout, summary):
         if not os.path.isdir(folder):
             continue
         for name in sorted(os.listdir(folder), reverse=True):
-            if name.startswith("exam_notes_reference_") or name.startswith("exam_notes_answer_"):
+            if name.startswith(("exam_notes_reference_", "exam_notes_answer_", "notes_")):
                 try:
                     reference_notes = open(os.path.join(folder, name), encoding="utf-8",
                                            errors="ignore").read()
@@ -1002,9 +1004,9 @@ def grade_vault_cpp(case, code, stdout, summary):
                 break
         if reference_notes:
             break
-    has_notes = ("WHAT YOUR OWN QUESTION ADDS" in reference_notes
-                 or "WHAT THIS FILE IS" in reference_notes
-                 or "WHAT THE ANSWER DOES" in reference_notes)
+    has_notes = any(head in reference_notes for head in (
+        "WHAT TO CHANGE IN THIS FILE", "WHAT TO CHANGE IN THIS ASSEMBLY FILE",
+        "THEORY ANSWER NOTES", "WHAT YOUR OWN QUESTION ADDS", "WHAT THE ANSWER DOES"))
     item("reference notes written for this question", 2, spec_mode or has_notes)
     item("top match is the right topic", 4, accepted,
          "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
@@ -1058,7 +1060,7 @@ def grade_vault_asm(case, code, stdout, summary):
             reference_notes = open(os.path.join(case["_outdir"], name), encoding="utf-8",
                                    errors="ignore").read()
     item("reference notes written for this question", 2,
-         spec_mode or "WHAT THIS FILE IS" in reference_notes
+         spec_mode or "WHAT TO CHANGE" in reference_notes
          or "WHAT YOUR OWN QUESTION ADDS" in reference_notes)
     item("top match is the right topic", 4, accepted,
          "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
@@ -1286,7 +1288,8 @@ def evaluate_in(case, outdir):
         case["_build_error"] = build_error
         case["_notes"] = ""
         for name in os.listdir(outdir):
-            if name.startswith("exam_notes_") and name.endswith(".txt"):
+            if name.endswith(".txt") and (name.startswith("exam_notes_")
+                                          or name.startswith("notes_")):
                 case["_notes"] = open(os.path.join(outdir, name), encoding="utf-8",
                                       errors="ignore").read()
         if case.get("kind", case["family"]) == "graph_bfs":

@@ -119,6 +119,33 @@ public:
         count--;
     }
 
+    void deleteAt(int position) {
+        if (isEmpty()) {
+            cout << "List is empty: nothing to delete" << endl;
+            return;
+        }
+        if (position < 1 || position > count) {
+            cout << "Invalid position: list has " << count << " items" << endl;
+            return;
+        }
+        if (position == 1) {
+            deleteFront();
+            return;
+        }
+        if (position == count) {
+            deleteEnd();
+            return;
+        }
+        BookListNode* walk = head;
+        for (int i = 1; i < position - 1; i++) {
+            walk = walk->next;
+        }
+        BookListNode* old = walk->next;
+        walk->next = old->next;
+        delete old;
+        count--;
+    }
+
     void deleteValue(string value) {
         if (isEmpty()) {
             cout << "List is empty: value not found" << endl;

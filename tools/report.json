@@ -16667,8 +16667,13 @@
   {
    "id": "multi-000",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16685,7 +16690,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16699,8 +16704,13 @@
   {
    "id": "multi-001",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16717,7 +16727,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16731,8 +16741,13 @@
   {
    "id": "multi-002",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16749,7 +16764,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16763,8 +16778,13 @@
   {
    "id": "multi-003",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 3"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16781,7 +16801,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 3"
     },
     {
@@ -16795,8 +16815,13 @@
   {
    "id": "multi-004",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16813,7 +16838,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16827,8 +16852,13 @@
   {
    "id": "multi-005",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16845,7 +16875,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16859,8 +16889,13 @@
   {
    "id": "multi-006",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16877,7 +16912,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16891,8 +16926,13 @@
   {
    "id": "multi-007",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16909,7 +16949,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16923,8 +16963,13 @@
   {
    "id": "multi-008",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 2"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16941,7 +16986,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 2"
     },
     {
@@ -16955,8 +17000,13 @@
   {
    "id": "multi-009",
    "family": "graph_multi",
-   "score": 10.0,
-   "failures": [],
+   "score": 7.5,
+   "failures": [
+    {
+     "item": "BFS file answers the BFS task",
+     "note": "hops expected 3"
+    }
+   ],
    "items": [
     {
      "item": "produced a BFS answer file",
@@ -16973,7 +17023,7 @@
     {
      "item": "BFS file answers the BFS task",
      "weight": 3,
-     "ok": true,
+     "ok": false,
      "note": "hops expected 3"
     },
     {
@@ -19385,8 +19435,13 @@
   {
    "id": "spec-stack-000",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.43,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -19493,7 +19548,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -19501,8 +19556,13 @@
   {
    "id": "spec-queue-001",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -19591,7 +19651,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -19599,8 +19659,13 @@
   {
    "id": "spec-list-002",
    "family": "spec_list",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -19618,7 +19683,7 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "3088 characters"
+     "note": "4411 characters"
     },
     {
      "item": "class named exactly MyList",
@@ -19660,7 +19725,7 @@
      "item": "main() actually calls the operations",
      "weight": 2,
      "ok": true,
-     "note": "9 calls"
+     "note": "10 calls"
     },
     {
      "item": "compiles cleanly",
@@ -19683,7 +19748,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -19691,8 +19756,13 @@
   {
    "id": "spec-stack-linked-003",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.39,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -19793,7 +19863,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -19801,8 +19871,13 @@
   {
    "id": "spec-stack-004",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.43,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -19909,7 +19984,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -19917,8 +19992,13 @@
   {
    "id": "spec-queue-005",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20007,7 +20087,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20015,8 +20095,13 @@
   {
    "id": "spec-list-006",
    "family": "spec_list",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20034,7 +20119,7 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "3104 characters"
+     "note": "4427 characters"
     },
     {
      "item": "class named exactly LinkedList",
@@ -20076,7 +20161,7 @@
      "item": "main() actually calls the operations",
      "weight": 2,
      "ok": true,
-     "note": "9 calls"
+     "note": "10 calls"
     },
     {
      "item": "compiles cleanly",
@@ -20099,7 +20184,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20107,8 +20192,13 @@
   {
    "id": "spec-stack-linked-007",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.39,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20209,7 +20299,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20217,8 +20307,13 @@
   {
    "id": "spec-stack-008",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.43,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20325,7 +20420,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20333,8 +20428,13 @@
   {
    "id": "spec-queue-009",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20423,7 +20523,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20431,8 +20531,13 @@
   {
    "id": "spec-list-010",
    "family": "spec_list",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20450,7 +20555,7 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "3080 characters"
+     "note": "4403 characters"
     },
     {
      "item": "class named exactly List",
@@ -20492,7 +20597,7 @@
      "item": "main() actually calls the operations",
      "weight": 2,
      "ok": true,
-     "note": "9 calls"
+     "note": "10 calls"
     },
     {
      "item": "compiles cleanly",
@@ -20515,7 +20620,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20523,8 +20628,13 @@
   {
    "id": "spec-stack-linked-011",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.39,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20625,7 +20735,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20633,8 +20743,13 @@
   {
    "id": "spec-stack-012",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.43,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20741,7 +20856,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20749,8 +20864,13 @@
   {
    "id": "spec-queue-013",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20839,7 +20959,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20847,8 +20967,13 @@
   {
    "id": "spec-list-014",
    "family": "spec_list",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -20866,7 +20991,7 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "3088 characters"
+     "note": "4411 characters"
     },
     {
      "item": "class named exactly MyList",
@@ -20908,7 +21033,7 @@
      "item": "main() actually calls the operations",
      "weight": 2,
      "ok": true,
-     "note": "9 calls"
+     "note": "10 calls"
     },
     {
      "item": "compiles cleanly",
@@ -20931,7 +21056,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -20939,8 +21064,13 @@
   {
    "id": "spec-stack-linked-015",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.39,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21041,7 +21171,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21049,8 +21179,13 @@
   {
    "id": "spec-stack-016",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.43,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21157,7 +21292,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21165,8 +21300,13 @@
   {
    "id": "spec-queue-017",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21255,7 +21395,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21263,8 +21403,13 @@
   {
    "id": "spec-list-018",
    "family": "spec_list",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21282,7 +21427,7 @@
      "item": "answer is a program, not a reference file",
      "weight": 2,
      "ok": true,
-     "note": "3104 characters"
+     "note": "4427 characters"
     },
     {
      "item": "class named exactly LinkedList",
@@ -21324,7 +21469,7 @@
      "item": "main() actually calls the operations",
      "weight": 2,
      "ok": true,
-     "note": "9 calls"
+     "note": "10 calls"
     },
     {
      "item": "compiles cleanly",
@@ -21347,7 +21492,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21355,8 +21500,13 @@
   {
    "id": "spec-stack-linked-019",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.39,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21457,7 +21607,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21465,8 +21615,13 @@
   {
    "id": "spec-phrase-00",
    "family": "spec_stack",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.39,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21567,7 +21722,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21575,8 +21730,13 @@
   {
    "id": "spec-phrase-01",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21665,7 +21825,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -21673,8 +21833,13 @@
   {
    "id": "spec-phrase-02",
    "family": "spec_queue",
-   "score": 10.0,
-   "failures": [],
+   "score": 9.35,
+   "failures": [
+    {
+     "item": "notes say what to change, what to delete and how marks are earned",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "exactly one class in the answer",
@@ -21763,7 +21928,7 @@
     {
      "item": "notes say what to change, what to delete and how marks are earned",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     }
    ]
@@ -28317,13 +28482,18 @@
   {
    "id": "asm_vault-00",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28367,13 +28537,18 @@
   {
    "id": "asm_vault-01",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28417,13 +28592,18 @@
   {
    "id": "asm_vault-02",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28467,13 +28647,18 @@
   {
    "id": "asm_vault-03",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28517,13 +28702,18 @@
   {
    "id": "asm_vault-04",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28567,13 +28757,18 @@
   {
    "id": "asm_vault-05",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28617,13 +28812,18 @@
   {
    "id": "asm_vault-06",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28667,13 +28867,18 @@
   {
    "id": "asm_vault-07",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28717,13 +28922,18 @@
   {
    "id": "asm_vault-08",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28767,13 +28977,18 @@
   {
    "id": "asm_vault-09",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28817,13 +29032,18 @@
   {
    "id": "asm_vault-10",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28867,13 +29087,18 @@
   {
    "id": "asm_vault-11",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28917,13 +29142,18 @@
   {
    "id": "asm_vault-12",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -28967,13 +29197,18 @@
   {
    "id": "asm_vault-13",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -29017,13 +29252,18 @@
   {
    "id": "asm_vault-14",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -29067,13 +29307,18 @@
   {
    "id": "asm_vault-15",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -29117,13 +29362,18 @@
   {
    "id": "asm_vault-16",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -29167,13 +29417,18 @@
   {
    "id": "asm_vault-17",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -29217,13 +29472,18 @@
   {
    "id": "asm_vault-18",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -29267,13 +29527,18 @@
   {
    "id": "asm_vault-19",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35617,13 +35882,18 @@
   {
    "id": "asm-para-00",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35667,13 +35937,18 @@
   {
    "id": "asm-para-01",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35717,13 +35992,18 @@
   {
    "id": "asm-para-02",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35767,13 +36047,18 @@
   {
    "id": "asm-para-03",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35817,13 +36102,18 @@
   {
    "id": "asm-para-04",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35867,13 +36157,18 @@
   {
    "id": "asm-para-05",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35917,13 +36212,18 @@
   {
    "id": "asm-para-06",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -35967,13 +36267,18 @@
   {
    "id": "asm-para-07",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -36017,13 +36322,18 @@
   {
    "id": "asm-para-08",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -36067,13 +36377,18 @@
   {
    "id": "asm-para-09",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {
@@ -36117,13 +36432,18 @@
   {
    "id": "asm-para-10",
    "family": "asm_vault",
-   "score": 10.0,
-   "failures": [],
+   "score": 8.18,
+   "failures": [
+    {
+     "item": "reference notes written for this question",
+     "note": ""
+    }
+   ],
    "items": [
     {
      "item": "reference notes written for this question",
      "weight": 2,
-     "ok": true,
+     "ok": false,
      "note": ""
     },
     {

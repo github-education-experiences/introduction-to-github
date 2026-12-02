@@ -98,6 +98,7 @@ def analyse(question):
         "errors": False,
         "demo": True,
         "single_class": True,
+        "accessor": "peek",
     }
 
     stack = re.search(r'stack', low)
@@ -126,6 +127,11 @@ def analyse(question):
         linked_list = None
     elif queue and not stack:
         linked_list = None
+
+    if re.search(r'\bfront\b', low) and queue:
+        spec["accessor"] = "front"
+    if re.search(r'\btop\s*\(|\btop element\b|\bpeek at the top\b', low) and stack:
+        spec["accessor"] = "top"
 
     if stack and not linked_list:
         spec["family"] = "stack"
@@ -157,6 +163,14 @@ def analyse(question):
         r'holds?\s+(?:up\s+to\s+)?(\d{1,4})',
     ], 10)
     spec["names"] = _identifiers(text, spec["names"])
+    # A method cannot share its name with a data member: if the paper calls the
+    # accessor front()/top(), the index member gets the -Index suffix.
+    if spec["family"] == "queue" and spec["accessor"] == "front" \
+            and spec["names"]["front"] == "front":
+        spec["names"]["front"] = "frontIndex"
+    if spec["family"] == "stack" and spec["accessor"] == "top" \
+            and spec["names"]["top"] == "top":
+        spec["names"]["top"] = "topIndex"
 
     # which operations are explicitly demanded
     wanted = []
@@ -168,6 +182,11 @@ def analyse(question):
         ("isFull", r'is\s*full|\bfull\b'),
         ("display", r'\bdisplay\b|\bprint\b|\bshow\b|\btraverse\b'),
         ("insert", r'\binsert\b|\badd\b'),
+        ("insertAt", r'\binsertat\b|insert(?:ing)?\s+(?:at|on)\s+(?:a\s+)?(?:given\s+)?'
+                     r'(?:position|index|location)'),
+        ("deleteAt", r'\bdeleteat\b|delete(?:ing)?\s+(?:at|from)\s+(?:a\s+)?(?:given\s+)?'
+                     r'(?:position|index|location)'),
+        ("reverse", r'\breverse\b'),
         ("search", r'\bsearch\b|\bfind\b'),
         ("inorder", r'in-?order'),
         ("preorder", r'pre-?order'),
@@ -292,7 +311,7 @@ def _stack_array(spec):
     parts.append("")
 
     if has_peek:
-        parts.append("    int peek() const {")
+        parts.append("    int %s() const {" % spec["accessor"])
         parts.append("        if (isEmpty()) {")
         if errors:
             parts.append('            std::cout << "Stack Underflow: cannot peek, the stack is empty"')
@@ -364,7 +383,7 @@ def _stack_linked(spec):
               "        Node* old = topNode;", "        topNode = topNode->next;",
               "        delete old;", "        count--;", "        return value;", "    }", ""]
     if has_peek:
-        parts += ["    int peek() const {", "        if (isEmpty()) {"]
+        parts += ["    int %s() const {" % spec["accessor"], "        if (isEmpty()) {"]
         if errors:
             parts.append('            std::cout << "Stack Underflow: cannot peek, the stack is empty"')
             parts.append("                      << std::endl;")
@@ -411,7 +430,8 @@ def _queue_array(spec):
     parts += ["            return -1;", "        }", "        int value = %s[%s];" % (arr, front),
               "        %s = (%s + 1) %% CAPACITY;" % (front, front), "        count--;",
               "        return value;", "    }", "",
-              "    int peek() const {", "        if (isEmpty()) {", "            return -1;", "        }",
+              "    int %s() const {" % spec["accessor"], "        if (isEmpty()) {",
+              "            return -1;", "        }",
               "        return %s[%s];" % (arr, front), "    }", ""]
     if _wanted(spec, "display") or True:
         parts += ["    void display() const {", "        if (isEmpty()) {",
@@ -444,6 +464,28 @@ def _list_singly(spec):
              "        }", "        count++;", "    }", "",
              "    void insertAtStart(int value) {", "        Node* node = new Node(value);",
              "        node->next = head;", "        head = node;", "        count++;", "    }", "",
+             "    void insertAt(int position, int value) {",
+             "        if (position < 1 || position > count + 1) {",
+             '            std::cout << "Invalid position: list has " << count << " items" << std::endl;',
+             "            return;", "        }",
+             "        if (position == 1) {", "            insertAtStart(value);", "            return;", "        }",
+             "        Node* current = head;", "        for (int i = 1; i < position - 1; i++) {",
+             "            current = current->next;", "        }",
+             "        Node* node = new Node(value);", "        node->next = current->next;",
+             "        current->next = node;", "        count++;", "    }", "",
+             "    void deleteAt(int position) {",
+             "        if (isEmpty()) {",
+             '            std::cout << "List is empty: nothing to delete" << std::endl;',
+             "            return;", "        }",
+             "        if (position < 1 || position > count) {",
+             '            std::cout << "Invalid position: list has " << count << " items" << std::endl;',
+             "            return;", "        }",
+             "        if (position == 1) {", "            Node* old = head;", "            head = head->next;",
+             "            delete old;", "            count--;", "            return;", "        }",
+             "        Node* current = head;", "        for (int i = 1; i < position - 1; i++) {",
+             "            current = current->next;", "        }",
+             "        Node* old = current->next;", "        current->next = old->next;",
+             "        delete old;", "        count--;", "    }", "",
              "    bool remove(int value) {", "        Node* current = head;", "        Node* previous = NULL;",
              "        while (current != NULL) {", "            if (current->data == value) {",
              "                if (previous == NULL) {", "                    head = current->next;",
@@ -480,9 +522,9 @@ def _main_block(spec):
                   "    s.push(10);", "    s.push(20);", "    s.push(30);"]
         if _wanted(spec, "display"):
             lines += ["", '    std::cout << "--- display ---" << std::endl;', "    s.display();"]
-        if _wanted(spec, "peek"):
-            lines += ["", '    std::cout << "--- peek ---" << std::endl;',
-                      '    std::cout << "Top element: " << s.peek() << std::endl;']
+        if _wanted(spec, "peek") or spec["accessor"] != "peek":
+            lines += ["", '    std::cout << "--- %s ---" << std::endl;' % spec["accessor"],
+                      '    std::cout << "Top element: " << s.%s() << std::endl;' % spec["accessor"]]
         lines += ["", '    std::cout << "--- pop ---" << std::endl;',
                   '    std::cout << "Popped: " << s.pop() << std::endl;',
                   '    std::cout << "Popped: " << s.pop() << std::endl;']
@@ -515,7 +557,8 @@ def _main_block(spec):
     else:
         lines += ['    std::cout << "--- insert 10, 20, 30 ---" << std::endl;',
                   "    s.insertAtEnd(10);", "    s.insertAtEnd(20);", "    s.insertAtEnd(30);",
-                  "    s.insertAtStart(5);", '    std::cout << "--- display ---" << std::endl;',
+                  "    s.insertAtStart(5);",
+                  "    s.insertAt(2, 15);", '    std::cout << "--- display ---" << std::endl;',
                   "    s.display();", '    std::cout << "--- search 20 ---" << std::endl;',
                   "    if (s.search(20) != NULL) {", '        std::cout << "20 found" << std::endl;',
                   "    } else {", '        std::cout << "20 not found" << std::endl;', "    }",
