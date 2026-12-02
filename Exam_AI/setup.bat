@@ -4,9 +4,9 @@ cls
 echo ==========================================================
 echo   Exam_AI - AUTOMATIC SETUP  (one double click)
 echo ==========================================================
-echo   Downloads the AI engine (26 MB) and a small coder model
-echo   (about 68 MB), then packs Exam_AI.zip for Moodle.
-echo   Needs internet. Takes about 3 to 5 minutes.
+echo   Downloads the AI engine (26 MB) and a 1 GB instruction model
+echo   (Qwen2.5-1.5B). The model stays out of Exam_AI.zip.
+echo   Needs internet. Needs a fast line: about 5 to 15 minutes.
 echo ==========================================================
 echo.
 

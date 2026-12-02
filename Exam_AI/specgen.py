@@ -130,6 +130,8 @@ def analyse(question):
 
     spec["capacity"] = _first_number(low, [
         r'(?:size|capacity|max(?:imum)?(?:\s+size)?)\s*(?:of|=|:)?\s*(\d{1,4})',
+        r'(?:array|queue|stack|list|table|buffer)\s*(?:of|with|holding)?\s*(\d{1,4})\s*'
+        r'(?:elements?|items?|slots?|nodes?|entries|values|students?|people|records?|books?)',
         r'array\s+of\s+(\d{1,4})',
         r'holds?\s+(?:up\s+to\s+)?(\d{1,4})',
     ], 10)
@@ -183,7 +185,7 @@ def analyse(question):
         return spec
     if spec["family"] == "queue" and re.search(
             r'priority|\bdeque\b|double\s+ended|two\s+stacks|bfs|dfs|graph|traversal|'
-            r'\bdist\b|\bparent\b|simulation|ticket|josephus|round\s+robin', low):
+            r'\bdist\b|\bparent\b|simulation|josephus|round\s+robin', low):
         spec["family"] = "none"
         spec["reason"] = "specialised queue variant"
         return spec

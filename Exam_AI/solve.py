@@ -1295,12 +1295,14 @@ def main():
 
         notes_path, used_ai = coach.write_notes(
             question, spec, checks, code, os.path.basename(path), OUT_DIR,
-            use_ai="--ai" in sys.argv)
+            use_ai=("--ai" in sys.argv) or ("--no-ai" not in sys.argv
+                                            and coach.model_size_ok()))
         print("")
         print("Exam notes : %s" % os.path.basename(notes_path))
         print("  what the code does, what to change for each scenario, what to delete,")
-        print("  how the marks are earned, the mistakes to avoid%s"
-              % (", plus a summary written by the local model" if used_ai else ""))
+        print("  how the marks are earned, the mistakes to avoid")
+        if used_ai:
+            print("  plus two paragraphs of scenario advice from the local model")
         print("  open it in Notepad before the exam.")
         return
 
@@ -1322,6 +1324,14 @@ def main():
     print(rows[0][1])
     print("=" * 70)
     print("All matches saved to: %s" % ref_path)
+
+    use_ai = ("--ai" in sys.argv) or ("--no-ai" not in sys.argv and coach.model_size_ok())
+    notes_path = coach.write_reference_notes(question, rows[0][0], rows[0][1], OUT_DIR,
+                                             use_ai=use_ai)
+    print("")
+    print("Exam notes : %s" % os.path.basename(notes_path))
+    print("  what to change for your question, what to delete, how the marks come,")
+    print("  and the spoken answer - open it in Notepad.")
 
 
 if __name__ == "__main__":

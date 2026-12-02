@@ -20,12 +20,23 @@ Two engines in one folder, both fully offline:
    variants (infix to postfix, balanced brackets, BST/AVL/heap, 8086 assembly) it returns
    the matching complete answer file.
 
-A local model is now only a **phraser**, and it is off by default. It was tested at the
-largest size that fits this package (SmolLM2-135M, 94 MB): asked for exam advice it wrote
-broken C++ instead, asked to rewrite a paragraph it invented wrong facts ("removed when
-it's full", "removing all but one elements"). So the notes are written by rules, the model
-is an opt-in hook (`python solve.py --ai`, needs `setup.bat`), and anything it produces is
-discarded unless it passes the prose guard.
+The local model writes **two paragraphs of scenario advice**, and it is optional.
+
+* `setup.bat` downloads the engine (~26 MB) and an instruction model of about 1 GB
+  (Qwen2.5-1.5B-Instruct Q4_K_M, with Llama-3.2-1B as fallback) into `model/`.
+* The model stays **outside** `Exam_AI.zip`: `make_zip.py` refuses to pack anything over
+  60 MB, so the Moodle file stays about 0.15 MB.
+* When a model of 400 MB or more is present it is used automatically; `--no-ai` turns it
+  off, `--ai` forces it on for a smaller model.
+* The model never sees the program and never writes code. It gets a fact sheet (structure,
+  class, capacity, operations, failed checks, method line numbers, the question) and is
+  asked for two paragraphs: what already earns marks, and what to change for the scenario.
+  Output is rejected if it contains code, braces, tags, verdicts, fewer than three
+  sentences, or if it does not name the class or two of the asked operations.
+* Section 9 of the notes is labelled as model-written and tells the reader that sections
+  1-8 are the authority. A 135M model was tested here and produced confident nonsense
+  ("handle stack overflow by updating the capacity based on the input count"), which is
+  exactly why the guard and the label exist and why 1B+ is the recommended size.
 
 ---
 
@@ -254,11 +265,11 @@ solver is now tested against a written rubric, not by eye.
 ```
 python3 tools/rubric_eval.py                 # 394 cases
 python3 tools/rubric_eval.py --quick         # 185 cases
-python3 tools/rubric_eval.py --extra 60      # 653 cases (60 per generated family)
+python3 tools/rubric_eval.py --extra 60      # 656 cases (60 per generated family)
 python3 tools/rubric_eval.py --seed 11       # different random graphs
 ```
 
-Latest result: **653 / 653 cases at or above 7/10**, mean 10.00, min 10.00
+Latest result: **656 / 656 cases at or above 7/10**, mean 10.00, min 10.00
 (`--extra 60`). Full history: 394/394 on the base run, and every seed since.
 
 ## 6a. Exam notes - what the second file contains
@@ -266,9 +277,14 @@ Latest result: **653 / 653 cases at or above 7/10**, mean 10.00, min 10.00
 Every answer is followed by `answers/exam_notes_<answer>.txt`, written by `coach.py` from
 the same facts as the requirement table. Sections: what each method does (with line
 numbers), why it is correct in the marker's language, what to edit for each scenario
-(capacity, class name, `topIndex`, delete a node, AVL instead of BST), what to delete /
-never write, one line per requirement check, the mistakes that cost marks, the 20 second
-spoken answer, and the order to type the program in the exam.
+(capacity, class name, `topIndex`, delete a node, AVL instead of BST), **3b: what your own
+question adds** (menu, no libraries, undo/back, printer/ticket, records, sorted output,
+delete, count, max/min, search, duplicates, infix/postfix, balanced brackets, palindrome,
+Hanoi, base conversion), what to delete / never write, one line per requirement check, the
+mistakes that cost marks, the 20 second spoken answer, and the order to type the program in
+the exam. Application questions answered from the vault get their own notes file
+(`exam_notes_reference_<topic>.txt`) with the same idea: what to change, what to delete,
+how the marks come.
 
 The harness checks it too: the `spec` cases now also grade "exam notes file written" and
 "notes say what to change, what to delete and how marks are earned".
@@ -288,6 +304,7 @@ The `spec` family grades a container question the way a strict marker does:
 | overflow/underflow printed (stack, queue) or "not found" printed (list) | 1 each |
 | `main()` actually calls the operations and demonstrates the error cases | 2 + 1 |
 | compiles cleanly, and the run shows LIFO / FIFO order | 2 + 2 |
+| exam notes written, with scenarios, deletions and the mark breakdown | 2 + 2 |
 | BST: insert/search/inorder (plus pre/post/delete/height when asked), no AVL rotations | 2 each |
 
 Negative control: the old behaviour (returning `03_stack_queue_expressions.cpp` for a
@@ -356,7 +373,7 @@ re-tested by the harness.
 | vault answers | 41 C++ + 20 assembly, all with a `KEYWORDS:` first line, all audited |
 | `audit_vault.py` | ALL PASS (structure, labels, exit to DOS, `ret` on every procedure) |
 | `selfcheck.py` | READY - every test that `start.bat` depends on passes |
-| rubric harness | 653 / 653 cases at or above 7/10, mean 10.00, min 10.00 |
+| rubric harness | 656 / 656 cases at or above 7/10, mean 10.00, min 10.00 |
 | scope control | spec family: old vault-dump answer 3.93/10, spec-generated answer 10/10 |
 | g++ checks | every generated and vault C++ answer compiles with `-Wall -Wextra` |
 | ASM checks | graded structurally (no DOSBox on the build machine); `END start` and `ret` verified |

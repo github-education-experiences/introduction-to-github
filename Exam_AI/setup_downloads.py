@@ -40,28 +40,30 @@ ASSET_SUFFIX = "bin-win-cpu-x64.zip"
 HF_BASE = os.environ.get("EXAM_AI_HF_BASE", "https://huggingface.co").rstrip("/")
 HF_MIRROR = os.environ.get("EXAM_AI_HF_MIRROR", "https://hf-mirror.com").rstrip("/")
 
-# SmolLM2-135M-Instruct at Q4: about 85-95 MB, the largest model that still
-# fits a sub-100 MB package.  It is used ONLY to add one summary paragraph to
-# the exam notes; the notes themselves are written by coach.py without a model.
+# A ~1 GB instruction model: big enough to write two useful paragraphs of
+# scenario advice, small enough to run on a laptop CPU.  It is NOT part of the
+# Moodle zip (the zip stays about 0.15 MB); it lives in model/ next to the app
+# and is only used when the notes ask for it.
 MODEL_REPO_GUESSES = [
-    "HuggingFaceTB/SmolLM2-135M-Instruct-GGUF",
-    "bartowski/SmolLM2-135M-Instruct-GGUF",
-    "QuantFactory/SmolLM2-135M-Instruct-GGUF",
+    "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "bartowski/Qwen2.5-1.5B-Instruct-GGUF",
+    "lmstudio-community/Qwen2.5-1.5B-Instruct-GGUF",
+    "bartowski/Llama-3.2-1B-Instruct-GGUF",
 ]
 MODEL_FILE_GUESSES = [
-    "smollm2-135m-instruct-q4_k_m.gguf",
-    "SmolLM2-135M-Instruct-Q4_K_M.gguf",
-    "SmolLM2-135M-Instruct.Q4_1.gguf",
-    "SmolLM2-135M-Instruct-Q4_1.gguf",
+    "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+    "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+    "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
 ]
-MODEL_SEARCH_TERMS = ["SmolLM2-135M-Instruct-GGUF", "SmolLM2-135M"]
+MODEL_SEARCH_TERMS = ["Qwen2.5-1.5B-Instruct-GGUF", "Llama-3.2-1B-Instruct-GGUF"]
 
 KEEP_EXES = ("llama-cli.exe", "llama-server.exe")
 MB = 1024 * 1024
-MODEL_MIN = 80 * MB
-MODEL_MAX = 100 * MB
-MODEL_ACCEPT_MIN = int(float(os.environ.get("EXAM_AI_MODEL_MIN_MB", "70")) * MB)
-MODEL_ACCEPT_MAX = int(float(os.environ.get("EXAM_AI_MODEL_MAX_MB", "110")) * MB)
+MODEL_MIN = 600 * MB
+MODEL_MAX = 1300 * MB
+MODEL_ACCEPT_MIN = int(float(os.environ.get("EXAM_AI_MODEL_MIN_MB", "300")) * MB)
+MODEL_ACCEPT_MAX = int(float(os.environ.get("EXAM_AI_MODEL_MAX_MB", "1600")) * MB)
 
 USER_AGENT = "Exam_AI-setup/1.1 (+offline-exam-assistant)"
 FORCE = "--force" in sys.argv[1:]
@@ -407,8 +409,7 @@ def setup_model():
         if not (MODEL_MIN <= size <= MODEL_MAX):
             log("      note: outside the ideal 65-72 MB range, but usable.")
         if size > 80 * MB:
-            log("      WARNING: this quant is big, Exam_AI.zip may pass 95 MB.")
-            log("      If that happens, take a smaller Q4_K_M file instead.")
+            log("      note: the model stays OUT of Exam_AI.zip, the zip stays small.")
         log("      model ready.")
         return
 
@@ -446,8 +447,8 @@ def preflight():
             % sys.version_info[:2])
         return False
     free = shutil.disk_usage(BASE_DIR).free
-    if free < 300 * MB:
-        log("Only %.0f MB free on this drive, at least 300 MB is needed."
+    if free < 3000 * MB:
+        log("Only %.0f MB free on this drive; about 3 GB is needed for the model."
             % (free / MB))
         return False
     return True

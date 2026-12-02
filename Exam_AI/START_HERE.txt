@@ -35,17 +35,18 @@ WHAT THIS IS
          the 20 second spoken answer, for a viva or lab check
          the order to type the program if you have to rewrite it
 
-  The notes are written by rules in coach.py, so nothing in them can be
-  invented. If you also install the optional model, its one summary
-  paragraph is appended at the end, and it is thrown away unless it is
-  clean English about this structure.
+  Sections 1 to 8 are written by rules in coach.py, so nothing in them
+  can be invented. If the optional model is installed, section 9 adds two
+  paragraphs of scenario advice; it is thrown away unless it is clean
+  English about this structure and names the class or its operations.
 
 
 WHAT YOU NEED
   Only Python. Nothing else. No internet, no model download.
-  (An optional one-paragraph AI summary exists behind `solve.py --ai`;
-   it needs setup.bat once. It is off because at 100 MB the model writes
-   wrong sentences - the notes above are written by rules and are right.)
+  Optional: setup.bat downloads a 1 GB instruction model (Qwen2.5-1.5B)
+  once. With it, the notes gain section 9: two paragraphs of scenario
+  advice written from the facts above. Without it, everything else is
+  identical - sections 1 to 8 are written by rules, not by a model.
 
 
 STEP 1 - RUN IT

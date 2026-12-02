@@ -102,6 +102,11 @@ def main():
 
     print("Packing %s ..." % FOLDER_NAME)
     drop_model = "--no-model" in sys.argv
+    if model_size > 60 * MB and not drop_model:
+        drop_model = True
+        print("Model is %.0f MB - kept OUT of the zip (it stays in model/ next to the app)."
+              % (model_size / MB))
+        print("The zip must stay under 100 MB for Moodle; the app finds the model by itself.")
     added, size = build(out_path, drop_server=False, drop_model=drop_model)
     dropped_server = False
     if size >= LIMIT and os.path.exists(os.path.join(BASE_DIR, "engine", "llama-server.exe")):

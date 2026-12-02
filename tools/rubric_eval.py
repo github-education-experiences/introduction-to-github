@@ -624,6 +624,21 @@ def build_spec_cases(count, rng):
             "capacity": names.get("capacity", 10),
             "top_name": names.get("top", "top"),
         })
+    extra_questions = [
+        ("stack", "Stack", "Implement a stack of 5 elements using an array, class Stack, top = -1, "
+                           "push, pop, display, print overflow and underflow messages.", 5),
+        ("queue", "MyQueue", "A queue holding 12 items must be implemented with a circular array. "
+                             "Class MyQueue with enqueue, dequeue and display.", 12),
+        ("queue", "CircularQueue", "Write a C++ program for a ticket counter using a circular queue "
+                                   "of 7 elements, class CircularQueue, menu driven, do not use any "
+                                   "library queue, and count the total tickets served.", 7),
+    ]
+    for index, (family, cls, question, capacity) in enumerate(extra_questions):
+        cases.append({
+            "id": "spec-phrase-%02d" % index, "family": "spec_" + family, "kind": "spec",
+            "task": family, "spec_kind": family, "question": question,
+            "class_name": cls, "capacity": capacity, "top_name": "top",
+        })
     for trial in range(max(3, count // 6)):
         cls = ["BST", "BinarySearchTree", "MyBST"][trial % 3]
         question = SPEC_BST[trial % len(SPEC_BST)].format(cls=cls)
@@ -1001,6 +1016,13 @@ def grade_vault_cpp(case, code, stdout, summary):
                  "33_linked_list_interview.cpp"),
     }
     accepted = expected in stdout or (spec_mode and expected in topic_files.get(spec_topic, ()))
+    reference_notes = ""
+    for name in os.listdir(case.get("_outdir", ".") or "."):
+        if name.startswith("exam_notes_reference_"):
+            reference_notes = open(os.path.join(case["_outdir"], name), encoding="utf-8",
+                                   errors="ignore").read()
+    item("reference notes written for this question", 2,
+         spec_mode or "WHAT YOUR OWN QUESTION ADDS" in reference_notes)
     item("top match is the right topic", 4, accepted,
          "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
     path = None
@@ -1047,6 +1069,13 @@ def grade_vault_asm(case, code, stdout, summary):
                  "33_linked_list_interview.cpp"),
     }
     accepted = expected in stdout or (spec_mode and expected in topic_files.get(spec_topic, ()))
+    reference_notes = ""
+    for name in os.listdir(case.get("_outdir", ".") or "."):
+        if name.startswith("exam_notes_reference_"):
+            reference_notes = open(os.path.join(case["_outdir"], name), encoding="utf-8",
+                                   errors="ignore").read()
+    item("reference notes written for this question", 2,
+         spec_mode or "WHAT YOUR OWN QUESTION ADDS" in reference_notes)
     item("top match is the right topic", 4, accepted,
          "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
     path = None
@@ -1162,11 +1191,14 @@ def grade_spec(case, code, stdout, summary):
 
     # ---- 3. requested operations inside that class ---------------------
     class_body = code.split("int main")[0]
+    question_low = case["question"].lower()
     required = {
-        "stack": ["push", "pop", "peek", "display"],
+        "stack": ["push", "pop", "display"],
         "queue": ["enqueue", "dequeue", "display"],
         "list": ["insertAtEnd", "remove", "search", "display"],
     }[kind]
+    if kind == "stack" and "peek" in question_low:
+        required.append("peek")
     for operation in required:
         item("%s() implemented in %s" % (operation, cls),
              2, re.search(r'\b%s\s*\(' % operation, class_body) is not None)
@@ -1232,6 +1264,7 @@ def evaluate_in(case, outdir):
         return {"id": case["id"], "family": case["family"], "score": 0.0,
                 "failures": [{"item": "solver crashed", "note": str(error)}]}
 
+    case["_outdir"] = outdir
     code = ""
     compiled = False
     build_error = ""
