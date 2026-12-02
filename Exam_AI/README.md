@@ -22,12 +22,21 @@ Two engines in one folder, both fully offline:
 
 The local model writes **two paragraphs of scenario advice**, and it is optional.
 
-* `setup.bat` downloads the engine (~26 MB) and an instruction model of about 1 GB
-  (Qwen2.5-1.5B-Instruct Q4_K_M, with Llama-3.2-1B as fallback) into `model/`.
-* The model stays **outside** `Exam_AI.zip`: `make_zip.py` refuses to pack anything over
-  60 MB, so the Moodle file stays about 0.15 MB.
-* When a model of 400 MB or more is present it is used automatically; `--no-ai` turns it
-  off, `--ai` forces it on for a smaller model.
+* The folder ships with **SmolLM2-135M-Instruct Q4_1 (94 MB)** in `model/`. That is the
+  biggest model that still leaves the lossless zip under 100 MB: a quantized GGUF barely
+  compresses (98.4 MB file -> 88.7 MB inside the zip), so a 1 GB model can never travel
+  in a sub-100 MB upload.
+* Size budget: folder **95 MB** (`app 0.3 + model 93.8`), zip **88.7 MB**, both inside the
+  300 MB folder / 100 MB upload limits.
+* `setup.bat` still downloads the llama.cpp engine (~26 MB) once, because the Windows
+  engine binaries cannot be packed here.
+* A 1 GB model (Qwen2.5-1.5B) gives usable advice but only fits outside the zip:
+  `python make_zip.py --no-model` keeps the Moodle file at 0.14 MB.
+* The bundled 94 MB model runs, but its two paragraphs are **experimental**: in testing it
+  invented details ("three methods for counting tickets", "output will be 0"). It is
+  therefore off by default; `notes_ai.bat` (or `python solve.py --ai`) adds section 9, and
+  that section says the deterministic sections 1-8 are the authority. A model of 400 MB or
+  more switches on automatically.
 * The model never sees the program and never writes code. It gets a fact sheet (structure,
   class, capacity, operations, failed checks, method line numbers, the question) and is
   asked for two paragraphs: what already earns marks, and what to change for the scenario.
@@ -377,6 +386,7 @@ re-tested by the harness.
 | scope control | spec family: old vault-dump answer 3.93/10, spec-generated answer 10/10 |
 | g++ checks | every generated and vault C++ answer compiles with `-Wall -Wextra` |
 | ASM checks | graded structurally (no DOSBox on the build machine); `END start` and `ret` verified |
-| `engine/` + `model/` payloads | not included; they are the optional AI mode and need `setup.bat` |
+| payload sizes | folder 95 MB (app + 94 MB model), zip 88.7 MB, both under the 300 MB / 100 MB limits |
+| `engine/` payload | not included (Windows binaries); `setup.bat` adds it, ~26 MB |
 
 Every number above is produced by a script in the folder, not by hand.

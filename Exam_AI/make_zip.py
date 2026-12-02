@@ -44,9 +44,11 @@ def payload_bytes():
     return engine, model
 
 
-def include(relative_path, drop_server=False, drop_model=False):
+def include(relative_path, drop_server=False, drop_model=False, drop_engine=False):
     parts = relative_path.split(os.sep)
     if drop_model and parts[0] == "model":
+        return False
+    if drop_engine and parts[0] == "engine":
         return False
     if any(part in SKIP_DIRS for part in parts):
         return False
@@ -58,7 +60,7 @@ def include(relative_path, drop_server=False, drop_model=False):
     return not name.lower().endswith(SKIP_EXTENSIONS)
 
 
-def build(out_path, drop_server, drop_model=False):
+def build(out_path, drop_server, drop_model=False, drop_engine=False):
     if os.path.exists(out_path):
         os.remove(out_path)
     added = 0
@@ -68,11 +70,12 @@ def build(out_path, drop_server, drop_model=False):
             relative_root = os.path.relpath(root, BASE_DIR)
             if relative_root == ".":
                 relative_root = ""
-            if relative_root and include(relative_root, drop_model=drop_model):
+            if relative_root and include(relative_root, drop_model=drop_model,
+                                         drop_engine=drop_engine):
                 archive.write(root, os.path.join(FOLDER_NAME, relative_root))
             for name in sorted(files):
                 relative = os.path.join(relative_root, name) if relative_root else name
-                if not include(relative, drop_server, drop_model):
+                if not include(relative, drop_server, drop_model, drop_engine):
                     continue
                 archive.write(os.path.join(root, name), os.path.join(FOLDER_NAME, relative))
                 added += 1
@@ -80,7 +83,8 @@ def build(out_path, drop_server, drop_model=False):
 
 
 def main():
-    out_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
+    positional = [item for item in sys.argv[1:] if not item.startswith("-")]
+    out_path = positional[0] if positional else DEFAULT_OUT
     out_path = os.path.abspath(out_path)
 
     engine_size, model_size = payload_bytes()
@@ -100,22 +104,29 @@ def main():
         print("      That is fine - solve.py answers without any AI.")
         print("")
 
-    print("Packing %s ..." % FOLDER_NAME)
     drop_model = "--no-model" in sys.argv
-    if model_size > 60 * MB and not drop_model:
+    drop_engine = "--no-engine" in sys.argv
+
+    print("Packing %s ..." % FOLDER_NAME)
+    added, size = build(out_path, drop_server=False, drop_model=drop_model,
+                        drop_engine=drop_engine)
+    dropped = []
+    # the Moodle file must stay under 100 MB whatever the folder contains:
+    # drop the optional parts, biggest and most replaceable first
+    if size >= LIMIT and not drop_engine:
+        drop_engine = True
+        added, size = build(out_path, drop_server=False, drop_model=drop_model,
+                            drop_engine=True)
+        dropped.append("engine/ (setup.bat downloads it again)")
+    if size >= LIMIT and not drop_model:
         drop_model = True
-        print("Model is %.0f MB - kept OUT of the zip (it stays in model/ next to the app)."
-              % (model_size / MB))
-        print("The zip must stay under 100 MB for Moodle; the app finds the model by itself.")
-    added, size = build(out_path, drop_server=False, drop_model=drop_model)
-    dropped_server = False
-    if size >= LIMIT and os.path.exists(os.path.join(BASE_DIR, "engine", "llama-server.exe")):
-        print("")
-        print("Zip is %.1f MB, over the 95 MB cap. Rebuilding without engine/llama-server.exe"
-              % (size / MB))
-        print("(webui.bat needs it; start.bat does not).")
-        added, size = build(out_path, drop_server=True, drop_model=drop_model)
-        dropped_server = True
+        added, size = build(out_path, drop_server=False, drop_model=True,
+                            drop_engine=drop_engine)
+        dropped.append("model/ (delete it and run setup.bat to keep it outside the zip)")
+    if size >= LIMIT:
+        added, size = build(out_path, drop_server=True, drop_model=True,
+                            drop_engine=True)
+        dropped.append("llama-server.exe")
 
     print("")
     print("=== RESULT ===")
@@ -124,16 +135,17 @@ def main():
     print("model bytes  : %.1f MB" % (model_size / MB))
     print("zip location : %s" % out_path)
     print("zip size     : %.2f MB" % (size / MB))
-    if dropped_server:
-        print("note         : llama-server.exe left out to stay under 95 MB (webui.bat disabled)")
+    for item in dropped:
+        print("left out     : %s" % item)
     if size >= LIMIT:
-        print("PROBLEM: zip is 95 MB or larger, remove files before uploading.")
+        print("PROBLEM: zip is 98 MB or larger even after dropping extras.")
         return 1
     if missing:
         print("Status       : INCOMPLETE (core files missing)")
         return 2
     print("Status       : COMPLETE package, ready for Moodle Private files")
-    print("               (works offline; the AI engine is an optional extra)")
+    print("               (%s; the AI engine is added by setup.bat)"
+          % ("app only, no model" if drop_model else "app + model inside"))
     return 0
 
 

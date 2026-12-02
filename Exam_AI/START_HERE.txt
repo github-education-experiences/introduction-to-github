@@ -36,17 +36,19 @@ WHAT THIS IS
          the order to type the program if you have to rewrite it
 
   Sections 1 to 8 are written by rules in coach.py, so nothing in them
-  can be invented. If the optional model is installed, section 9 adds two
-  paragraphs of scenario advice; it is thrown away unless it is clean
-  English about this structure and names the class or its operations.
+  can be invented. Section 9 is written by the small model in model\ and
+  is experimental at 94 MB - double-click notes_ai.bat if you want it.
+  It is thrown away unless it is clean English about this structure.
 
 
 WHAT YOU NEED
-  Only Python. Nothing else. No internet, no model download.
-  Optional: setup.bat downloads a 1 GB instruction model (Qwen2.5-1.5B)
-  once. With it, the notes gain section 9: two paragraphs of scenario
-  advice written from the facts above. Without it, everything else is
-  identical - sections 1 to 8 are written by rules, not by a model.
+  Only Python for the solver and the notes (sections 1 to 8).
+  The AI paragraph (section 9) needs the engine, which setup.bat
+  downloads once (about 26 MB). The model is already in model\.
+
+  SIZES: this folder is about 95 MB, and Exam_AI.zip is about 89 MB -
+  under the 100 MB upload limit. The model inside is 94 MB, which is the
+  largest that still fits; a bigger model would push the zip past 100 MB.
 
 
 STEP 1 - RUN IT
@@ -99,6 +101,7 @@ WHY THE AI IS USED THIS WAY
 
 WHICH FILE IS WHICH
   start.bat        <- use this (solver + notes)
+  notes_ai.bat     <- same, plus the model's two paragraphs
   selfcheck.bat    <- am I ready?
   setup.bat        <- optional, downloads the small AI engine once
   vault_only.bat   <- tiny search-only fallback

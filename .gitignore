@@ -41,3 +41,7 @@ Exam_AI/answers/
 Exam_AI/matched_reference.txt
 __pycache__/
 *.pyc
+
+# bundled AI model (kept out of git, it is inside the release zip)
+Exam_AI/model/
+Exam_AI/engine/

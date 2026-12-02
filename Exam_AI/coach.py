@@ -664,7 +664,12 @@ def grounded(text, spec):
 
 
 def model_size_ok(minimum=400):
-    """A model big enough to give advice rather than noise (400 MB+)."""
+    """A model big enough to be worth switching on automatically (400 MB+).
+
+    The 94 MB model that fits inside this package runs, but its advice is not
+    trustworthy (it invents details), so it is only used with --ai, where the
+    notes label it and the deterministic sections stay the authority.
+    """
     model = find_model()
     if not model:
         return False
