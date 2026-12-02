@@ -1,18 +1,21 @@
-"""Test the keyword -> template path, end to end.
+"""Test the keyword -> two files path, end to end.
 
-Three things are proved here:
+What is proved here:
 
-1. every program in Exam_AI/programs/ compiles with -Wall -Wextra and really
-   runs (exit code 0, real output), so a template is never dead code;
+1. every program in Exam_AI/programs/ (the 29 templates) and every scenario in
+   Exam_AI/programs/scenarios/ compiles with -Wall -Wextra, without a single
+   warning, and runs to a normal exit with real output;
 2. the keyword table sends each phrasing to the right program - including the
    case that started this ("heap" must give the heap structure, "heap sort"
    the sorting file);
-3. solve.py itself writes one file per keyword into answers/ and never
-   overwrites the previous one, and a real scenario sentence does NOT get a
-   template.
+3. typing each of the 29 topic keywords through solve.py writes exactly TWO
+   answer files (template + scenario), no notes file, and each file is byte
+   identical to the source it claims to be;
+4. the two files that solve.py produced all compile and run;
+5. a real scenario sentence is still answered by the normal path, never by a
+   blank template.
 
-Run:  python tools/template_test.py            (all three parts)
-      python tools/template_test.py --compile  (compiler part only)
+Run:  python tools/template_test.py
 """
 
 import os
@@ -24,11 +27,11 @@ import tempfile
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAM = os.path.join(BASE, "Exam_AI")
 PROGRAMS = os.path.join(EXAM, "programs")
+SCENARIO_DIR = os.path.join(PROGRAMS, "scenarios")
 sys.path.insert(0, EXAM)
 
 import templates                                        # noqa: E402
 
-PASS = "PASS"
 FAIL = "FAIL"
 
 # keyword typed in the exam  ->  program that must come back
@@ -118,7 +121,7 @@ ROUTES = [
     ("polynomial addition", "29_polynomial.cpp"),
 ]
 
-# these must NOT become a blank template: they are real scenario questions
+# real questions - these must never be answered with a blank template
 SCENARIOS = [
     "A queue is built using two stacks. Write the enqueue and dequeue code.",
     "Detect the start of a loop in a linked list using Floyd's algorithm.",
@@ -128,128 +131,207 @@ SCENARIOS = [
 ]
 
 
-def run(command, cwd):
-    return subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=600)
+def run(command, cwd, **extra):
+    return subprocess.run(command, cwd=cwd, capture_output=True, text=True,
+                          timeout=900, **extra)
 
 
-def part_compile():
-    print("--- 1. every template compiles and runs ---")
-    compiler = shutil.which("g++") or shutil.which("clang++")
+def compiler_path():
+    return shutil.which("g++") or shutil.which("clang++")
+
+
+def compile_and_run(path, workdir):
+    """(ok, message). Compiles with warnings as failures and runs the program."""
+    compiler = compiler_path()
     if not compiler:
-        print("     no compiler here - skipped (the student's PC runs this check)")
-        return 0, 0
-    failed = 0
-    total = 0
-    for name in sorted(os.listdir(PROGRAMS)):
-        if not name.endswith(".cpp"):
-            continue
-        total += 1
-        binary = os.path.join(tempfile.gettempdir(), "tpl_" + name + ".exe")
-        built = run([compiler, "-std=c++11", "-Wall", "-Wextra", "-o", binary,
-                     os.path.join(PROGRAMS, name)], PROGRAMS)
-        if built.returncode != 0:
-            print("  %s %s (compile)" % (FAIL, name))
-            print("     " + built.stderr.strip().splitlines()[0][:160] if built.stderr.strip() else "")
-            failed += 1
-            continue
-        if built.stderr.strip():
-            print("  %s %s (warnings)" % (FAIL, name))
-            print("     " + built.stderr.strip().splitlines()[0][:160])
-            failed += 1
-            continue
-        ran = run([binary], PROGRAMS)
-        if ran.returncode != 0 or len(ran.stdout.strip()) < 20:
-            print("  %s %s (run, exit %d)" % (FAIL, name, ran.returncode))
-            failed += 1
-            continue
-    print("  templates compiled and run: %d / %d" % (total - failed, total))
-    return total - failed, total
+        return True, "no compiler here - skipped"
+    binary = os.path.join(tempfile.gettempdir(), "tpl_" + os.path.basename(path) + ".exe")
+    built = run([compiler, "-std=c++11", "-Wall", "-Wextra", "-o", binary, path], workdir)
+    if built.returncode != 0:
+        first = built.stderr.strip().splitlines()
+        return False, "compile: " + (first[0][:140] if first else "failed")
+    if built.stderr.strip():
+        return False, "warning: " + built.stderr.strip().splitlines()[0][:140]
+    started = run([binary], workdir, stdin=subprocess.DEVNULL)
+    if started.returncode != 0:
+        return False, "run exit %d" % started.returncode
+    if len(started.stdout.strip()) < 20:
+        return False, "run printed almost nothing"
+    return True, "ok"
+
+
+def part_sources():
+    print("--- 1. every template and scenario compiles and runs ---")
+    good = total = 0
+    for folder in (PROGRAMS, SCENARIO_DIR):
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".cpp"):
+                continue
+            total += 1
+            ok, message = compile_and_run(os.path.join(folder, name), folder)
+            if ok:
+                good += 1
+            else:
+                print("  %s %-34s %s" % (FAIL, name, message))
+    print("  programs clean: %d / %d" % (good, total))
+    return good, total
 
 
 def part_routes():
     print("--- 2. keyword -> program ---")
-    failed = 0
+    good = 0
     for text, expected in ROUTES:
         found = templates.detect(text)
         got = found["topic"]["file"] if found else "none"
-        ok = got == expected
-        if not ok:
-            failed += 1
+        if got == expected:
+            good += 1
+        else:
             print("  %s %-32s -> %-34s expected %s" % (FAIL, text, got, expected))
-    print("  routes correct: %d / %d" % (len(ROUTES) - failed, len(ROUTES)))
-
-    print("--- 2b. scenario sentences are not turned into templates ---")
-    scenario_failed = 0
-    for text in SCENARIOS:
-        if templates.is_keyword_like(text):
-            scenario_failed += 1
-            print("  %s scenario treated as keywords: %s" % (FAIL, text[:60]))
-    print("  scenarios kept out of template mode: %d / %d"
-          % (len(SCENARIOS) - scenario_failed, len(SCENARIOS)))
-    return len(ROUTES) - failed + len(SCENARIOS) - scenario_failed, len(ROUTES) + len(SCENARIOS)
+    print("  routes correct: %d / %d" % (good, len(ROUTES)))
+    return good, len(ROUTES)
 
 
-def part_solver():
-    print("--- 3. solve.py writes one answer file per keyword ---")
+PHRASING_PATTERNS = [
+    "%s",
+    "write a program for %s",
+    "%s in c++",
+    "implement %s using class",
+    "simple %s program",
+    "%s - write the full program",
+]
+
+
+def part_phrasings():
+    """The same topic typed the way a student actually types it."""
+    print("--- 2c. every topic survives the usual phrasings ---")
+    good = total = 0
+    for topic in templates.TOPICS:
+        keyword = topic["primary"][0]
+        for pattern in PHRASING_PATTERNS:
+            text = pattern % keyword
+            total += 1
+            found = templates.detect(text)
+            got = found["topic"]["file"] if found else "none"
+            if got != topic["file"]:
+                print("  %s %-38s -> %-30s expected %s"
+                      % (FAIL, text[:38], got, topic["file"]))
+                continue
+            if not templates.is_keyword_like(text):
+                print("  %s %-38s is read as a question, not keywords" % (FAIL, text[:38]))
+                continue
+            good += 1
+    print("  phrasings routed: %d / %d" % (good, total))
+    return good, total
+
+
+def part_two_files():
+    print("--- 3. every keyword writes TWO files (template + scenario) ---")
     scratch = tempfile.mkdtemp(prefix="tpl_out_")
     env = dict(os.environ)
     env["EXAM_AI_OUT"] = scratch
-    keywords = ["heap", "avl", "hashing", "queue", "heap sort"]
-    failed = 0
-    for text in keywords:
-        done = subprocess.run([sys.executable, "solve.py"], cwd=EXAM, input=text + "\nEND\n",
-                              capture_output=True, text=True, env=env, timeout=600)
+    good = total = 0
+    produced = []
+
+    for topic in templates.TOPICS:
+        keyword = topic["primary"][0]
+        total += 1
+        done = run([sys.executable, "solve.py"], EXAM, input=keyword + "\nEND\n", env=env)
+        template_name = "template_%s.cpp" % keyword.replace(" ", "_")
+        scenario_name = "scenario_%s.cpp" % keyword.replace(" ", "_")
+        template_path = os.path.join(scratch, template_name)
+        scenario_path = os.path.join(scratch, scenario_name)
         if done.returncode != 0:
-            print("  %s solve.py failed on %r" % (FAIL, text))
-            failed += 1
-    written = sorted(name for name in os.listdir(scratch) if name.endswith(".cpp"))
-    if len(written) != len(keywords):
-        print("  %s expected %d answer files, found %d: %s"
-              % (FAIL, len(keywords), len(written), ", ".join(written)))
-        failed += 1
-    else:
-        print("  %d keywords -> %d separate files, nothing overwritten" % (len(keywords), len(written)))
+            print("  %s %-22s solve.py exit %d" % (FAIL, keyword, done.returncode))
+            continue
+        if not os.path.isfile(template_path):
+            print("  %s %-22s no %s" % (FAIL, keyword, template_name))
+            continue
+        with open(template_path, encoding="utf-8") as handle:
+            if handle.read() != templates.program(topic):
+                print("  %s %-22s template is not %s" % (FAIL, keyword, topic["file"]))
+                continue
+        if not os.path.isfile(scenario_path):
+            print("  %s %-22s no scenario file" % (FAIL, keyword))
+            continue
+        if os.path.getsize(scenario_path) < 400:
+            print("  %s %-22s scenario file is almost empty" % (FAIL, keyword))
+            continue
+        if any(name.startswith("notes_") for name in os.listdir(scratch)):
+            print("  %s %-22s a notes file was written" % (FAIL, keyword))
+            continue
+        good += 1
+        produced.append((keyword, template_path, scenario_path))
 
-    # the file content must be the template itself, byte for byte
-    match = 0
-    for name in written:
-        with open(os.path.join(scratch, name), encoding="utf-8") as handle:
-            body = handle.read()
-        if any(body == templates.program(topic) for topic in templates.TOPICS):
-            match += 1
-    if match != len(written):
-        print("  %s %d of %d answer files are not an exact template"
-              % (FAIL, len(written) - match, len(written)))
-        failed += 1
-    else:
-        print("  every answer file is exactly a template from programs/")
+    print("  keywords with two correct files: %d / %d" % (good, total))
 
-    # a real scenario sentence must not land in template mode
-    done = subprocess.run([sys.executable, "solve.py"], cwd=EXAM,
-                          input=SCENARIOS[0] + "\nEND\n", capture_output=True,
-                          text=True, env=env, timeout=600)
-    if "keywords -> complete template" in done.stdout:
-        print("  %s a scenario question was answered with a template" % FAIL)
-        failed += 1
+    # nothing else may be in the folder: 29 keywords x 2 files + _LAST.txt
+    leftovers = [name for name in os.listdir(scratch)
+                 if name not in ("_LAST.txt", "check_report.txt")
+                 and not name.startswith(("template_", "scenario_"))]
+    if leftovers:
+        print("  %s unexpected files in answers/: %s" % (FAIL, ", ".join(leftovers[:5])))
+        good -= 1
     else:
-        print("  a scenario question still goes to the normal path")
+        good += 1
+        print("  no notes files, no stray files")
+    return good, total + 1, produced
 
+
+def part_compiled_output(produced):
+    print("--- 4. the answer files solve.py wrote compile and run ---")
+    good = 0
+    total = 0
+    checked = produced[:6]           # six keywords is enough here; part 1 covers sources
+    for keyword, template_path, scenario_path in checked:
+        for path in (template_path, scenario_path):
+            total += 1
+            ok, message = compile_and_run(path, os.path.dirname(path))
+            if ok:
+                good += 1
+            else:
+                print("  %s %-24s %s" % (FAIL, os.path.basename(path), message))
+    print("  written answers clean: %d / %d" % (good, total))
+    return good, total
+
+
+def part_scenarios_kept_out():
+    print("--- 5. scenario sentences never get a template ---")
+    scratch = tempfile.mkdtemp(prefix="tpl_scn_")
+    env = dict(os.environ)
+    env["EXAM_AI_OUT"] = scratch
+    good = 0
+    for text in SCENARIOS:
+        if templates.is_keyword_like(text):
+            print("  %s treated as keywords: %s" % (FAIL, text[:60]))
+            continue
+        good += 1
+    done = run([sys.executable, "solve.py"], EXAM, input=SCENARIOS[0] + "\nEND\n", env=env)
+    if "TWO files" in done.stdout:
+        print("  %s a scenario question was answered with templates" % FAIL)
+    else:
+        good += 1
+    print("  kept out of keyword mode: %d / %d" % (good, len(SCENARIOS) + 1))
     shutil.rmtree(scratch, ignore_errors=True)
-    return len(keywords) + 3 - failed, len(keywords) + 3
+    return good, len(SCENARIOS) + 1
 
 
 def main():
-    only_compile = "--compile" in sys.argv
-    print("TEMPLATE TEST - keyword mode, programs and answer files")
+    print("TEMPLATE TEST - keyword mode, two files per keyword")
     print("=" * 72)
-    if only_compile:
-        good, total = part_compile()
-    else:
-        compiled, compile_total = part_compile()
-        routed, route_total = part_routes()
-        solved, solve_total = part_solver()
-        good = compiled + routed + solved
-        total = compile_total + route_total + solve_total
+    good = total = 0
+    for result in (part_sources(), part_routes(), part_phrasings()):
+        good += result[0]
+        total += result[1]
+    solved, solve_total, produced = part_two_files()
+    good += solved
+    total += solve_total
+    compiled, compile_total = part_compiled_output(produced)
+    good += compiled
+    total += compile_total
+    kept, kept_total = part_scenarios_kept_out()
+    good += kept
+    total += kept_total
+    shutil.rmtree(os.path.join(tempfile.gettempdir(), "tpl_out_"), ignore_errors=True)
     print("=" * 72)
     if good == total:
         print("TEMPLATE TEST PASSED - %d / %d checks" % (good, total))

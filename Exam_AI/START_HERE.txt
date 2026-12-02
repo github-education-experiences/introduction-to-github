@@ -19,10 +19,16 @@ WHAT IS IN THIS FOLDER
        linked list     singly linked list, every operation
      "heap" gives the heap structure itself; "heap sort" gives the
      sorting file. Type "help" to see all 29 programs.
-     Every one of them is a finished program from line 1 to main():
-     no scenario, no placeholder - you paste your question's data
-     into main() and rename the class. ~70% is already written.
-     The notes file tells you the line numbers to touch.
+
+     EVERY KEYWORD WRITES TWO FILES, nothing else:
+       template_heap.cpp   the structure alone - class, every operation,
+                           main() that proves each one. No scenario, no
+                           placeholder. ~70% of your answer is done; you
+                           paste your question's data into main().
+       scenario_heap.cpp   a worked example of the same structure (an
+                           office scenario from the vault, or one written
+                           for this folder when the vault has none).
+     No notes file is written for keywords - two programs are the answer.
      * "stack / queue / linked list / BST ..." questions are built
        from YOUR words: your class name, your capacity, your
        operations. A requirement list is checked before you see it.

@@ -266,3 +266,67 @@ The 12 questions that lost their "right file first" mark are not questions:
 they are pure keyword strings such as `bst binary search tree insert search -
 write the full program`. A template is the correct answer to those, which is
 exactly the behaviour this build was asked for.
+
+## 10. Two files per keyword, no notes file (build 5)
+
+The keyword path used to write one template plus a `notes_*.txt` per request.
+The notes were judged clutter, so they are gone from this path: a keyword now
+produces **two programs and nothing else**.
+
+```
+heap  ->  template_heap.cpp    the structure alone, class + every operation + main()
+          scenario_heap.cpp    a worked example of the same structure
+```
+
+The second file is chosen from a table in `templates.py` (`SCENARIO`):
+
+* 22 topics take the best vault file whose name carries the structure
+  (`_heap_max_`, `_graph_list_`, `_hash_linear_` ...), searched with
+  `vault_search` and then filtered, so `heap` gets
+  `067_heap_max_priority_dispatch.cpp` and not the heap-sort scenario;
+* 7 topics have no vault counterpart (plain array, searching, recursion,
+  matrix operations, sparse matrix, strings, polynomial) - these now ship a
+  scenario written for the package in `programs/scenarios/`, so every one of
+  the 29 keywords still returns two files.
+
+Real questions are unchanged: they still get one scenario answer and the
+question-specific notes file, because that is where the diff matters.
+
+### What the review of this change turned up
+
+| Found | Fixed |
+|---|---|
+| `array` produced `template.cpp` - the stop-word list used for question names ate the word | keyword file names now come from the words typed (`save_named`) |
+| typing "linked stack" scored a tie with "stack" and could return the array stack | a longer matching phrase now scores higher than a shorter one |
+| "circular linked list" collected the points of both its own phrase and the shorter "list" | only the longest matching primary phrase counts |
+| "write a program for heap", "heap in c++", "implement heap using class" were read as questions because `c++` and `class` were unknown words | punctuation dropped, `class/classes/object/oop` added to the filler words |
+| the launcher guard imported `specgen, diffnotes, compiler` but not `templates` | all four `.bat` files now test `templates` too, and `package_test.py` fails if they do not |
+| `solve.py` imported `coach` and carried a dead FTS `build_index()`, `check.py` imported `shutil`, `specgen.py` two dead flags, `coach.py` a dead local | removed; `pyflakes` on `Exam_AI/*.py` is now silent |
+| `_LAST.txt` was not updated on the keyword path | it lists both files |
+| zip did not require `programs/scenarios/` | `package_test.py` fails below 7 scenarios |
+
+### Verified in this sandbox (Linux `g++`)
+
+| Check | Result |
+|---|---|
+| `tools/template_test.py` | **341 / 341** |
+| - templates + scenarios compile `-Wall -Wextra` with no warning and run | 36 / 36 |
+| - 83 hand-written keyword phrasings route correctly | 83 / 83 |
+| - 174 generated phrasings (`X`, `write a program for X`, `X in c++`, `implement X using class`, `simple X program`, `X - write the full program`) for all 29 topics | 174 / 174 |
+| - all 29 topics write exactly two correct files, no notes, no stray file | 29 / 29 |
+| - the files solve.py wrote compile and run | 12 / 12 |
+| - scenario sentences stay out of keyword mode | 6 / 6 |
+| `tools/answers_test.py` | 14 / 14 |
+| `tools/stress_test.py` | 1280 questions, 100 % >=8/10, 100 % 10/10, topic@1 1264/1280 (98.8 %), right file first 995/1280 (77.7 %) |
+| `tools/package_test.py` | 232 files, 10.61 MB, 29 templates + 7 scenarios, stdlib intact |
+| fresh unzip: 5 keywords, 10 files, all compiled clean | pass |
+| `pyflakes Exam_AI/*.py` | no findings |
+
+The 16 questions that no longer return their vault file are keyword strings
+("bst binary search tree insert search - write the full program") or
+"topic + lab task" lines; a template is the correct answer to those.
+
+### Still not proven
+
+The Windows side - `-static` linking and the launcher guards - is only
+verified on Linux here. `setup.bat` on the student's PC is the proof.

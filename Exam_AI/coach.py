@@ -314,7 +314,6 @@ def code_outline(code):
 # ---------------------------------------------------------------------------
 
 def _what_it_does(spec, code):
-    family = spec["family"]
     cls = spec["class"]
     lines = []
     head = line_of(code, r'\bclass\s+%s\b' % re.escape(cls))

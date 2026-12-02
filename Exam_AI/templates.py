@@ -254,6 +254,68 @@ TOPICS = [
     },
 ]
 
+# ---------------------------------------------------------------------------
+# The second file: a worked scenario for the same structure.
+#   {"require": "_heap_max_"}  picks the best vault file whose name carries
+#                              that text (vault files are NNN_family_topic.cpp)
+#   {"file": "name.cpp"}       picks a scenario written for this package, used
+#                              where the vault has no scenario for the topic
+# ---------------------------------------------------------------------------
+
+SCENARIO = {
+    "01_array_operations.cpp": {"file": "array_marks_class.cpp"},
+    "02_stack_array.cpp": {"require": "_stack_array_"},
+    "03_stack_linked.cpp": {"require": "_stack_linked_"},
+    "04_queue_array.cpp": {"require": "_queue_array_"},
+    "05_queue_linked.cpp": {"require": "_queue_linked_"},
+    "06_deque.cpp": {"require": "_deque_"},
+    "07_list_singly.cpp": {"require": "_list_singly_"},
+    "08_list_doubly.cpp": {"require": "_list_doubly_"},
+    "09_list_circular.cpp": {"require": "_list_circular_"},
+    "10_bst.cpp": {"require": "_bst_"},
+    "11_avl.cpp": {"require": "_avl_"},
+    "12_heap.cpp": {"require": "_heap_max_"},
+    "13_priority_queue.cpp": {"require": "_priority_queue_"},
+    "14_hash_chaining.cpp": {"require": "_hash_chaining_"},
+    "15_hash_linear_probing.cpp": {"require": "_hash_linear_"},
+    "16_graph_matrix.cpp": {"require": "_graph_matrix_bfs_"},
+    "17_graph_list.cpp": {"require": "_graph_list_"},
+    "18_dijkstra.cpp": {"require": "_dijkstra"},
+    "19_prim.cpp": {"require": "_prim"},
+    "20_kruskal.cpp": {"require": "_kruskal"},
+    "21_topological_sort.cpp": {"require": "_topological"},
+    "22_sorting.cpp": {"require": "_sort_"},
+    "23_searching.cpp": {"file": "searching_price_list.cpp"},
+    "24_recursion.cpp": {"file": "recursion_lab.cpp"},
+    "25_expression.cpp": {"require": "_infix_postfix_"},
+    "26_matrix_operations.cpp": {"file": "matrix_student_marks.cpp"},
+    "27_sparse_matrix.cpp": {"file": "sparse_library_shelf.cpp"},
+    "28_string_operations.cpp": {"file": "string_cnic_names.cpp"},
+    "29_polynomial.cpp": {"file": "polynomial_lab.cpp"},
+}
+
+SCENARIO_DIR = os.path.join(PROGRAM_DIR, "scenarios")
+
+
+def adapt_note(topic):
+    """The one line that says what to change to fit the question."""
+    return topic["adapt"]
+
+
+def scenario_spec(topic):
+    """How to find the second file for this topic, or None."""
+    return SCENARIO.get(topic["file"])
+
+
+def scenario_file(name):
+    """The text of a scenario written for this package."""
+    path = os.path.join(SCENARIO_DIR, name)
+    if not os.path.isfile(path):
+        return ""
+    with open(path, "r", encoding="utf-8") as handle:
+        return handle.read()
+
+
 # phrasings that mean a real scenario, not a keyword - those must go to the
 # vault or the generator, never to a blank template
 SCENARIO_CUE = re.compile(
@@ -275,12 +337,13 @@ implement implementation implementations write wap make create giving give
 please simple basic full complete only just exam lab question paper task
 without any all each also should must needed need called named
 operations operation functions function methods method template
+class classes struct object oop source file answer solution
 """.split())
 
 
 def normalise(text):
     """Lower case, punctuation to spaces, one space between words."""
-    cleaned = re.sub(r"[^a-z0-9+]+", " ", text.lower())
+    cleaned = re.sub(r"[^a-z0-9]+", " ", text.lower())
     return " ".join(cleaned.split())
 
 
@@ -343,16 +406,28 @@ def score_topic(topic, sentence, words):
     score = 0
     matched = []
     whole = " ".join(words)
+    best_primary = 0
+    best_phrase = ""
     for phrase in topic["primary"]:
         phrase = normalise(phrase)
         if not phrase:
             continue
         if phrase == whole:
-            score += 120
-            matched.append(phrase)
+            value = 120 + 10 * (len(phrase.split()) - 1)
         elif _phrase_hit(phrase, sentence):
-            score += 40
-            matched.append(phrase)
+            # a longer, more specific phrase must beat a shorter one:
+            # "linked stack" has to win over "stack", not tie with it
+            value = 40 + 15 * (len(phrase.split()) - 1)
+        else:
+            continue
+        if value > best_primary:
+            best_primary = value
+            best_phrase = phrase
+    if best_primary:
+        # only the longest matching primary counts: "circular linked list"
+        # must not also collect the points of the shorter "list"
+        score += best_primary
+        matched.append(best_phrase)
     for phrase in topic["keywords"]:
         phrase = normalise(phrase)
         if not phrase:
@@ -410,151 +485,6 @@ def catalogue():
         rows.append((number, topic["title"], words))
     return rows
 
-
-def topic_of_file(name):
-    """The table entry for a program file name, or None."""
-    for topic in TOPICS:
-        if topic["file"] == name:
-            return topic
-    return None
-
-
-def adapt_note(topic):
-    return topic["adapt"]
-
-
-
-    for row in catalogue():
-        print("%2d  %-58s %s" % row)
-    print("")
-    for probe in ("heap", "heap sort", "avl", "bst", "hashing", "linear probing",
-                  "bfs dfs graph", "linked list", "sorting", "matrix", "stack"):
-        found = detect(probe)
-        print("%-18s -> %s" % (probe, found["topic"]["file"] if found else "none"))
-
-# ---------------------------------------------------------------------------
-# notes that belong to this template, not to some imaginary scenario
-# ---------------------------------------------------------------------------
-
-METHOD_LINE = re.compile(r"^\s{2,8}(?:[A-Za-z_][\w:<>,\*& ]*?)\s+([A-Za-z_]\w*)\s*\(")
-
-
-def _strip_comments(code):
-    """Code with // and /* */ comments removed, line numbers preserved."""
-    kept = []
-    inside_block = False
-    for line in code.splitlines():
-        if inside_block:
-            if "*/" in line:
-                inside_block = False
-                line = line.split("*/", 1)[1]
-            else:
-                kept.append("")
-                continue
-        if "/*" in line:
-            before, after = line.split("/*", 1)
-            if "*/" in after:
-                line = before + after.split("*/", 1)[1]
-            else:
-                inside_block = True
-                line = before
-        if "//" in line:
-            line = line.split("//", 1)[0]
-        kept.append(line.rstrip())
-    return "\n".join(kept)
-
-
-def _methods(code):
-    """(name, line number) for every function the file defines, main last out."""
-    found = []
-    seen = set()
-    for number, line in enumerate(code.splitlines(), 1):
-        if not line.endswith("{"):
-            continue
-        match = METHOD_LINE.match(line)
-        if not match:
-            continue
-        name = match.group(1)
-        if name in ("if", "for", "while", "switch", "return", "main") or name in seen:
-            continue
-        seen.add(name)
-        found.append((name, number))
-    return found
-
-
-def _main_range(code):
-    lines = code.splitlines()
-    start = None
-    for number, line in enumerate(lines, 1):
-        if line.startswith("int main("):
-            start = number
-            break
-    if start is None:
-        return None, None
-    return start, len(lines)
-
-
-def _class_names(code):
-    names = []
-    for name in re.findall(r"\b(?:class|struct)\s+([A-Za-z_]\w*)", _strip_comments(code)):
-        if name not in names:
-            names.append(name)
-    return names
-
-
-def notes(topic, code, answer_name, question, alternatives=None):
-    """A note file written for THIS template: lines, names, what to touch."""
-    clean = _strip_comments(code)
-    methods = _methods(clean)
-    main_start, main_end = _main_range(clean)
-    classes = _class_names(code)
-    lines = []
-    add = lines.append
-
-    add("=" * 70)
-    add("TEMPLATE NOTES - %s" % topic["title"])
-    add("=" * 70)
-    add("You typed   : %s" % question.strip())
-    add("Answer file : %s  (%d lines)" % (answer_name, len(code.splitlines())))
-    add("Source      : programs/%s" % topic["file"])
-    add("")
-    add("1. HOW TO MAKE IT YOUR QUESTION'S ANSWER (about 10 minutes)")
-    add("   %s." % topic["adapt"])
-    if main_start:
-        add("   Everything the question changes is inside main(), lines %d to %d."
-            % (main_start, main_end))
-        add("   The class above main() is finished - do not retype it.")
-    if classes:
-        add("   If the paper names the class differently, rename: %s"
-            % ", ".join(classes[:4]))
-        for name in classes[:4]:
-            where = [str(number) for number, line in enumerate(clean.splitlines(), 1)
-                     if re.search(r"\b(?:class|struct)\s+" + name + r"\b", line)]
-            add("     %-18s declared at line %s" % (name, ", ".join(where)))
-    add("")
-    add("2. THE FUNCTIONS ALREADY WRITTEN (name them in the viva)")
-    if methods:
-        for name, number in methods:
-            add("   %-22s line %d" % (name + "()", number))
-    else:
-        add("   (this file is written with free functions - see the comments)")
-    add("")
-    add("3. WHAT main() SHOWS RIGHT NOW")
-    add("   It calls every operation once, prints the result of each, and ends")
-    add("   with the error case (empty or full), so the marker sees the checks")
-    add("   working without typing anything.")
-    add("")
-    add("4. IF THE PAPER WANTS A DIFFERENT PROGRAM")
-    if alternatives:
-        for other in alternatives[:3]:
-            add("   type %-18s -> %s" % (", ".join(other["primary"][:2]), other["title"]))
-    add("   Type help in start.bat for the whole keyword list.")
-    add("")
-    add("5. BEFORE YOU SUBMIT")
-    add("   check.bat  %s" % answer_name)
-    add("   then compile it once with g++ -std=c++11 -Wall -Wextra.")
-    add("")
-    return "\n".join(lines)
 
 if __name__ == "__main__":                       # manual poke
     for row in catalogue():

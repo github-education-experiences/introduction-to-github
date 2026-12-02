@@ -17,9 +17,7 @@ import math
 import os
 import re
 import sys
-import sqlite3
 
-import coach
 import diffnotes
 import specgen
 import templates
@@ -73,8 +71,18 @@ def save_answer(code, question, ext=".cpp", extra=""):
     different file, and a name clash gets _2, _3 ... - nothing is ever
     overwritten by another question's answer.
     """
+    return save_named(code, answer_slug(question, extra), ext)
+
+
+def keyword_slug(text):
+    """The file name stem for a keyword request: template_<words typed>."""
+    words = [word for word in re.findall(r"[a-z0-9]+", text.lower()) if len(word) > 1]
+    return "_".join(words[:4]) or "answer"
+
+
+def save_named(code, slug, ext=".cpp"):
+    """Write answers/<slug><ext>; identical content reuses the file."""
     os.makedirs(OUT_DIR, exist_ok=True)
-    slug = answer_slug(question, extra)
     for number in range(1, 60):
         name = "%s%s%s" % (slug, "" if number == 1 else "_%d" % number, ext)
         path = os.path.join(OUT_DIR, name)
@@ -94,18 +102,19 @@ def save_answer(code, question, ext=".cpp", extra=""):
     return path, os.path.basename(path)
 
 
-def write_template_notes(question, code, answer_name, topic, alternatives):
-    """Notes written for the template itself: lines, class names, functions."""
-    os.makedirs(OUT_DIR, exist_ok=True)
-    text = templates.notes(topic, code, answer_name, question, alternatives)
-    name = "notes_" + os.path.splitext(answer_name)[0] + ".txt"
-    path = os.path.join(OUT_DIR, name)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    pointer = os.path.join(OUT_DIR, "_LAST.txt")
-    with open(pointer, "w", encoding="utf-8") as handle:
-        handle.write("Latest answer : %s\nNotes         : %s\n" % (answer_name, name))
-    return path
+def topic_scenario(topic):
+    """The worked scenario for a keyword topic: (source name, code) or ("","")."""
+    spec = templates.scenario_spec(topic)
+    if not spec:
+        return "", ""
+    if spec.get("file"):
+        return spec["file"], templates.scenario_file(spec["file"])
+    wanted = spec.get("require", "")
+    query = " ".join(topic["primary"][:1] + topic["keywords"][:4])
+    for name, code in vault_search(None, query, limit=40):
+        if wanted in name:
+            return name, code
+    return "", ""
 
 
 def write_exam_notes(question, code, answer_name, source=""):
@@ -1009,18 +1018,6 @@ def generate_program(task, labels, nodes, edges, directed, start, goal):
 # vault fallback (non-graph questions)
 # ==========================================================================
 
-def build_index():
-    conn = sqlite3.connect(":memory:")
-    conn.execute("CREATE VIRTUAL TABLE docs USING fts5(filename, content)")
-    for root, _, files in os.walk(VAULT_DIR):
-        for fname in files:
-            if fname.endswith((".cpp", ".h", ".asm")) and fname != "INDEX.md":
-                with open(os.path.join(root, fname), "r", encoding="utf-8",
-                          errors="ignore") as handle:
-                    conn.execute("INSERT INTO docs VALUES (?, ?)", (fname, handle.read()))
-    return conn
-
-
 STOP = {
     "the", "and", "for", "with", "that", "from", "your", "use", "using",
     "write", "program", "implement", "given", "code", "find", "are", "you",
@@ -1440,46 +1437,68 @@ def main():
         return
 
     # ---------------------------------------------------------------
-    # keywords only ("heap", "avl", "graph bfs dfs") -> hand over the whole
-    # finished template: class, every operation, main().  In the exam the
-    # student types what the question is ABOUT, not the question itself.
+    # keywords only ("heap", "avl", "graph bfs dfs") -> TWO files:
+    #   1. the structure on its own - class, every operation, main(),
+    #      nothing about any scenario;
+    #   2. the closest real scenario answer from the vault, so the same
+    #      structure is there with a worked example.
+    # No notes file is written for these: two programs are the answer.
     # ---------------------------------------------------------------
     if not ASM_CUE.search(question.lower()):
         match = templates.detect(question)
         if match and templates.is_keyword_like(question):
             topic = match["topic"]
             code = templates.program(topic)
-
             os.makedirs(OUT_DIR, exist_ok=True)
-            path, saved_name = save_answer(code, question, ".cpp", "template")
 
-            print("Question type : keywords -> complete template (no scenario)")
-            print("Template      : %s" % topic["title"])
-            print("Words found   : %s" % ", ".join(match["matched"][:6]))
+            stem = keyword_slug(question)
+            template_path, template_name = save_named(code, "template_" + stem)
+
+            scenario_source, scenario_code = topic_scenario(topic)
+            scenario_name = None
+            if scenario_code.strip():
+                _path, scenario_name = save_named(scenario_code, "scenario_" + stem)
+
+            print("Your words    : %s" % question.strip().replace("\n", " "))
+            print("")
+            print("TWO files are written to answers\\:")
+            print("  1. %-28s the structure, complete, no scenario" % template_name)
+            if scenario_name:
+                print("  2. %-28s a real scenario for the same thing" % scenario_name)
+            print("")
             if match["ties"]:
-                print("")
-                print("More than one program fits those words. This file is the")
-                print("first one; say the single word to get another:")
+                print("More than one structure fits those words; this is the first:")
                 for other in match["ties"][:3]:
                     print("  %-18s %s" % (other["file"], other["title"]))
+                print("")
             elif match["alternatives"]:
-                print("Also close   : %s" % ", ".join(
+                print("Also close: %s" % ", ".join(
                     other["file"] for other in match["alternatives"][:2]))
-            print("")
+                print("")
+            print("=" * 70)
+            print("FILE 1 - %s" % topic["title"].upper())
             print("=" * 70)
             print(code)
             print("=" * 70)
-            print("")
-            print("File : %s" % saved_name)
-            print("Every function is written and main() proves it runs.")
             print("To fit YOUR question: %s" % templates.adapt_note(topic))
-            print("Then compile it: g++ -std=c++11 -Wall -Wextra %s" % saved_name)
-
-            notes_path = write_template_notes(question, code, saved_name, topic,
-                                             match["alternatives"])
             print("")
-            print("Exam notes : %s" % os.path.basename(notes_path))
-            print("  which part of this file to keep, which to change, line by line")
+            if scenario_name:
+                first = [line for line in scenario_code.splitlines()
+                         if line.strip().startswith("//")][:2]
+                print("=" * 70)
+                print("FILE 2 - SCENARIO EXAMPLE (%s)" % scenario_source)
+                print("=" * 70)
+                for line in first:
+                    print(line)
+                print("  ... %d lines, every function written, opens in Notepad"
+                      % len(scenario_code.splitlines()))
+            print("")
+            with open(os.path.join(OUT_DIR, "_LAST.txt"), "w", encoding="utf-8") as handle:
+                handle.write("Latest answer : %s\n" % template_name)
+                if scenario_name:
+                    handle.write("Scenario      : %s\n" % scenario_name)
+            print("Compile either one: g++ -std=c++11 -Wall -Wextra <file>")
+            print("Check either one  : check.bat <file>")
             return
 
     # ---------------------------------------------------------------

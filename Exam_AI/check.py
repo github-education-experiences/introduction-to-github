@@ -17,7 +17,6 @@ The report is written to answers\\check_report.txt as well.
 
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile

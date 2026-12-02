@@ -20,7 +20,7 @@ rem --- (python313.zip). If it cannot, this folder was not extracted whole. -
 "%BUNDLED%" -c "import os, sys" >nul 2>&1
 if errorlevel 1 goto testfallback
 rem --- and it must be able to import this folder's own modules -----
-"%BUNDLED%" -c "import specgen, diffnotes, compiler" >nul 2>&1
+"%BUNDLED%" -c "import specgen, diffnotes, compiler, templates" >nul 2>&1
 if not errorlevel 1 goto bundled
 
 :testfallback

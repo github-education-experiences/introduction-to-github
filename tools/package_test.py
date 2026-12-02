@@ -37,6 +37,8 @@ REQUIRED = [
     "Exam_AI/programs/12_heap.cpp",
     "Exam_AI/programs/16_graph_matrix.cpp",
     "Exam_AI/programs/29_polynomial.cpp",
+    "Exam_AI/programs/scenarios/array_marks_class.cpp",
+    "Exam_AI/programs/scenarios/polynomial_lab.cpp",
     "Exam_AI/vault/INDEX.md",
     "Exam_AI/start.bat",
     "Exam_AI/setup.bat",
@@ -66,6 +68,11 @@ def main():
                           if name.startswith("Exam_AI/programs/") and name.endswith(".cpp"))
         if len(programs) < 29:
             problems.append("only %d template programs in the zip (expected 29)" % len(programs))
+        scenarios = sorted(name for name in names
+                           if name.startswith("Exam_AI/programs/scenarios/")
+                           and name.endswith(".cpp"))
+        if len(scenarios) < 7:
+            problems.append("only %d scenario programs in the zip (expected 7)" % len(scenarios))
 
         # the standard library itself, and the four modules we import from it
         stdlib = "Exam_AI/runtime/python/python313.zip"
@@ -92,6 +99,8 @@ def main():
                 problems.append("%s does not test the bundled runtime" % bat)
             if 'import os, sys' not in text:
                 problems.append("%s missing the stdlib self test" % bat)
+            if 'templates' not in text:
+                problems.append("%s guard does not test templates.py" % bat)
 
         # every module a shipped .py imports must exist in the stdlib zip,
         # otherwise the bundled runtime starts and then dies on an import

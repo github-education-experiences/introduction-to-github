@@ -18,7 +18,7 @@ Each launcher uses `runtime\python\python.exe`, falls back to an installed `pyth
 
 | Question shape | Path | What you get |
 |---|---|---|
-| **keywords only**: `heap`, `avl`, `graph bfs dfs`, `hashing`, `linked list` | `templates.py` + `programs/` (29 files) | one finished program from line 1 to `main()`: the class, every operation, and a demo that proves each one - no scenario, so you drop your question's data into `main()` in ~10 minutes. `heap` gives the heap structure, `heap sort` gives the sorting file; type `help` for the list |
+| **keywords only**: `heap`, `avl`, `graph bfs dfs`, `hashing`, `linked list` | `templates.py` + `programs/` (29 templates, 7 scenarios) | **two** files: `template_<word>.cpp`, a finished program from line 1 to `main()` with every operation and no scenario, and `scenario_<word>.cpp`, a worked example of the same structure. No notes file. `heap` gives the heap structure, `heap sort` gives the sorting file; type `help` for the list |
 | "stack / queue / linked list / BST / circular queue" + class name + capacity | `specgen.py` reads the question's own words | a program with *your* class name, *your* capacity, exactly the operations asked, checked against a requirement table |
 | scenario with nodes, routes, distances, costs | `solve.py` parses the table and runs BFS / DFS / Dijkstra / cycle detection / Prim | the real numbers, embedded in a complete program that prints them |
 | anything else (AVL, heap, hashing, graphs, 8086) | `vault/` retrieval: BM25 over 142 verified files, narrowed by structure family | the matching complete answer |

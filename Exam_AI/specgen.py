@@ -250,15 +250,12 @@ def _stack_array(spec):
     cap = spec["capacity"]
     top = spec["names"]["top"]
     arr = spec["names"]["array"]
-    ops = spec["ops"]
     errors = spec["errors"]
 
     has_display = _wanted(spec, "display")
     has_peek = _wanted(spec, "peek")
     has_search = _wanted(spec, "search")
     has_size = _wanted(spec, "size")
-    has_isempty = _wanted(spec, "isEmpty") or True
-    has_isfull = _wanted(spec, "isFull") or True
 
     parts = []
     parts.append("// KEYWORDS: stack array fixed size %s push pop peek display overflow underflow" % cls.lower())

@@ -51,6 +51,9 @@ def main():
     program_files = count_files(programs_dir, ".cpp")
     check("programs/ (complete templates, keywords)", program_files >= 29,
           "%d programs" % program_files)
+    scenario_files = count_files(os.path.join(programs_dir, "scenarios"), ".cpp")
+    check("programs/scenarios (worked examples)", scenario_files >= 7,
+          "%d scenarios" % scenario_files)
     if program_files:
         try:
             import templates                                    # noqa: F401
