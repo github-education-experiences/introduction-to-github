@@ -68,6 +68,19 @@ def main():
     except Exception as error:  # noqa: BLE001
         check("exam notes can be written from a question", False, str(error))
 
+    try:
+        sys.path.insert(0, BASE_DIR)
+        import check as checker  # noqa: E402
+        good = """const int CAPACITY = 5;\n// array stack\nclass Stack {\nprivate:\n    int data[CAPACITY];\n    int top;\npublic:\n    Stack() {\n        top = -1;\n    }\n    bool isEmpty() const {\n        return top == -1;\n    }\n    void push(int value) {\n        if (top == CAPACITY - 1) {\n            std::cout << "Stack Overflow" << std::endl;\n            return;\n        }\n        data[++top] = value;\n    }\n    int pop() {\n        if (isEmpty()) {\n            std::cout << "Stack Underflow" << std::endl;\n            return -1;\n        }\n        return data[top--];\n    }\n};\nint main() {\n    Stack s;\n    s.push(1);\n    std::cout << s.pop() << std::endl;\n    return 0;\n}\n"""
+        bad = "#include <stack>\nint main() { std::stack<int> s; s.push(1); return 0; }\n"
+        good_score, _, _ = checker.score(checker.evaluate(good))
+        bad_score, _, _ = checker.score(checker.evaluate(bad))
+        check("check.py grades a good answer higher than a bad one",
+              good_score > bad_score + 3,
+              "good %.1f vs bad %.1f" % (good_score, bad_score))
+    except Exception as error:  # noqa: BLE001
+        check("check.py grades a good answer higher than a bad one", False, str(error))
+
     model_files = []
     model_dir = os.path.join(BASE_DIR, "model")
     if os.path.isdir(model_dir):

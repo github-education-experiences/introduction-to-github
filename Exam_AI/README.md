@@ -298,6 +298,29 @@ how the marks come.
 The harness checks it too: the `spec` cases now also grade "exam notes file written" and
 "notes say what to change, what to delete and how marks are earned".
 
+## 6d. Offline analysis instead of a bigger model
+
+`check.py` (double-click `check.bat`) grades your own C++ the way a marker would, with no
+model at all:
+
+| technology | what it adds | cost |
+|---|---|---|
+| rule checks on the source | class, private data, constructor, STL ban, error messages, named capacity, comments, function length, indentation | 0 MB, already in the folder |
+| `g++ -Wall -Wextra` | real compiler warnings with line numbers | the compiler you already have |
+| `g++ -fanalyzer` | GCC's static analyzer: null dereference, leak, uninitialised value | same compiler, free |
+| a real run | does the program build, terminate and print something | seconds |
+| the question's own spec | class name, capacity and operations compared with the question | 0 MB |
+
+Output ends with an estimate out of 10 and the numbered list of what is still missing.
+Tested: a generated stack answer scores 10.0, an STL-only answer with no class scores 2.9.
+
+Technologies considered and rejected for this box (measured, not guessed): clang-tidy and
+libclang need a 300 MB+ toolchain and cannot be shipped here; tree-sitter is only ~2 MB but
+needs a platform-specific native grammar per Python version, so a Windows copy would have to
+be built on the target machine; embedding retrieval (all-MiniLM-L6-v2, ~22 MB INT8) improves
+question-to-file matching, which already scores 656/656, so it would add size without adding
+marks. Everything above gives verifiable facts instead of prose.
+
 ## 6b. Scope check - the grader's complaint, tested
 
 The `spec` family grades a container question the way a strict marker does:

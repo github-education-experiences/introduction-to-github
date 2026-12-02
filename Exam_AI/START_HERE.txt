@@ -74,6 +74,21 @@ STEP 3 - READ THE RESULT
       exam_notes_answer_1_....txt    the notes (open in Notepad)
       ANSWER_SUMMARY.txt             the computed numbers (graph questions)
 
+STEP 3b - CHECK YOUR OWN CODE (the part that earns the last marks)
+  Double click  check.bat
+  Paste the C++ you wrote in class (or the file name), then END.
+  It prints PASS / WARN / FAIL for every thing a marker ticks, compiles
+  the code with -Wall -Wextra and with GCC's static analyzer, runs it,
+  and ends with:
+
+      ESTIMATE: 8.6 / 10 by these checks
+      TO GET FULL MARKS, FIX THESE 2 FIRST:
+        1. error cases are reported  -> print a message for the empty case
+        2. class is named exactly Stack  -> rename it
+  Same file is saved as answers\check_report.txt.
+  No AI, no internet, nothing to install - it uses the compiler you
+  already have (if g++ is missing it still does every logic check).
+
 STEP 4 - CHECK ONCE BEFORE EXAM DAY
   Double click  selfcheck.bat   -> must say  Result: READY
   Then run one graph question, one "stack" question and one "linked
@@ -101,6 +116,7 @@ WHY THE AI IS USED THIS WAY
 
 WHICH FILE IS WHICH
   start.bat        <- use this (solver + notes)
+  check.bat        <- grade the code you wrote yourself
   notes_ai.bat     <- same, plus the model's two paragraphs
   selfcheck.bat    <- am I ready?
   setup.bat        <- optional, downloads the small AI engine once
