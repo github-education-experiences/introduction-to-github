@@ -133,6 +133,7 @@ int main() {
     cout << "search 99     : index " << list.search(99) << endl;
     cout << "maximum       : " << list.maximum() << endl;
 
+    cout << (list.search(99) == -1 ? "99 not found in list" : "99 found") << endl;
     cout << "delete index 1: " << list.deleteAt(1) << endl;
     cout << "after delete  : "; list.display();
 

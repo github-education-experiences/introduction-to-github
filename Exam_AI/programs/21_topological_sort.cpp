@@ -32,9 +32,16 @@ public:
             for (int j = 0; j < MAX_NODES; j++) matrix[i][j] = 0;
     }
 
-    void addEdge(int from, int to) { matrix[from][to] = 1; }   // from must come first
+    void addEdge(int from, int to) {
+        if (from < 0 || to < 0 || from >= nodes || to >= nodes) {
+            cout << "edge " << from << " -> " << to << " : node not found" << endl;
+            return;
+        }
+        matrix[from][to] = 1;               // from must come before to
+    }   // from must come first
 
     bool kahn() const {
+        if (nodes == 0) { cout << "graph is empty, nothing to sort" << endl; return false; }
         int indegree[MAX_NODES] = {0};
         for (int from = 0; from < nodes; from++)
             for (int to = 0; to < nodes; to++)

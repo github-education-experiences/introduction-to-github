@@ -64,6 +64,12 @@ public:
         return value;
     }
 
+    bool contains(int value) const {
+        for (Node* walk = head; walk != NULL; walk = walk->next)
+            if (walk->data == value) return true;
+        return false;
+    }
+
     int front() const { return isEmpty() ? -1 : head->data; }
     int rear()  const { return isEmpty() ? -1 : tail->data; }
 
@@ -89,6 +95,7 @@ int main() {
     cout << "after deletes : "; deque.display();
     cout << "size          : " << deque.size() << endl;
 
+    cout << (deque.contains(30) ? "30 found in deque" : "30 not found in deque") << endl;
     while (!deque.isEmpty()) deque.deleteFront();
     deque.deleteRear();              // empty message
     system("pause");

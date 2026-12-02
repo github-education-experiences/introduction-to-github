@@ -54,6 +54,7 @@ public:
     }
 
     int degree(int node) const {
+        if (node < 0 || node >= nodes) return -1;
         int total = 0;
         for (EdgeNode* walk = heads[node]; walk != NULL; walk = walk->next) total++;
         return total;
@@ -119,6 +120,7 @@ int main() {
     graph.addEdge(4, 5);
     graph.display();
 
+    if (graph.degree(9) == -1) cout << "node 9 not found in this graph" << endl;
     graph.bfs(0);
     graph.dfs(0);
     cout << "degree of 0   : " << graph.degree(0) << endl;

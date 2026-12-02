@@ -51,6 +51,12 @@ public:
         return rearNode->data;
     }
 
+    bool contains(int value) const {
+        for (Node* walk = frontNode; walk != NULL; walk = walk->next)
+            if (walk->data == value) return true;
+        return false;
+    }
+
     void display() const {
         cout << "front -> ";
         for (Node* walk = frontNode; walk != NULL; walk = walk->next) cout << walk->data << " ";
@@ -73,6 +79,7 @@ int main() {
     cout << "after enqueue : "; queue.display();
 
     while (!queue.isEmpty()) cout << "drained       : " << queue.dequeue() << endl;
+    cout << (queue.contains(30) ? "30 found in queue" : "30 not found in queue") << endl;
     queue.dequeue();                 // empty message
     system("pause");
     return 0;

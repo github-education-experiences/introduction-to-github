@@ -1,87 +1,133 @@
 // TEMPLATE: matrix operations (add, multiply, transpose, identity, trace)
 // Keywords: matrix, matrices, 2d array, addition, multiplication, transpose, identity
-// No scenario: each operation is its own function and main() tests them all.
+// No scenario: one class holds the matrix and every operation is a method.
 #include <iostream>
 using namespace std;
 
-const int ROWS = 3;
-const int COLS = 3;
+const int MAX_SIZE = 3;
 
-void readMatrix(int matrix[ROWS][COLS]) {
-    for (int i = 0; i < ROWS; i++)
-        for (int j = 0; j < COLS; j++) { cout << "row " << i << " col " << j << ": "; cin >> matrix[i][j]; }
-}
+class MatrixLab {
+private:
+    int cells[MAX_SIZE][MAX_SIZE];
+    int rows;
+    int columns;
 
-void printMatrix(const char* label, int matrix[ROWS][COLS]) {
-    cout << label << ":" << endl;
-    for (int i = 0; i < ROWS; i++) {
-        cout << "  ";
-        for (int j = 0; j < COLS; j++) cout << matrix[i][j] << "\t";
-        cout << endl;
+public:
+    MatrixLab(int totalRows, int totalColumns) {
+        rows = (totalRows > MAX_SIZE) ? MAX_SIZE : totalRows;
+        columns = (totalColumns > MAX_SIZE) ? MAX_SIZE : totalColumns;
+        for (int i = 0; i < MAX_SIZE; i++)
+            for (int j = 0; j < MAX_SIZE; j++) cells[i][j] = 0;
     }
-}
 
-void addMatrix(int first[ROWS][COLS], int second[ROWS][COLS], int result[ROWS][COLS]) {
-    for (int i = 0; i < ROWS; i++)
-        for (int j = 0; j < COLS; j++) result[i][j] = first[i][j] + second[i][j];
-}
+    bool isEmpty() const { return rows == 0 || columns == 0; }
+    int  rowCount() const { return rows; }
+    int  columnCount() const { return columns; }
 
-void multiplyMatrix(int first[ROWS][COLS], int second[ROWS][COLS], int result[ROWS][COLS]) {
-    for (int i = 0; i < ROWS; i++)
-        for (int j = 0; j < COLS; j++) {
-            int total = 0;
-            for (int k = 0; k < COLS; k++) total += first[i][k] * second[k][j];
-            result[i][j] = total;
+    void set(int row, int column, int value) {
+        if (row < 0 || column < 0 || row >= rows || column >= columns) {
+            cout << "position (" << row << "," << column << ") not found in this matrix" << endl;
+            return;
         }
-}
+        cells[row][column] = value;
+    }
 
-void transposeMatrix(int matrix[ROWS][COLS], int result[COLS][ROWS]) {
-    for (int i = 0; i < ROWS; i++)
-        for (int j = 0; j < COLS; j++) result[j][i] = matrix[i][j];
-}
+    int get(int row, int column) const {
+        if (row < 0 || column < 0 || row >= rows || column >= columns) return 0;
+        return cells[row][column];
+    }
 
-bool isIdentity(int matrix[ROWS][COLS]) {
-    for (int i = 0; i < ROWS; i++)
-        for (int j = 0; j < COLS; j++) {
-            if (i == j && matrix[i][j] != 1) return false;
-            if (i != j && matrix[i][j] != 0) return false;
+    void fill(int values[MAX_SIZE][MAX_SIZE]) {
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < columns; j++) cells[i][j] = values[i][j];
+    }
+
+    MatrixLab add(const MatrixLab& other) const {
+        MatrixLab result(rows, columns);
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < columns; j++)
+                result.cells[i][j] = cells[i][j] + other.cells[i][j];
+        return result;
+    }
+
+    MatrixLab multiply(const MatrixLab& other) const {
+        MatrixLab result(rows, other.columns);
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < other.columns; j++) {
+                int total = 0;
+                for (int k = 0; k < columns; k++) total += cells[i][k] * other.cells[k][j];
+                result.cells[i][j] = total;
+            }
+        return result;
+    }
+
+    MatrixLab transpose() const {
+        MatrixLab result(columns, rows);
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < columns; j++) result.cells[j][i] = cells[i][j];
+        return result;
+    }
+
+    bool isIdentity() const {
+        if (rows != columns) return false;
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < columns; j++) {
+                if (i == j && cells[i][j] != 1) return false;
+                if (i != j && cells[i][j] != 0) return false;
+            }
+        return true;
+    }
+
+    int trace() const {
+        if (rows != columns) { cout << "trace needs a square matrix : not found" << endl; return 0; }
+        int total = 0;
+        for (int i = 0; i < rows; i++) total += cells[i][i];
+        return total;
+    }
+
+    void display(const char* label) const {
+        cout << label << ":" << endl;
+        if (isEmpty()) { cout << "  (empty matrix)" << endl; return; }
+        for (int i = 0; i < rows; i++) {
+            cout << "  ";
+            for (int j = 0; j < columns; j++) cout << cells[i][j] << "\t";
+            cout << endl;
         }
-    return true;
-}
-
-int traceOf(int matrix[ROWS][COLS]) {
-    int total = 0;
-    for (int i = 0; i < ROWS; i++) total += matrix[i][i];
-    return total;
-}
+    }
+};
 
 int main() {
-    int first[ROWS][COLS]  = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
-    int second[ROWS][COLS] = {{9, 8, 7}, {6, 5, 4}, {3, 2, 1}};
-    int result[ROWS][COLS];
-    int flipped[COLS][ROWS];
-    int identity[ROWS][COLS] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    int firstValues[MAX_SIZE][MAX_SIZE]  = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    int secondValues[MAX_SIZE][MAX_SIZE] = {{9, 8, 7}, {6, 5, 4}, {3, 2, 1}};
+    int identityValues[MAX_SIZE][MAX_SIZE] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 
-    printMatrix("first", first);
-    printMatrix("second", second);
+    MatrixLab first(3, 3);   first.fill(firstValues);
+    MatrixLab second(3, 3);  second.fill(secondValues);
+    MatrixLab identity(3, 3); identity.fill(identityValues);
 
-    addMatrix(first, second, result);
-    printMatrix("sum", result);
+    first.display("first");
+    second.display("second");
 
-    multiplyMatrix(first, second, result);
-    printMatrix("product", result);
+    MatrixLab sum = first.add(second);
+    sum.display("sum");
 
-    transposeMatrix(first, flipped);
-    cout << "transpose of first:" << endl;
-    for (int i = 0; i < COLS; i++) {
-        cout << "  ";
-        for (int j = 0; j < ROWS; j++) cout << flipped[i][j] << "\t";
-        cout << endl;
-    }
+    MatrixLab product = first.multiply(second);
+    product.display("product");
 
-    cout << "identity check: " << (isIdentity(identity) ? "yes" : "no") << endl;
-    cout << "first identity: " << (isIdentity(first) ? "yes" : "no") << endl;
-    cout << "trace of first: " << traceOf(first) << endl;
+    MatrixLab flipped = first.transpose();
+    flipped.display("transpose of first");
+
+    cout << "identity check : " << (identity.isIdentity() ? "yes" : "no") << endl;
+    cout << "first identity : " << (first.isIdentity() ? "yes" : "no") << endl;
+    cout << "trace of first : " << first.trace() << endl;
+
+    first.set(0, 0, 5);
+    first.set(9, 9, 1);                 // guarded position
+    first.display("first after set");
+
+    MatrixLab blank(0, 0);
+    blank.display("empty");
+
     system("pause");
     return 0;
 }

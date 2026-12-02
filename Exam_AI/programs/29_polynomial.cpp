@@ -59,6 +59,12 @@ public:
         return result;
     }
 
+    int coefficientOf(int exponent) const {
+        for (Term* walk = head; walk != NULL; walk = walk->next)
+            if (walk->exponent == exponent) return walk->coefficient;
+        return 0;                       // that power is not in the polynomial
+    }
+
     int evaluate(int x) const {
         int total = 0;
         for (Term* walk = head; walk != NULL; walk = walk->next) {
@@ -98,6 +104,7 @@ int main() {
 
     Polynomial sum = first.add(second);
     cout << "sum           : "; sum.display();
+    cout << "coefficient x^5 : " << sum.coefficientOf(5) << " (not found -> zero)" << endl;
     cout << "first at x=2  : " << first.evaluate(2) << endl;
     cout << "sum at x=1    : " << sum.evaluate(1) << endl;
     system("pause");

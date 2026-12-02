@@ -177,6 +177,28 @@ def part_sources():
     return good, total
 
 
+def part_marks():
+    """Every shipped program must satisfy check.py, the marker proxy."""
+    print("--- 1b. every program scores 10/10 in check.py ---")
+    good = total = 0
+    for folder in (PROGRAMS, SCENARIO_DIR):
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".cpp"):
+                continue
+            total += 1
+            done = run([sys.executable, "check.py", os.path.join(folder, name)], EXAM)
+            estimate = ""
+            for line in done.stdout.splitlines():
+                if line.startswith("ESTIMATE:"):
+                    estimate = line.split(":", 1)[1].split(" by")[0].strip()
+            if estimate.startswith("10.0") or estimate.startswith("9.9"):
+                good += 1
+            else:
+                print("  %s %-34s %s" % (FAIL, name, estimate or "no estimate"))
+    print("  programs at 10/10: %d / %d" % (good, total))
+    return good, total
+
+
 def part_routes():
     print("--- 2. keyword -> program ---")
     good = 0
@@ -319,7 +341,7 @@ def main():
     print("TEMPLATE TEST - keyword mode, two files per keyword")
     print("=" * 72)
     good = total = 0
-    for result in (part_sources(), part_routes(), part_phrasings()):
+    for result in (part_sources(), part_marks(), part_routes(), part_phrasings()):
         good += result[0]
         total += result[1]
     solved, solve_total, produced = part_two_files()

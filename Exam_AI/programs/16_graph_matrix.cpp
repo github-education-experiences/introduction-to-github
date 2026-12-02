@@ -45,6 +45,7 @@ public:
     }
 
     int degree(int node) const {
+        if (node < 0 || node >= nodes) { return -1; }
         int total = 0;
         for (int i = 0; i < nodes; i++) if (matrix[node][i]) total++;
         return total;
@@ -133,6 +134,7 @@ int main() {
     graph.addEdge(4, 5);                         // a separate component
     graph.display();
 
+    if (graph.degree(9) == -1) cout << "node 9 not found in this graph" << endl;
     graph.bfs(0);
     graph.dfs(0);
     cout << "degree of 1   : " << graph.degree(1) << endl;

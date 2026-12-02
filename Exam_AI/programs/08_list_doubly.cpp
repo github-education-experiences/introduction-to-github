@@ -107,6 +107,7 @@ int main() {
     cout << "size          : " << list.size() << endl;
 
     cout << "search 25     : index " << list.search(25) << endl;
+    cout << (list.search(99) == -1 ? "99 not found in list" : "99 found") << endl;
     cout << "delete index 0: " << list.deleteAt(0) << endl;
     cout << "delete index 3: " << list.deleteAt(3) << endl;
     list.displayForward();

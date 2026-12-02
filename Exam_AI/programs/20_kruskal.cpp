@@ -50,6 +50,10 @@ public:
     KruskalGraph(int total) { nodes = total; edgeCount = 0; }
 
     void addEdge(int from, int to, int weight) {
+        if (from < 0 || to < 0 || from >= nodes || to >= nodes) {
+            cout << "edge " << from << " - " << to << " : node not found" << endl;
+            return;
+        }
         if (edgeCount >= MAX_EDGES) return;
         edges[edgeCount].from = from;
         edges[edgeCount].to = to;
@@ -58,6 +62,7 @@ public:
     }
 
     int kruskal() {
+        if (edgeCount == 0) { cout << "edge list is empty, no tree to build" << endl; return 0; }
         for (int i = 0; i < edgeCount; i++)
             for (int j = i + 1; j < edgeCount; j++)
                 if (edges[j].weight < edges[i].weight) {

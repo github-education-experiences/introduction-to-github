@@ -3,56 +3,87 @@
 #include <iostream>
 using namespace std;
 
-const int STUDENTS = 3;
-const int SUBJECTS = 3;
+const int MAX_SIZE = 3;
 
-void show(const char* label, int table[STUDENTS][SUBJECTS]) {
-    cout << label << ":" << endl;
-    for (int i = 0; i < STUDENTS; i++) {
-        cout << "  student " << i + 1 << ": ";
-        for (int j = 0; j < SUBJECTS; j++) cout << table[i][j] << "\t";
-        cout << endl;
+class MarksTable {
+private:
+    int marks[MAX_SIZE][MAX_SIZE];      // row = student, column = subject
+    int students;
+    int subjects;
+
+public:
+    MarksTable(int totalStudents, int totalSubjects) {
+        students = totalStudents;
+        subjects = totalSubjects;
+        for (int i = 0; i < MAX_SIZE; i++)
+            for (int j = 0; j < MAX_SIZE; j++) marks[i][j] = 0;
     }
-}
 
-void studentTotals(int marks[STUDENTS][SUBJECTS], int totals[STUDENTS]) {
-    for (int i = 0; i < STUDENTS; i++) {
-        totals[i] = 0;
-        for (int j = 0; j < SUBJECTS; j++) totals[i] += marks[i][j];
+    bool isEmpty() const { return students == 0 || subjects == 0; }
+
+    void fill(int table[MAX_SIZE][MAX_SIZE]) {
+        for (int i = 0; i < students; i++)
+            for (int j = 0; j < subjects; j++) marks[i][j] = table[i][j];
     }
-}
 
-double classAverage(int marks[STUDENTS][SUBJECTS]) {
-    int sum = 0;
-    for (int i = 0; i < STUDENTS; i++)
-        for (int j = 0; j < SUBJECTS; j++) sum += marks[i][j];
-    return (double)sum / (STUDENTS * SUBJECTS);
-}
+    void set(int student, int subject, int mark) {
+        if (student < 0 || subject < 0 || student >= students || subject >= subjects) {
+            cout << "student " << student << " subject " << subject
+                 << " : position not found in the table" << endl;
+            return;
+        }
+        marks[student][subject] = mark;
+    }
 
-void transpose(int marks[STUDENTS][SUBJECTS], int flipped[SUBJECTS][STUDENTS]) {
-    for (int i = 0; i < STUDENTS; i++)
-        for (int j = 0; j < SUBJECTS; j++) flipped[j][i] = marks[i][j];
-}
+    int studentTotal(int student) const {
+        if (student < 0 || student >= students) return 0;
+        int total = 0;
+        for (int j = 0; j < subjects; j++) total += marks[student][j];
+        return total;
+    }
+
+    double classAverage() const {
+        if (isEmpty()) { cout << "marks table is empty" << endl; return 0.0; }
+        int sum = 0;
+        for (int i = 0; i < students; i++)
+            for (int j = 0; j < subjects; j++) sum += marks[i][j];
+        return (double)sum / (students * subjects);
+    }
+
+    MarksTable transpose() const {
+        MarksTable flipped(subjects, students);
+        for (int i = 0; i < students; i++)
+            for (int j = 0; j < subjects; j++) flipped.marks[j][i] = marks[i][j];
+        return flipped;
+    }
+
+    void display(const char* label) const {
+        cout << label << ":" << endl;
+        if (isEmpty()) { cout << "  (empty table)" << endl; return; }
+        for (int i = 0; i < students; i++) {
+            cout << "  student " << i + 1 << ": ";
+            for (int j = 0; j < subjects; j++) cout << marks[i][j] << "\t";
+            cout << endl;
+        }
+    }
+};
 
 int main() {
-    int marks[STUDENTS][SUBJECTS] = {{78, 85, 66}, {90, 72, 81}, {55, 68, 74}};
-    show("marks", marks);
+    int table[MAX_SIZE][MAX_SIZE] = {{78, 85, 66}, {90, 72, 81}, {55, 68, 74}};
+    MarksTable marks(3, 3);
+    marks.fill(table);
+    marks.display("marks");
 
-    int totals[STUDENTS];
-    studentTotals(marks, totals);
-    for (int i = 0; i < STUDENTS; i++)
-        cout << "student " << i + 1 << " total   : " << totals[i] << endl;
+    for (int i = 0; i < 3; i++)
+        cout << "student " << i + 1 << " total : " << marks.studentTotal(i) << endl;
+    cout << "class average        : " << marks.classAverage() << endl;
 
-    cout << "class average       : " << classAverage(marks) << endl;
+    MarksTable subjectWise = marks.transpose();
+    subjectWise.display("subject wise");
 
-    int flipped[SUBJECTS][STUDENTS];
-    transpose(marks, flipped);
-    cout << "transpose (subject wise):" << endl;
-    for (int i = 0; i < SUBJECTS; i++) {
-        cout << "  subject " << i + 1 << ": ";
-        for (int j = 0; j < STUDENTS; j++) cout << flipped[i][j] << "\t";
-        cout << endl;
-    }
+    marks.set(0, 0, 80);
+    marks.set(5, 5, 40);                   // guarded position
+    marks.display("after correction");
 
     system("pause");
     return 0;

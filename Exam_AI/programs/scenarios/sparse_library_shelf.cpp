@@ -4,6 +4,8 @@
 #include <iostream>
 using namespace std;
 
+const int CAPACITY = 30;
+
 struct Entry {
     int row;
     int column;
@@ -12,7 +14,7 @@ struct Entry {
 
 class SparseShelf {
 private:
-    Entry entries[30];
+    Entry entries[CAPACITY];
     int count;
     int rows;
     int columns;
@@ -25,7 +27,7 @@ public:
     }
 
     void place(int row, int column, int bookCode) {
-        if (bookCode == 0 || count >= 30) return;
+        if (bookCode == 0 || count >= CAPACITY) return;
         entries[count].row = row;
         entries[count].column = column;
         entries[count].bookCode = bookCode;
@@ -34,7 +36,14 @@ public:
 
     int bookCount() const { return count; }
 
+    int bookAt(int row, int column) const {
+        for (int i = 0; i < count; i++)
+            if (entries[i].row == row && entries[i].column == column) return entries[i].bookCode;
+        return 0;                       // that slot is empty
+    }
+
     void display() const {
+        if (count == 0) { cout << "shelf is empty, no book stored" << endl; return; }
         cout << "shelf " << rows << " x " << columns
              << ", books stored " << count << endl;
         for (int i = 0; i < count; i++)
@@ -60,6 +69,8 @@ int main() {
     shelf.place(5, 5, 412);
     shelf.display();
 
+    cout << "book at (1,4)    : " << shelf.bookAt(1, 4) << endl;
+    cout << "book at (0,0)    : " << shelf.bookAt(0, 0) << " (not found -> empty slot)" << endl;
     cout << "flipped shelf:" << endl;
     shelf.flip().display();
 

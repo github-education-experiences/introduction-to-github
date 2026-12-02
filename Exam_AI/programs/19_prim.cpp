@@ -25,6 +25,11 @@ public:
     }
 
     int prim(int start) const {
+        if (nodes == 0) { cout << "graph is empty, no tree to build" << endl; return 0; }
+        if (start < 0 || start >= nodes) {
+            cout << "start node " << start << " not found in this graph" << endl;
+            return 0;
+        }
         int best[MAX_NODES];        // cheapest edge that reaches each node
         int parent[MAX_NODES];
         bool inTree[MAX_NODES];

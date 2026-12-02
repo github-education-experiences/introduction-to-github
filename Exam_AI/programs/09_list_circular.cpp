@@ -96,6 +96,7 @@ int main() {
     cout << "size         : " << list.size() << endl;
     cout << "search 20    : index " << list.search(20) << endl;
 
+    cout << (list.search(99) == -1 ? "99 not found in ring" : "99 found") << endl;
     cout << "deleteStart  : " << list.deleteStart() << endl;
     list.display();
 

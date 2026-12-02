@@ -147,6 +147,7 @@ public:
 
 int main() {
     AVL tree;
+    cout << "empty tree height: " << tree.height() << endl;
 
     // LL case: 30 20 10
     tree.insert(30); tree.insert(20); tree.insert(10);

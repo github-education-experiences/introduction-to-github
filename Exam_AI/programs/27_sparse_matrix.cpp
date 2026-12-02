@@ -37,10 +37,17 @@ public:
     int nonzeroCount() const { return count; }
 
     void display() const {
+        if (count == 0) { cout << "sparse matrix is empty (no non-zero term)" << endl; return; }
         cout << "rows " << rows << ", columns " << columns << ", non-zero " << count << endl;
         cout << "  row\tcol\tvalue" << endl;
         for (int i = 0; i < count; i++)
             cout << "  " << terms[i].row << "\t" << terms[i].column << "\t" << terms[i].value << endl;
+    }
+
+    int find(int row, int column) const {
+        for (int i = 0; i < count; i++)
+            if (terms[i].row == row && terms[i].column == column) return terms[i].value;
+        return 0;                       // not found in the triplet list
     }
 
     SparseMatrix transpose() const {
@@ -88,6 +95,8 @@ int main() {
     cout << "sum:" << endl;
     first.add(second).display();
 
+    cout << "value at (1,1)  : " << first.find(1, 1) << endl;
+    cout << "value at (0,2)  : " << first.find(0, 2) << " (not found -> zero)" << endl;
     cout << "transpose of first:" << endl;
     first.transpose().display();
     system("pause");

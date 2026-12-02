@@ -26,6 +26,7 @@ public:
     }
 
     void display() const {
+        if (nodes == 0) { cout << "graph is empty" << endl; return; }
         for (int i = 0; i < nodes; i++) {
             cout << i << " : ";
             for (int j = 0; j < nodes; j++)
@@ -35,6 +36,10 @@ public:
     }
 
     void dijkstra(int source) const {
+        if (source < 0 || source >= nodes) {
+            cout << "source node " << source << " not found in this graph" << endl;
+            return;
+        }
         int distance[MAX_NODES];
         int parent[MAX_NODES];
         bool done[MAX_NODES];
@@ -66,7 +71,7 @@ public:
         cout << "shortest distances from " << source << ":" << endl;
         for (int node = 0; node < nodes; node++) {
             cout << "  to " << node << " : ";
-            if (distance[node] == INF) { cout << "unreachable" << endl; continue; }
+            if (distance[node] == INF) { cout << "not found (no path from the source)" << endl; continue; }
             cout << distance[node] << "   path: ";
             printPath(parent, node);
             cout << endl;

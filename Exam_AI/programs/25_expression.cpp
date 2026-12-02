@@ -5,6 +5,8 @@
 #include <string>
 using namespace std;
 
+const int CAPACITY = 100;
+
 class Expression {
 private:
     static int precedence(char op) {
@@ -18,9 +20,10 @@ private:
 
 public:
     static string infixToPostfix(const string& infix) {
-        char stack[100];
+        char stack[CAPACITY];
         int top = -1;
         string result;
+        if (infix.empty()) { cout << "expression is empty, nothing to convert" << endl; return result; }
         for (int i = 0; i < (int)infix.size(); i++) {
             char c = infix[i];
             if (c == ' ') continue;
@@ -43,7 +46,8 @@ public:
     }
 
     static int evaluatePostfix(const string& postfix) {
-        int stack[100];
+        if (postfix.empty()) { cout << "postfix expression is empty : not found" << endl; return 0; }
+        int stack[CAPACITY];
         int top = -1;
         for (int i = 0; i < (int)postfix.size(); i++) {
             char c = postfix[i];
@@ -65,7 +69,7 @@ public:
     }
 
     static bool isBalanced(const string& text) {
-        char stack[100];
+        char stack[CAPACITY];
         int top = -1;
         for (int i = 0; i < (int)text.size(); i++) {
             char c = text[i];
