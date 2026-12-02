@@ -1,144 +1,85 @@
 ==========================================================
   Exam_AI - START HERE
-  (offline solver + exam notes writer)
+  Data Structures (C++) + Assembly Language (8086)
 ==========================================================
 
-WHAT THIS IS
-  Two things happen every time you paste a question:
+WHAT IS IN THIS FOLDER
+  Two jobs, both offline, no AI, no model, no download:
 
-  1. THE ANSWER
-     * Graph / scenario questions (city maps, routes, hops, cycles,
-       distances, MST): it reads the real nodes and edges out of your
-       question, runs the algorithm, prints the actual numbers and
-       writes complete C++ files into answers\.
-     * Single-structure questions (stack, queue, linked list, BST):
-       it builds the program from your question's own words - your
-       class name, your capacity, your index names, exactly the
-       operations you asked for - and checks it against a
-       requirement list before showing it.
-     * Anything else (AVL, heap, hashing, graphs, sorting, 8086):
-       it gives you the matching complete, compile-tested reference
-       answer from the vault.
+  1. ANSWER      start.bat
+     Paste an exam question, type END, and get the complete C++
+     (or 8086 assembly) answer, written to answers\.
+     * "stack / queue / linked list / BST ..." questions are built
+       from YOUR words: your class name, your capacity, your
+       operations. A requirement list is checked before you see it.
+     * Graph / scenario questions (cities, routes, hops, costs) are
+       solved for real: the numbers printed by the program are the
+       numbers computed from your own edge table.
+     * Everything else (AVL, heap, hashing, sorting, 8086 code)
+       comes from the vault - 41 verified C++ files and 20 verified
+       assembly files.
 
-  2. THE EXAM NOTES  (the new part)
-     A second text file is written next to every answer:
-         answers\exam_notes_<answer>.txt
-     Open it in Notepad. It is written for your paper, not for the
-     computer:
-         what the code does, with line numbers of every method
-         why it is correct, in the marker's language
-         if the question changes (capacity 5, topIndex, delete a node,
-           AVL instead of BST...) exactly what to edit, and where
-         what to delete / what never to write
-         how the marks are earned - one line per requirement check
-         the mistakes that cost marks on this exact question
-         the 20 second spoken answer, for a viva or lab check
-         the order to type the program if you have to rewrite it
+  2. NOTES       written after every answer
+     answers\exam_notes_<answer>.txt  - open it in Notepad:
+       what the code does with line numbers, why it is correct,
+       what to change if the scenario changes, what to delete,
+       where the marks are, the mistakes that cost marks, the
+       20 second spoken answer, and the order to type it in.
 
-  Sections 1 to 8 are written by rules in coach.py, so nothing in them
-  can be invented. Section 9 is written by the small model in model\ and
-  is experimental at 94 MB - double-click notes_ai.bat if you want it.
-  It is thrown away unless it is clean English about this structure.
-
+  3. CHECK       check.bat
+     Paste the code YOU wrote in the lab. It compiles it, runs
+     GCC's static analyzer, runs the program, checks every rule a
+     marker ticks, and ends with an estimate out of 10 and the
+     list of what is still missing.
 
 WHAT YOU NEED
-  Only Python for the solver and the notes (sections 1 to 8).
-  The AI paragraph (section 9) needs the engine, which setup.bat
-  downloads once (about 26 MB). The model is already in model\.
-
-  SIZES: this folder is about 95 MB, and Exam_AI.zip is about 89 MB -
-  under the 100 MB upload limit. The model inside is 94 MB, which is the
-  largest that still fits; a bigger model would push the zip past 100 MB.
+  Python 3 (python.org, tick "Add python.exe to PATH"), and g++
+  if you want the compile checks (Code::Blocks / MinGW already has
+  it). Nothing else. Nothing to install from this folder.
 
 
-STEP 1 - RUN IT
+STEP 1 - TEST IT ONCE
+  Double click  selfcheck.bat        must end with  Result: READY
+  Then, with the wifi off, run one stack question and one linked
+  list question. Each must print "Requirement check: N / N" and
+  write an exam_notes file.
+
+STEP 2 - EXAM DAY
   Double click  start.bat
-  A black window opens with:  === Exam_AI SOLVER ===
+  Paste the whole question (scenario, class name, capacity,
+  operations - everything the paper says).
+  Type  END  on its own line, press Enter.
+  Open  answers\  ->  the .cpp file is what you submit.
+  Whole thing takes about 5 seconds.
 
-STEP 2 - PASTE THE QUESTION
-  Paste the WHOLE question (scenario + locations + edge table).
-  Then type  END  on its own line and press Enter.
-
-STEP 3 - READ THE RESULT
-  On screen you get the computed answer (route, hops, distance) or the
-  complete program, plus the requirement table:
-
-      Requirement check: 15 / 15
-        every requirement is implemented in the requested class
-
-      File : answer_1_stack_array.cpp
-      Exam notes : exam_notes_answer_1_stack_array.txt
-
-  In answers\ you now have:
-      answer_1_....cpp               the submission file
-      exam_notes_answer_1_....txt    the notes (open in Notepad)
-      ANSWER_SUMMARY.txt             the computed numbers (graph questions)
-
-STEP 3b - CHECK YOUR OWN CODE (the part that earns the last marks)
-  Double click  check.bat
-  Paste the C++ you wrote in class (or the file name), then END.
-  It prints PASS / WARN / FAIL for every thing a marker ticks, compiles
-  the code with -Wall -Wextra and with GCC's static analyzer, runs it,
-  and ends with:
-
-      ESTIMATE: 8.6 / 10 by these checks
-      TO GET FULL MARKS, FIX THESE 2 FIRST:
-        1. error cases are reported  -> print a message for the empty case
-        2. class is named exactly Stack  -> rename it
-  Same file is saved as answers\check_report.txt.
-  No AI, no internet, nothing to install - it uses the compiler you
-  already have (if g++ is missing it still does every logic check).
-
-STEP 4 - CHECK ONCE BEFORE EXAM DAY
-  Double click  selfcheck.bat   -> must say  Result: READY
-  Then run one graph question, one "stack" question and one "linked
-  list" question with the network cable unplugged. Each one must print
-  a requirement table and write an exam_notes file.
-
-
-EXAM DAY
-  1. Double click  start.bat
-  2. Paste question, type END, Enter
-  3. Open the .cpp file, submit it
-  4. If you have to type it by hand, follow section 8 of the notes
-  Whole thing takes about 5 seconds for the answer, 1 more second for
-  the notes. No internet needed.
-
-
-WHY THE AI IS USED THIS WAY
-  A model under 100 MB cannot write a correct 150 line program, and it
-  stops in the middle of a long answer - that is what you saw. So the
-  program does the part that must be exact (the code, the numbers, the
-  checks) and the model does the part that must be readable (a short
-  summary of facts that are already proven). That is why nothing in
-  these notes can be wrong in a way that costs you marks.
+STEP 3 - BEFORE THE LAB CHECK
+  Double click  check.bat, paste the code you are about to submit,
+  type END. Fix what it lists until the estimate is 9 or 10.
+  Report saved as answers\check_report.txt.
 
 
 WHICH FILE IS WHICH
-  start.bat        <- use this (solver + notes)
-  check.bat        <- grade the code you wrote yourself
-  notes_ai.bat     <- same, plus the model's two paragraphs
-  selfcheck.bat    <- am I ready?
-  setup.bat        <- optional, downloads the small AI engine once
-  vault_only.bat   <- tiny search-only fallback
-  answers\         <- answers and notes land here
-  coach.py         <- writes the exam notes (no model needed)
-  specgen.py       <- builds single-structure programs to your question
-  vault\INDEX.md   <- question type -> file map (open this first)
-  vault\dsa_cpp\   <- 41 verified C++ answers
-  vault\coal_asm\  <- 20 verified 8086 assembly answers
+  start.bat       the solver + notes          <- use this
+  check.bat       grades code you wrote       <- use this too
+  selfcheck.bat   am I ready?
+  solve.py        question -> answer
+  specgen.py      builds single-structure programs from the question
+  coach.py        writes the notes (rules, no model)
+  check.py        compiler + marker checklist
+  vault\          the verified answers
+  vault\INDEX.md  question type -> file map
+  answers\        your answers, notes and reports land here
 
 
 IF SOMETHING LOOKS WRONG
-  "Question type : code / theory" but you pasted a graph question
-      -> your edge lines were not recognised. Keep them in one of
-         these shapes:  0 -> 1 (32)   /   0 1 32   /   1 0 A 1 B 32
+  "Question type : code / theory" on a graph question
+      -> the edge table was not recognised. Keep it in one of these
+         shapes:   0 -> 1 (32)    /    0 1 32    /    1 0 A 1 B 32
   "No route found"
-      -> the edge table you pasted is incomplete or points the
-         wrong way. Paste the full table from the paper.
+      -> the edge table you pasted is incomplete or points the wrong
+         way. Paste the full table from the paper.
   No exam_notes file
-      -> the answers folder is read-only. Move the whole Exam_AI
-         folder to  C:\Exam_AI  and run again.
-  Nothing happens when you double click start.bat
-      -> Python missing: install from python.org, tick "Add to PATH".
+      -> answers\ is read-only. Move the whole folder to C:\Exam_AI.
+  Nothing happens on double click
+      -> Python missing: python.org, tick "Add to PATH".
 ==========================================================

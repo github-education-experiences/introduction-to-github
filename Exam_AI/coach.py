@@ -13,20 +13,15 @@ paragraphs a student can read in Notepad before the exam:
     the mistakes that cost marks
     a 20 second spoken answer
 
-Everything above is written by rules in this file - no model, no guessing, so it
-cannot hallucinate.  If a tiny local model is installed, its only job is to add
-one plain-English summary paragraph at the end, built from the same fact sheet.
-When the model is missing or its answer fails the guard, the notes are still
-complete.
+Everything is written by rules in this file - no model, no guessing, so it
+cannot hallucinate.  The line numbers, the method names and the requirement
+table all come from the answer file that was just generated.
 """
 
 import os
 import re
-import subprocess
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ENGINE_NAMES = ("llama-cli.exe", "llama-app.exe", "llama.exe", "llama-completion.exe",
-                "llama-cli", "llama-app", "llama", "llama-completion")
 RULE = "=" * 70
 
 
@@ -583,191 +578,19 @@ def build_reference_notes(question, file_name, code):
     return "\n\n".join(parts) + "\n\n" + RULE + "\nEND OF NOTES"
 
 
-# ---------------------------------------------------------------------------
-# optional model: two paragraphs of scenario advice, guarded
-# ---------------------------------------------------------------------------
-
-def find_engine():
-    for folder in ("engine", "model", "."):
-        base = os.path.join(BASE_DIR, folder)
-        if not os.path.isdir(base):
-            continue
-        for name in ENGINE_NAMES:
-            path = os.path.join(base, name)
-            if os.path.isfile(path):
-                return path
-    return None
-
-
-def find_model():
-    for folder in ("model", "engine", "."):
-        base = os.path.join(BASE_DIR, folder)
-        if not os.path.isdir(base):
-            continue
-        for name in sorted(os.listdir(base)):
-            if name.lower().endswith(".gguf"):
-                return os.path.join(base, name)
-    return None
-
-
-BAD_OUTPUT = ("#include", "std::", "```", "{", "}", "<|", "printf(", "struct ",
-             "int main", "for (", "while (", "void ", "return ")
-VERDICT_WORDS = ("incorrect", "wrong answer", "you failed", "invalid answer",
-                 "not correct", "should have been")
-
-
-def find_grammar():
-    path = os.path.join(BASE_DIR, "prose.gbnf")
-    return path if os.path.isfile(path) else None
-
-
-def clean_model_text(text):
-    """Keep only the guarded part of a model answer, or None if it is unusable."""
-    text = text.strip()
-    for marker in ("<|im_end|>", "<|im_start|>", "</s>", "###"):
-        text = text.split(marker)[0]
-    text = "\n".join(line for line in text.splitlines()
-                     if not line.strip().startswith(">"))
-    text = re.sub(r"^(assistant|Answer|Summary)\s*[:\-]\s*", "", text.strip(), flags=re.I)
-    text = text.strip()
-    if not 200 <= len(text) <= 2000:
-        return None
-    low = text.lower()
-    if any(bad in text for bad in BAD_OUTPUT):
-        return None
-    if any(word in low for word in VERDICT_WORDS):
-        return None
-    sentences = [part for part in re.split(r"[.!?]\s+", text) if len(part.split()) > 3]
-    if len(sentences) < 3:
-        return None
-    facts = {"stack", "queue", "list", "tree", "array", "class", "capacity", "push",
-             "pop", "peek", "empty", "full", "node", "pointer", "index", "marks",
-             "answer", "question", "program", "delete", "search", "print", "main",
-             "loop", "value", "student", "output", "method"}
-    if len(set(re.findall(r"[a-z]+", low)) & facts) < 4:
-        return None
-    return " ".join(text.split())
-
-
-def grounded(text, spec):
-    """The advice must at least talk about the right class or operations."""
-    low = text.lower()
-    cls = (spec.get("class") or "").lower()
-    ops = [op.lower() for op in (spec.get("ops") or [])]
-    if not cls and not ops:
-        # reference answers have no parsed class/ops; the domain-word check in
-        # clean_model_text already applies
-        return True
-    if cls and cls in low:
-        return True
-    return sum(1 for op in ops if op in low) >= 2
-
-
-def model_size_ok(minimum=400):
-    """A model big enough to be worth switching on automatically (400 MB+).
-
-    The 94 MB model that fits inside this package runs, but its advice is not
-    trustworthy (it invents details), so it is only used with --ai, where the
-    notes label it and the deterministic sections stay the authority.
-    """
-    model = find_model()
-    if not model:
-        return False
-    try:
-        return os.path.getsize(model) >= minimum * 1024 * 1024
-    except OSError:
-        return False
-
-
-def _prompt(question, spec, checks, code):
-    failed = [name for name, ok, _ in checks if not ok]
-    facts = (
-        "Structure: %s. Class: %s. Capacity: %s. Operations asked: %s. "
-        "Requirement checks passed: %d of %d. Not passed: %s.\n"
-        "Methods in the generated program: %s\n"
-        "Question: %s"
-    ) % (
-        spec.get("family"), spec.get("class"), spec.get("capacity"),
-        ", ".join(spec.get("ops") or []) or "core only",
-        len(checks) - len(failed), len(checks), ", ".join(failed) or "none",
-        code_outline(code) or "single class", " ".join(question.split())[:500])
-    extra = scenario_notes(question, spec)
-    if extra:
-        facts += "\nFacts about this question: " + " ".join(extra[:4])
-    system = (
-        "You are a data structures examiner helping a student who already has a correct "
-        "program. Write exactly two short paragraphs of plain English advice. Paragraph one: "
-        "what the program already does right for this question. Paragraph two: what the "
-        "student must change, add or delete for the scenario in the question, and where. "
-        "Never write code. Never use braces, angle brackets or function bodies. Do not "
-        "repeat the question. Do not say the answer is wrong. Keep the whole answer under "
-        "170 words.")
-    return ("<|im_start|>system\n" + system + "<|im_end|>\n<|im_start|>user\n" + facts +
-            "<|im_end|>\n<|im_start|>assistant\n")
-
-
-def ai_advice(question, spec, checks, code, timeout=300):
-    """Two paragraphs from a local model, or None.
-
-    The model sees a fact sheet, not the program: it is asked to give scenario
-    advice for a correct answer. Anything that looks like code, verdicts, tags
-    or a half sentence is rejected and the deterministic notes are kept.
-    """
-    engine, model = find_engine(), find_model()
-    if not engine or not model:
-        return None
-    command = [engine, "-m", model, "-p", _prompt(question, spec, checks, code),
-               "-n", "320", "-c", "4096", "--temp", "0.4", "--repeat-penalty", "1.1",
-               "--no-display-prompt"]
-    grammar = find_grammar()
-    if grammar:
-        command += ["--grammar-file", grammar]
-    try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
-                              cwd=BASE_DIR, encoding="utf-8", errors="replace")
-    except (OSError, subprocess.SubprocessError):
-        return None
-    text = clean_model_text(done.stdout or "")
-    if text and not grounded(text, spec):
-        return None
-    return text
-
-
-def write_notes(question, spec, checks, code, answer_name, out_dir, use_ai=False):
-    """Write <out_dir>/exam_notes_<answer>.txt and return (path, used_ai)."""
+def write_notes(question, spec, checks, code, answer_name, out_dir):
+    """Write <out_dir>/exam_notes_<answer>.txt and return the path."""
     notes = build_notes(question, spec, checks, code, answer_name)
-    advice = ai_advice(question, spec, checks, code) if use_ai else None
-    if advice:
-        paragraphs = re.split(r"(?<=[.!?])\s{2,}", advice)
-        body = "\n\n".join(paragraphs[:3])
-        notes = notes.replace(
-            RULE + "\nEND OF NOTES",
-            "9. SCENARIO ADVICE FROM THE LOCAL MODEL\n"
-            "  (written from the fact sheet above; sections 1-8 are the authority - if this\n"
-            "   paragraph disagrees with them, follow them and not this)\n"
-            + body + "\n\n" + RULE + "\nEND OF NOTES")
     path = os.path.join(out_dir, "exam_notes_" + answer_name.replace(".cpp", "") + ".txt")
     os.makedirs(out_dir, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(notes + "\n")
-    return path, bool(advice)
+    return path
 
 
-def write_reference_notes(question, file_name, code, out_dir, use_ai=False):
+def write_reference_notes(question, file_name, code, out_dir):
     """Notes for the reference-program path, same file naming as the answer path."""
     notes = build_reference_notes(question, file_name, code)
-    if use_ai:
-        pseudo = {"family": "none", "class": "", "ops": [], "capacity": "",
-                  "storage": ""}
-        advice = ai_advice(question, pseudo, [], code)
-        if advice:
-            paragraphs = re.split(r"(?<=[.!?])\s{2,}", advice)
-            notes = notes.replace(
-                RULE + "\nEND OF NOTES",
-                "8. SCENARIO ADVICE FROM THE LOCAL MODEL\n"
-                "  (written from the question and the topic; sections 1-7 are the "
-                "authority)\n" + "\n\n".join(paragraphs[:3]) + "\n\n" + RULE +
-                "\nEND OF NOTES")
     title = re.sub(r"[^A-Za-z0-9]+", "_", file_name.rsplit(".", 1)[0])[:40]
     path = os.path.join(out_dir, "exam_notes_reference_%s.txt" % title)
     os.makedirs(out_dir, exist_ok=True)

@@ -1293,16 +1293,12 @@ def main():
         print("Compile it before submitting: g++ -std=c++11 -Wall -Wextra %s"
               % os.path.basename(path))
 
-        notes_path, used_ai = coach.write_notes(
-            question, spec, checks, code, os.path.basename(path), OUT_DIR,
-            use_ai=("--ai" in sys.argv) or ("--no-ai" not in sys.argv
-                                            and coach.model_size_ok()))
+        notes_path = coach.write_notes(
+            question, spec, checks, code, os.path.basename(path), OUT_DIR)
         print("")
         print("Exam notes : %s" % os.path.basename(notes_path))
         print("  what the code does, what to change for each scenario, what to delete,")
         print("  how the marks are earned, the mistakes to avoid")
-        if used_ai:
-            print("  plus two paragraphs of scenario advice from the local model")
         print("  open it in Notepad before the exam.")
         return
 
@@ -1313,7 +1309,7 @@ def main():
         print("No vault match. Add the data structure name (linked list, stack,")
         print("queue, bst, avl, heap, sorting, 8086) and try again.")
         return
-    ref_path = os.path.join(BASE_DIR, "matched_reference.txt")
+    ref_path = os.path.join(OUT_DIR, "matched_reference.txt")
     with open(ref_path, "w", encoding="utf-8") as handle:
         for index, (fname, content) in enumerate(rows, 1):
             print("[VAULT MATCH #%d] %s" % (index, fname))
@@ -1325,9 +1321,7 @@ def main():
     print("=" * 70)
     print("All matches saved to: %s" % ref_path)
 
-    use_ai = ("--ai" in sys.argv) or ("--no-ai" not in sys.argv and coach.model_size_ok())
-    notes_path = coach.write_reference_notes(question, rows[0][0], rows[0][1], OUT_DIR,
-                                             use_ai=use_ai)
+    notes_path = coach.write_reference_notes(question, rows[0][0], rows[0][1], OUT_DIR)
     print("")
     print("Exam notes : %s" % os.path.basename(notes_path))
     print("  what to change for your question, what to delete, how the marks come,")

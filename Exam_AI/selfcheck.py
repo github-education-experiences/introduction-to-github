@@ -1,10 +1,8 @@
 """Exam_AI self check.
 
-The package no longer needs an AI engine or model: solve.py answers questions
-with real algorithms and the verified vault. The engine/model are optional
-extras for ask.py (start_ai.bat).
-
-Run selfcheck.bat before exam day.
+Run selfcheck.bat before exam day. Everything here must say READY: the solver,
+the notes writer, the answer checker and the vault are all that the package
+needs - there is no AI engine and no model to install.
 """
 
 import os
@@ -13,7 +11,6 @@ import sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VAULT_DIR = os.path.join(BASE_DIR, "vault")
-MODEL_PATH = os.path.join(BASE_DIR, "model", "coder.gguf")
 MB = 1024 * 1024
 
 results = []
@@ -81,15 +78,11 @@ def main():
     except Exception as error:  # noqa: BLE001
         check("check.py grades a good answer higher than a bad one", False, str(error))
 
-    model_files = []
-    model_dir = os.path.join(BASE_DIR, "model")
-    if os.path.isdir(model_dir):
-        model_files = [n for n in os.listdir(model_dir) if n.lower().endswith(".gguf")]
-    check("optional model present", bool(model_files),
-          ", ".join(model_files) if model_files else "not bundled - notes still work",
-          optional=True)
     check("start.bat", os.path.exists(os.path.join(BASE_DIR, "start.bat")))
-    check("vault_only.bat", os.path.exists(os.path.join(BASE_DIR, "vault_only.bat")))
+    check("check.bat (grade your own code)",
+          os.path.exists(os.path.join(BASE_DIR, "check.bat")))
+    check("no AI engine / model required",
+          not os.path.isdir(os.path.join(BASE_DIR, "model")), "clean package")
 
     cpp_files = count_files(os.path.join(VAULT_DIR, "dsa_cpp"), ".cpp")
     asm_files = count_files(os.path.join(VAULT_DIR, "coal_asm"), ".asm")
@@ -122,19 +115,6 @@ def main():
         detail = str(error)
     check("answers/ folder writable", writable, detail)
 
-    engine = None
-    for name in ("llama-cli.exe", "llama-app.exe", "llama.exe", "llama-cli", "llama-app"):
-        path = os.path.join(BASE_DIR, "engine", name)
-        if os.path.exists(path):
-            engine = path
-            break
-    check("optional AI engine", True,
-          os.path.basename(engine) if engine
-          else "not installed - setup.bat adds it, notes still work",
-          optional=True)
-    check("optional AI model", bool(model_files),
-          ", ".join(model_files) if model_files else "not bundled",
-          optional=True)
 
     print("=== Exam_AI SELF CHECK ===")
     print("")
@@ -151,7 +131,7 @@ def main():
     if failures:
         print("Result: NOT READY (%d problem(s))" % len(failures))
         return 1
-    print("Result: READY - start.bat answers questions offline, no AI needed.")
+    print("Result: READY - start.bat answers questions offline.")
     return 0
 
 
