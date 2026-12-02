@@ -1,6 +1,5 @@
 // KEYWORDS: graph adjacency list bfs flight route network level reachable
 // Flight route network adjacency list
-// Scenario: Flight route network adjacency list. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

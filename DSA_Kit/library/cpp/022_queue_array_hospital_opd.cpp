@@ -1,6 +1,5 @@
 // KEYWORDS: hospital opd patient queue token fifo doctor
 // Hospital OPD token queue
-// Scenario: Hospital OPD token queue. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

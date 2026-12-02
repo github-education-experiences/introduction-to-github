@@ -1,6 +1,5 @@
 // KEYWORDS: round robin circular list process scheduling ring
 // Round robin process ring
-// Scenario: Round robin process ring. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

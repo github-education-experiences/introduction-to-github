@@ -1,6 +1,5 @@
 // KEYWORDS: hash table chaining vehicle record collision bucket search
 // Vehicle record lookup
-// Scenario: Vehicle record lookup. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

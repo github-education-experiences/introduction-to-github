@@ -1,14 +1,4 @@
-"""Question-specific notes.
-
-The old notes were a per-family essay: the same paragraphs for every stack
-question.  This module writes the opposite: it compares the question that was
-actually pasted with the answer file that was actually produced and prints only
-the differences, with line numbers and the exact text to replace.
-
-Everything here is a rule over the two texts - question and code - so every
-sentence is a fact that can be checked against the file.  When there is nothing
-to change, the note says so and does not invent work.
-"""
+"""Notes for a pasted question."""
 
 import os
 import re
@@ -27,7 +17,6 @@ includes included demonstrate show output inputs input values value number numbe
 integer ints array arrays size maximum max minimum min capacity hold holds store
 stores able such as if then else while return void main""".split())
 
-# canonical operation -> (question phrasings, method names that implement it)
 OPS = [
     ("push", r"\bpush(?:ing|ed)?\b", r"^(push)$"),
     ("pop", r"\bpop(?:ping|ped)?\b", r"^(pop)$"),
@@ -102,19 +91,12 @@ SYNONYMS = {
     "heapify": ["buildHeap", "siftDown", "siftUp"],
 }
 
-
 DECL = re.compile(
     r"^\s{2,}(?:void|int|bool|string|float|double|char|long|unsigned|[A-Za-z_]\w*\s*\*?)"
     r"\s+([A-Za-z_]\w*)\s*\(([^;{)]*)\)\s*(?:const\s*)?\{?\s*$")
 
-
-# ---------------------------------------------------------------------------
-# question side
-# ---------------------------------------------------------------------------
-
 def _flat(text):
     return " ".join(text.split())
-
 
 def question_facts(question):
     low = question.lower()
@@ -174,11 +156,6 @@ def question_facts(question):
     facts["scenario"] = seen[:6]
     return facts
 
-
-# ---------------------------------------------------------------------------
-# code side
-# ---------------------------------------------------------------------------
-
 def code_facts(code):
     lines = code.splitlines()
     facts = {"class": None, "capacity_name": None, "capacity": None,
@@ -188,8 +165,6 @@ def code_facts(code):
         match = re.match(r"class\s+([A-Za-z_]\w*)\s*[:{]", line)
         if match and not match.group(1).lower().endswith("node"):
             facts["classes"].append((match.group(1), index))
-    # The main class is the one that owns the most methods; a helper class
-    # (Node, ...Node) never wins when a real container class is present.
     best_name, best_count = None, -1
     for name, line in facts["classes"]:
         block = class_body(lines, line)
@@ -230,7 +205,6 @@ def code_facts(code):
                     facts["numbers"].append(number)
     return facts
 
-
 def class_body(lines, start):
     """The lines of one class, from its declaration to its closing brace."""
     depth = 0
@@ -245,7 +219,6 @@ def class_body(lines, start):
             break
     return "\n".join(body)
 
-
 def structure_of(code):
     """Which container the code actually builds, read from its own members."""
     low = code.lower()
@@ -259,15 +232,7 @@ def structure_of(code):
         return "bst"
     return ""
 
-
 def implementing_method(op, code, methods, params=None):
-    """The method that implements an operation, best candidate first.
-
-    The best candidate is the one a student can actually call: the exact name
-    the question uses, then a public method (no Node* parameter), then the one
-    with the shortest parameter list.  A private helper such as
-    deleteNode(Node*, int) must never be offered as "this file's delete".
-    """
     params = params or {}
     for canonical, _cue, names in OPS:
         if canonical != op:
@@ -289,7 +254,6 @@ def implementing_method(op, code, methods, params=None):
             return candidates[0][2], candidates[0][3]
     return None, 0
 
-
 def arguments_of(params):
     """Argument names from a parameter list, for a one-line wrapper."""
     if not params or params.strip() in ("", "void"):
@@ -301,14 +265,12 @@ def arguments_of(params):
             names.append(piece[-1].strip("[]"))
     return ", ".join(names)
 
-
 def wrapper_code(op, name, params, value_type):
     args = arguments_of(params)
     returns = value_type if op in ("front", "peek", "min", "max") else \
         "bool" if op in ("search", "isEmpty", "isFull") else "void"
     return "%s %s(%s) { %s%s(%s); }" % (
         returns, op, params, "" if returns == "void" else "return ", name, args)
-
 
 def method_block(code, name):
     """(start, end, text) of a method definition inside a class, or None."""
@@ -325,13 +287,7 @@ def method_block(code, name):
                     return index + 1, index + 1, lines[index]
     return None
 
-
 def method_from_vault(op, family="", value_type="", skip_name=None):
-    """A real method for an operation, only from the same structure and type.
-
-    A queue must never receive a stack's display() or a string queue's front():
-    the snippet has to compile against the data members it is pasted next to.
-    """
     for canonical, _cue, names in OPS:
         if canonical != op:
             continue
@@ -357,20 +313,13 @@ def method_from_vault(op, family="", value_type="", skip_name=None):
                         return file_name, name, block
     return None
 
-
-# ---------------------------------------------------------------------------
-# notes
-# ---------------------------------------------------------------------------
-
 def _quoted(line_text):
     return " ".join(line_text.split())
-
 
 def _line_text(lines, number):
     if 1 <= number <= len(lines):
         return _quoted(lines[number - 1])
     return ""
-
 
 def build_notes(question, code, answer_name, source=""):
     """The whole note: question against code, differences only."""
@@ -395,7 +344,6 @@ def build_notes(question, code, answer_name, source=""):
     changes = []
     matches = []
 
-    # --- class name -------------------------------------------------------
     asked_class = asked["class"]
     code_class = found["class"]
     if asked_class and code_class:
@@ -418,7 +366,6 @@ def build_notes(question, code, answer_name, source=""):
                    % ", ".join(str(number) for number in hits[1:8])
                    if len(hits) > 1 else ""))
 
-    # --- capacity ---------------------------------------------------------
     asked_cap = asked["capacity"]
     code_cap = found["capacity"]
     if asked_cap:
@@ -444,7 +391,6 @@ def build_notes(question, code, answer_name, source=""):
             matches.append("capacity: the file already uses %d (line %d) - nothing to change."
                            % (code_cap, _line_of(lines, r"const\s+int\s+\w+\s*=")))
 
-    # --- data type --------------------------------------------------------
     asked_type = asked["type"]
     code_type = found["type"]
     if asked_type and code_type and asked_type != code_type:
@@ -461,7 +407,6 @@ def build_notes(question, code, answer_name, source=""):
     elif asked_type and asked_type == code_type:
         matches.append("data type: already %s - nothing to change." % code_type)
 
-    # --- operations -------------------------------------------------------
     requested = [op for op in asked["ops"] if op != "rotations"]
     rotation_note = ""
     if "rotations" in asked["ops"]:
@@ -490,8 +435,6 @@ def build_notes(question, code, answer_name, source=""):
         else:
             renamed.append((op, name, line))
 
-    # One real method can answer several words: insertAt() already covers a
-    # plain "insert", deleteAt() covers "delete", and so on.
     covered = {item[0] for item in present + renamed}
     if any(op in covered for op in ("insertAt", "insertFront", "insertEnd")):
         missing = [op for op in missing if op != "insert"]
@@ -554,7 +497,6 @@ def build_notes(question, code, answer_name, source=""):
         matches.append("operations: the question does not name individual operations, so the "
                        "file's own set is what you demonstrate in main().")
 
-    # --- sample data ------------------------------------------------------
     asked_numbers = [number for number in asked["numbers"] if number != asked_cap]
     if asked_numbers and found["numbers"]:
         used = found["numbers"][:4]
@@ -571,26 +513,22 @@ def build_notes(question, code, answer_name, source=""):
                    ", ".join(str(value) for value in asked_numbers[:4]),
                    first_calls[0] if first_calls else 1))
 
-    # --- section 1 --------------------------------------------------------
     if changes:
         body.append("1. WHAT TO CHANGE (and nothing else)\n\n" + "\n".join(changes))
     else:
         body.append("1. WHAT TO CHANGE\n  Nothing. This file already uses the class name, the "
                     "capacity and the data the question gives; open it, read main(), and use it.\n")
 
-    # --- section 2 --------------------------------------------------------
     if matches:
         body.append("2. ALREADY CORRECT IN THIS FILE\n"
                     + "\n".join("  - " + item for item in matches))
 
-    # --- section 3 --------------------------------------------------------
     if found["methods"]:
         body.append(
             "3. THE METHODS IN THIS FILE (for the explanation)\n"
             + "\n".join("  %-22s line %d" % (name + "()", line)
                         for name, line in found["methods"][:16]))
 
-    # --- section 4 --------------------------------------------------------
     guards = []
     for label, pattern in (("full", r"isFull|is_full|==\s*CAPACITY|==\s*SIZE"),
                            ("empty", r"isEmpty|is_empty|==\s*-1|==\s*0\b"),
@@ -606,7 +544,6 @@ def build_notes(question, code, answer_name, source=""):
                     "full/empty/not-found branch. Add one for each case the question mentions, "
                     "before the operation touches the data.")
 
-    # --- section 5 --------------------------------------------------------
     guard_bits = ["%s check at line %d" % (label, number)
                   for label, number, _text in guards]
     speak = ("This is class %s. It %s. The %s, so every operation checks before it "
@@ -617,7 +554,6 @@ def build_notes(question, code, answer_name, source=""):
               " and ".join(guard_bits) if guard_bits else "boundary checks are at the top of each method"))
     body.append("5. HOW TO EXPLAIN IT (20 seconds)\n  \"" + speak + "\"")
 
-    # --- section 6 --------------------------------------------------------
     typed = []
     if found["capacity"]:
         typed.append("const int %s = %d;" % (found["capacity_name"], found["capacity"]))
@@ -633,13 +569,7 @@ def build_notes(question, code, answer_name, source=""):
     body.append(RULE + "\nEND OF NOTES")
     return "\n\n".join(body) + "\n"
 
-
-# ---------------------------------------------------------------------------
-# assembly answers
-# ---------------------------------------------------------------------------
-
 ASM_VARS = re.compile(r"^\s*([A-Za-z_][\w]*)\s+(db|dw|dd|equ)\s+(.+)$", re.I)
-
 
 def build_asm_notes(question, code, answer_name, source=""):
     """Notes for an 8086 answer: numbers, messages, procedures - no C++ talk."""
@@ -712,11 +642,6 @@ def build_asm_notes(question, code, answer_name, source=""):
     body.append(RULE + "\nEND OF NOTES")
     return "\n\n".join(body) + "\n"
 
-
-# ---------------------------------------------------------------------------
-# theory answers
-# ---------------------------------------------------------------------------
-
 THEORY = {
     "stack": ("last in, first out", "push/pop at the top only",
               "function calls, undo, bracket matching", "O(1) push and pop"),
@@ -735,7 +660,6 @@ THEORY = {
     "graph": ("vertices joined by edges", "stored as a matrix or an adjacency list",
               "maps, networks", "BFS/DFS O(V+E)"),
 }
-
 
 def build_theory_notes(question, code, answer_name, source=""):
     """A comparison question wants words; the file is only the example."""
@@ -767,17 +691,14 @@ def build_theory_notes(question, code, answer_name, source=""):
             RULE + "\nEND OF NOTES"]
     return "\n\n".join(body) + "\n"
 
-
 def _line_of(lines, pattern):
     for number, line in enumerate(lines, 1):
         if re.search(pattern, line):
             return number
     return 0
 
-
 def _line_of_class(lines, name):
     return _line_of(lines, r"^\s*class\s+%s\b" % re.escape(name))
-
 
 def write_notes(question, code, answer_name, out_dir, source=""):
     notes = build_notes(question, code, answer_name, source)

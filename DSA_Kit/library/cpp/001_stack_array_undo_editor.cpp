@@ -1,6 +1,5 @@
 // KEYWORDS: undo redo editor text typing command history stack lifo
 // Undo stack for a text editor
-// Scenario: Undo stack for a text editor. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

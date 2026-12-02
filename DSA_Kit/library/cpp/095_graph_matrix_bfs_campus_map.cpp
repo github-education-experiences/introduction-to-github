@@ -1,6 +1,5 @@
 // KEYWORDS: graph adjacency matrix bfs campus building reachable level
 // Campus map breadth first
-// Scenario: Campus map breadth first. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

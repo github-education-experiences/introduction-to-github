@@ -1,6 +1,5 @@
 // KEYWORDS: topological sort dag build order dependency indegree
 // Project build order by topological sort
-// Scenario: Project build order by topological sort. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

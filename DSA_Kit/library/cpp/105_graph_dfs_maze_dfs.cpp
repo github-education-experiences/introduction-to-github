@@ -1,6 +1,5 @@
 // KEYWORDS: graph dfs depth first maze path discovery order
 // Maze search depth first
-// Scenario: Maze search depth first. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

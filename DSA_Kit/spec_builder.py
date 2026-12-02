@@ -1,19 +1,4 @@
-"""Spec-driven answer builder.
-
-The old pipeline matched a vault file and printed it. That produced
-over-generation (a whole reference file for a "one stack" question), wrong
-class names, missing operations and no overflow/underflow messages.
-
-This module replaces that for linear structures:
-
-    spec = analyse(question)      # what exactly is asked
-    code = build(spec)            # only that program, names taken from the question
-    report = validate(spec, code) # requirement by requirement, then the caller prints
-
-Supported: stack (array / linked), queue (circular array / linked),
-singly linked list. Anything else returns spec["family"] == "none" and the
-caller falls back to the vault.
-"""
+"""Build a program from the question's own words."""
 
 import re
 
@@ -25,11 +10,6 @@ APPLICATION_CUES = (
     r'priority\s+queue', r'\bdeque\b', r'double\s+ended', r'simulation',
     r'josephus', r'web\s+browser', r'undo', r'recursion',
 )
-
-
-# ---------------------------------------------------------------------------
-# 1. question analysis
-# ---------------------------------------------------------------------------
 
 def _first_number(text, patterns, default):
     for pattern in patterns:
@@ -43,10 +23,8 @@ def _first_number(text, patterns, default):
                 return value
     return default
 
-
 STOP_WORDS = {"the", "must", "should", "using", "with", "has", "named", "class",
               "array", "program", "code", "also", "then"}
-
 
 def _class_name(text, default):
     match = re.search(r'class\s+(?:named|called)\s+([A-Za-z_]\w*)', text, re.I)
@@ -58,7 +36,6 @@ def _class_name(text, default):
         if match and match.group(1).lower() not in STOP_WORDS:
             return match.group(1)
     return default
-
 
 def _identifiers(text, default):
     """Names the question asks for: top/index/front/rear/array/head."""
@@ -81,7 +58,6 @@ def _identifiers(text, default):
     if match:
         names["array"] = match.group(1)
     return names
-
 
 def analyse(question):
     text = question
@@ -107,12 +83,8 @@ def analyse(question):
     if re.search(r'\b(lifo|push|pop)\b', low) and not queue:
         stack = True
 
-    # A container built from other containers (queue from two stacks, deque,
-    # priority queue, expression handling) is not the plain template: the vault
-    # has the real version and the notes say what to change.
     if re.search(r'difference\s+between|\bcompar\w*\b|\bversus\b|\bvs\.?\b'
                  r'|advantages?|disadvantages?|\bexplain\b.*\band\b', low):
-        # A comparison or theory question is answered from the notes, not code.
         spec["reason"] = "theory question, not a build task"
         return spec
 
@@ -121,8 +93,6 @@ def analyse(question):
         stack = None
         queue = None
 
-    # "stack built with linked nodes" is a stack, not a plain linked list:
-    # the container word decides the family, the storage only picks the variant.
     if stack and not queue:
         linked_list = None
     elif queue and not stack:
@@ -163,8 +133,6 @@ def analyse(question):
         r'holds?\s+(?:up\s+to\s+)?(\d{1,4})',
     ], 10)
     spec["names"] = _identifiers(text, spec["names"])
-    # A method cannot share its name with a data member: if the question calls the
-    # accessor front()/top(), the index member gets the -Index suffix.
     if spec["family"] == "queue" and spec["accessor"] == "front" \
             and spec["names"]["front"] == "front":
         spec["names"]["front"] = "frontIndex"
@@ -172,7 +140,6 @@ def analyse(question):
             and spec["names"]["top"] == "top":
         spec["names"]["top"] = "topIndex"
 
-    # which operations are explicitly demanded
     wanted = []
     table = [
         ("push", r'\bpush\b'),
@@ -202,21 +169,15 @@ def analyse(question):
 
     spec["errors"] = bool(re.search(r'overflow|underflow|error\s+message|should\s+not\s+crash',
                                     low))
-    # a stack/queue question that asks for isFull()/isEmpty() is also asking
-    # what happens in those cases - silently returning is a defect
     if spec["family"] in ("stack", "queue") and (
             "isFull" in spec["ops"] or "isEmpty" in spec["ops"]):
         spec["errors"] = True
 
-    # a question about an *application* of the structure (infix to postfix,
-    # balanced brackets, deque, priority queue ...) needs the vault, not a
-    # plain container. Generating a bare stack there would be wrong.
     if any(re.search(cue, low) for cue in APPLICATION_CUES):
         spec["family"] = "none"
         spec["reason"] = "application question"
         return spec
 
-    # special variants need their own full program, not the plain container
     if spec["family"] == "list" and re.search(
             r'doubly|circular|cycle|loop|polynomial|josephus|merge|rotate|reverse|'
             r'pairwise|split|duplicate|bank|hospital|railway|order', low):
@@ -229,21 +190,14 @@ def analyse(question):
         spec["family"] = "none"
         spec["reason"] = "specialised queue variant"
         return spec
-    # a graph question that happens to mention a queue is still a graph question
     if re.search(r'\b(bfs|dfs|dijkstra|adjacency|maze|topological|shortest\s+path)\b', low):
         spec["family"] = "none"
         spec["reason"] = "graph question"
     spec["demo"] = bool(re.search(r'main|demonstrat|test\s+the|show\s+the\s+output', low)) or True
     return spec
 
-
-# ---------------------------------------------------------------------------
-# 2. code generation - only what the spec asks for
-# ---------------------------------------------------------------------------
-
 def _wanted(spec, name):
     return name in spec["ops"]
-
 
 def _stack_array(spec):
     cls = spec["class"]
@@ -353,7 +307,6 @@ def _stack_array(spec):
     parts.append("};")
     return "\n".join(parts)
 
-
 def _stack_linked(spec):
     cls = spec["class"]
     errors = spec["errors"]
@@ -395,7 +348,6 @@ def _stack_linked(spec):
                   "    }", ""]
     parts += ["    int size() const {", "        return count;", "    }", "};"]
     return "\n".join(parts)
-
 
 def _queue_array(spec):
     cls = spec["class"]
@@ -440,7 +392,6 @@ def _queue_array(spec):
                   "        std::cout << std::endl;", "    }", ""]
     parts += ["    int size() const {", "        return count;", "    }", "};"]
     return "\n".join(parts)
-
 
 def _list_singly(spec):
     cls = spec["class"]
@@ -508,7 +459,6 @@ def _list_singly(spec):
     parts += ["    int size() const {", "        return count;", "    }", "};"]
     return "\n".join(parts)
 
-
 def _main_block(spec):
     cls = spec["class"]
     lines = ["", "int main() {", "    %s s;" % cls, ""]
@@ -564,7 +514,6 @@ def _main_block(spec):
 
     lines += ["", '    system("pause");', "    return 0;", "}"]
     return "\n".join(lines)
-
 
 def _bst_program(spec):
     """Binary search tree: only the operations the question names."""
@@ -699,7 +648,6 @@ def _bst_program(spec):
     out += main
     return "\n".join(out)
 
-
 HEADER_LINES = {
     "stack": ["// The overflow check runs before the push and the underflow check",
               "// before the pop, so the array is never read or written out of bounds."],
@@ -710,7 +658,6 @@ HEADER_LINES = {
     "bst": ["// Smaller keys go left and larger keys go right; a key that is not found",
             "// is reported, and an empty tree prints a message instead of crashing."],
 }
-
 
 def _with_header(code, spec):
     """Two comments after the KEYWORDS line: the extra half mark a marker gives."""
@@ -724,7 +671,6 @@ def _with_header(code, spec):
             return "\n".join(body)
     return "\n".join(lines + body)
 
-
 def build(spec):
     if spec["family"] == "stack":
         body = _stack_linked(spec) if spec["storage"] == "linked" else _stack_array(spec)
@@ -737,11 +683,6 @@ def build(spec):
     else:
         return ""
     return _with_header(body + "\n" + _main_block(spec) + "\n", spec)
-
-
-# ---------------------------------------------------------------------------
-# 3. requirement-by-requirement validation
-# ---------------------------------------------------------------------------
 
 def validate(spec, code):
     """Return a list of (requirement, passed, note)."""
@@ -762,9 +703,6 @@ def validate(spec, code):
         add("%s starts at -1" % spec["names"]["top"],
             re.search(r'%s\s*=\s*-1' % spec["names"]["top"], code) is not None)
 
-    # every operation that belongs to the answer must live in the class body
-    # (the body ends at the last "};" before main - a linked implementation also
-    #  declares a Node struct first, so the first "};" is not the class end)
     head = code.split("int main")[0]
     class_body = head.rsplit("};", 1)[0] if "};" in head else head
     for op in ["push", "pop", "peek", "display", "search", "size", "enqueue", "dequeue",
@@ -808,7 +746,6 @@ def validate(spec, code):
     add('system("pause") before return', 'system("pause")' in code)
     add("no STL containers", not re.search(r'std::(vector|list|queue|stack|map)\b', code))
     return checks
-
 
 def score(checks):
     total = len(checks)

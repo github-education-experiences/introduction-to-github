@@ -1,6 +1,5 @@
 // KEYWORDS: call log stack linked list dynamic push pop lifo
 // Call log stack with dynamic records
-// Scenario: Call log stack with dynamic records. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: max heap auction highest bid insert extract heapsort
 // Highest bid auction heap
-// Scenario: Highest bid auction heap. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

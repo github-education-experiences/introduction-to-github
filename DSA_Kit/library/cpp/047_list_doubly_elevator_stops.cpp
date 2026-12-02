@@ -1,6 +1,5 @@
 // KEYWORDS: elevator floor stop doubly linked list up down
 // Elevator stop list
-// Scenario: Elevator stop list. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

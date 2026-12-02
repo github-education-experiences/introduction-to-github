@@ -1,6 +1,5 @@
 // KEYWORDS: dijkstra shortest path weighted bus fare route cheapest
 // Cheapest bus fare route
-// Scenario: Cheapest bus fare route. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

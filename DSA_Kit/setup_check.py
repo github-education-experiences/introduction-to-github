@@ -1,20 +1,4 @@
-"""DSA_Kit setup / portability check.
-
-Run this once on a new PC:  double click setup.bat
-
-It answers one question - "will this folder work on THIS machine?" - and it
-checks the things that actually break when a folder is copied to another
-computer:
-
-    the bundled Python runtime is present and starts
-    the four program modules import
-    the vault is complete (61 answers) and readable
-    the answers folder can be written
-    a compiler is available for the compile checks (optional, but useful)
-
-Nothing is downloaded and nothing is installed. Python 3.13 already sits in
-runtime\\python\\, so a PC with no Python at all still works.
-"""
+"""Setup check: can this PC run the other files?"""
 
 import os
 import platform
@@ -26,25 +10,20 @@ LIBRARY = os.path.join(BASE, "library")
 
 results = []
 
-
 def line(status, text):
     print("[%-4s] %s" % (status, text))
-
 
 def check(text, ok, detail=""):
     results.append((text, ok))
     line("OK" if ok else "FAIL", "%-42s %s" % (text, detail))
     return ok
 
-
 def info(text, detail=""):
     line("INFO", "%-42s %s" % (text, detail))
-
 
 def warn(text, detail=""):
     results.append((text, True))  # a warning never blocks the run
     line("WARN", "%-42s %s" % (text, detail))
-
 
 def main():
     print("=" * 66)
@@ -53,7 +32,6 @@ def main():
     print("  Windows %s  |  %s" % (platform.release(), platform.machine()))
     print("")
 
-    # ---- 1. the interpreter ------------------------------------------------
     bundled = os.path.isfile(RUNTIME)
     if bundled:
         check("bundled Python runtime", True, "runtime\\python\\python.exe")
@@ -61,8 +39,6 @@ def main():
         info("bundled Python runtime", "missing - using this PC's Python")
     stdlib = os.path.join(BASE, "runtime", "python", "python313.zip")
     if bundled:
-        # python313.zip IS the standard library: without it python.exe starts
-        # and then prints "Could not find platform independent libraries".
         check("bundled standard library", os.path.isfile(stdlib),
               os.path.basename(stdlib) if os.path.isfile(stdlib)
               else "python313.zip missing - unzip again, the whole folder")
@@ -70,7 +46,6 @@ def main():
           sys.version_info >= (3, 8), sys.version.split()[0])
     info("interpreter in use", sys.executable)
 
-    # ---- 2. the modules ----------------------------------------------------
     sys.path.insert(0, BASE)
     modules_ok = True
     for name in ("answer", "spec_builder", "notes_writer", "grade"):
@@ -81,7 +56,6 @@ def main():
             print("       %s -> %s" % (name, error))
     check("all program modules import", modules_ok, "answer, spec_builder, notes_writer, grade")
 
-    # ---- 3. the vault ------------------------------------------------------
     cpp = asm = 0
     if os.path.isdir(os.path.join(LIBRARY, "cpp")):
         cpp = len([n for n in os.listdir(os.path.join(LIBRARY, "cpp"))
@@ -93,7 +67,6 @@ def main():
     check("library/asm", asm > 0, "%d assembly answers" % asm)
     check("library/INDEX.md", os.path.isfile(os.path.join(LIBRARY, "INDEX.md")))
 
-    # ---- 4. write access ---------------------------------------------------
     answers = os.path.join(BASE, "output")
     writable = False
     try:
@@ -108,7 +81,6 @@ def main():
     check("output\\ is writable", writable,
           "" if writable else "move the folder to C:\\DSA_Kit")
 
-    # ---- 5. compiler (optional, but tested for real) ----------------------
     state = {}
     try:
         import toolchain as compiler_finder
@@ -125,7 +97,6 @@ def main():
             print("       " + row)
         print("")
 
-    # ---- verdict -----------------------------------------------------------
     failures = [name for name, ok in results if not ok]
     print("")
     print("=" * 66)
@@ -148,7 +119,6 @@ def main():
         print("  MSYS2), then run setup.bat again - it will say 'tested'.")
     print("=" * 66)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,6 +1,5 @@
 // KEYWORDS: graph dfs iterative stack sector discovery order
 // Iterative DFS over the sector graph
-// Scenario: Iterative DFS over the sector graph. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

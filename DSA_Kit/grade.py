@@ -1,19 +1,4 @@
-"""Check your own C++ answer against the marker's checklist.
-
-This is the part that replaces "AI review": no model, no internet, no idea that
-can be wrong.  It reads the file you wrote (your own code, or the generated
-answer), runs the same checks a marker uses, compiles it with the compiler that
-is already on the machine, lets GCC's built-in static analyzer look for real
-bugs, runs the program, and prints what is still missing - with line numbers.
-
-Usage
-    python grade.py                     paste the code, then END on its own line
-    python grade.py answer.cpp          check a file
-    python grade.py answer.cpp --question "Write a stack class ..."
-                                        also check the question's own names
-
-The report is written to output\\check_report.txt as well.
-"""
+"""Score a C++ file out of 10."""
 
 import os
 import re
@@ -27,7 +12,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.environ.get("KIT_OUT_DIR") or os.path.join(BASE_DIR, "output")
 
 PASS, WARN, FAIL, INFO = "PASS", "WARN", "FAIL", "INFO"
-
 
 COMPILER_HINTS = (
     r"C:\Program Files\CodeBlocks\MinGW\bin\g++.exe",
@@ -44,9 +28,7 @@ COMPILER_HINTS = (
     r"C:\Program Files\mingw-w64\bin\g++.exe",
 )
 
-
 _WORKING = {}
-
 
 def compiler_status(refresh=False):
     """The compiler that actually compiles on this PC, with its reason."""
@@ -55,24 +37,15 @@ def compiler_status(refresh=False):
         _WORKING.update(compiler_finder.find_working(refresh=refresh))
     return _WORKING
 
-
 def find_compiler():
-    """g++/clang++ that survives a real test compile, or None.
-
-    A file that exists is not a compiler: half-installed MinGW dies inside
-    cc1plus.exe with 'libmpc-3.dll was not found'. toolchain.py probes every
-    candidate, so grade.bat never trusts a broken one.
-    """
     status = compiler_status()
     return status.get("exe") or None
-
 
 def line_of(code, pattern):
     for number, line in enumerate(code.splitlines(), 1):
         if re.search(pattern, line):
             return number
     return 0
-
 
 def class_bodies(code):
     """{name: body} for every 'class X { ... };' block in the file."""
@@ -91,7 +64,6 @@ def class_bodies(code):
                     bodies[name] = (code[start:index + 1], code[:start].count("\n") + 1)
                     break
     return bodies
-
 
 def compile_code(code, extra=None):
     """(ok, messages, warnings, analyzer_messages)."""
@@ -125,9 +97,7 @@ def compile_code(code, extra=None):
                     analyzer.append(line.replace(path, "your file"))
         return (not errors), errors, warnings, analyzer
 
-
 _ANALYZER = {}
-
 
 def supports_analyzer(compiler):
     """-fanalyzer is GCC only; clang and zig reject it."""
@@ -145,7 +115,6 @@ def supports_analyzer(compiler):
             except (OSError, subprocess.TimeoutExpired):
                 _ANALYZER[compiler] = False
     return _ANALYZER[compiler]
-
 
 def run_code(code, timeout=6):
     """(ran_ok, output, note). A program waiting on a keypress is not a crash."""
@@ -176,7 +145,6 @@ def run_code(code, timeout=6):
             if isinstance(partial, bytes):
                 partial = partial.decode("utf-8", "ignore")
             return True, partial, "still running after %ds (a keypress wait)" % timeout
-
 
 def deep_checks(code, question=None):
     """Every check, as (status, name, hint, line)."""
@@ -280,7 +248,6 @@ def deep_checks(code, question=None):
 
     return findings
 
-
 def score(findings):
     """Weighted points out of 10, by category, so the estimate matches a reviewer."""
     weights = {"a class is declared": 1.5, "main() is present": 1.0,
@@ -299,11 +266,9 @@ def score(findings):
         ok = finding["status"] == PASS
         earned += weight if ok else 0.0
         rows.append((finding, weight, ok))
-    # compiler + run are worth as much as the whole rule list
     extra = [f for f in findings if f["item"] in ("compiles", "runs", "program prints output",
                                                   "static analyzer finds no bug")]
     return (10.0 * earned / total) if total else 0.0, rows, extra
-
 
 def evaluate(code, question=None):
     findings = deep_checks(code, question)
@@ -333,7 +298,6 @@ def evaluate(code, question=None):
                                                                   "- the marker cannot see "
                                                                   "the result", "line": 0})
     return findings
-
 
 def report(findings, code, question):
     estimate, rows, _ = score(findings)
@@ -368,7 +332,6 @@ def report(findings, code, question):
               "g++ -fanalyzer (static analysis), and a real run of the program.",
               "=" * 70]
     return "\n".join(lines), estimate
-
 
 def main():
     args = [item for item in sys.argv[1:] if not item.startswith("--")]
@@ -409,7 +372,6 @@ def main():
         handle.write(text + "\n")
     print("Report saved to: %s" % out_path)
     return 0 if estimate >= 7.0 else 2
-
 
 if __name__ == "__main__":
     sys.exit(main())

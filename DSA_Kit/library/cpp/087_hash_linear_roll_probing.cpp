@@ -1,6 +1,5 @@
 // KEYWORDS: hash table linear probing student roll collision slot cluster
 // Student roll probing
-// Scenario: Student roll probing. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

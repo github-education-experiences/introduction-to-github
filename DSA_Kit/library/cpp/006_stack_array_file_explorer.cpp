@@ -1,6 +1,5 @@
 // KEYWORDS: folder navigation history stack back push pop path explorer
 // Folder navigation history
-// Scenario: Folder navigation history. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: bank customer queue line ticket service fifo wait
 // Bank customer line
-// Scenario: Bank customer line. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

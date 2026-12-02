@@ -1,6 +1,5 @@
 // KEYWORDS: courier parcel queue fifo counter dispatch waiting
 // Courier parcel counter queue
-// Scenario: Courier parcel counter queue. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

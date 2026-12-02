@@ -1,6 +1,5 @@
 // KEYWORDS: kruskal minimum spanning tree network cable building cost cycle
 // Network cabling with Kruskal
-// Scenario: Network cabling with Kruskal. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

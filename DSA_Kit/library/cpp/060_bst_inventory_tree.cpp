@@ -1,6 +1,5 @@
 // KEYWORDS: bst inventory item code insert delete search height leaves
 // Inventory item code tree
-// Scenario: Inventory item code tree. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

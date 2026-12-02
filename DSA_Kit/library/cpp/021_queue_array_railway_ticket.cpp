@@ -1,6 +1,5 @@
 // KEYWORDS: railway ticket counter queue passenger fifo waiting
 // Railway ticket counter queue
-// Scenario: Railway ticket counter queue. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

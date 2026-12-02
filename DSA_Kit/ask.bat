@@ -33,7 +33,7 @@ goto brokenruntime
 :bundled
 cls
 echo ==========================================================
-echo   DSA_Kit - SOLVER
+echo   DSA_Kit
 echo ==========================================================
 "%BUNDLED%" answer.py
 goto done

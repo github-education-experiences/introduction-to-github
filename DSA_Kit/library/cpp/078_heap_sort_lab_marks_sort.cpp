@@ -1,6 +1,5 @@
 // KEYWORDS: heap sort heapsort lab marks ascending order array sift down bottom up
 // Lab marks sorted by heap sort
-// Scenario: Lab marks sorted by heap sort. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 using namespace std;
 

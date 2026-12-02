@@ -1,6 +1,5 @@
 // KEYWORDS: graph dfs depth first campus building discovery order
 // Campus connectivity depth first
-// Scenario: Campus connectivity depth first. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

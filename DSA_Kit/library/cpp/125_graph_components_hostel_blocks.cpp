@@ -1,6 +1,5 @@
 // KEYWORDS: connected components undirected graph hostel block separate
 // Disconnected hostel blocks
-// Scenario: Disconnected hostel blocks. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: bst employee id insert search delete tree traversal
 // Employee id search tree
-// Scenario: Employee id search tree. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

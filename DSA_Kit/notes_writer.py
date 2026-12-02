@@ -1,22 +1,4 @@
-"""Notes writer.
-
-The solver already knows everything a marker needs: what structure the question
-asked for, which operations it demanded, whether the error cases are handled and
-which requirement checks passed.  This module turns those facts into the
-paragraphs you can read in Notepad:
-
-    what the program does, line by line
-    why it is correct
-    what to change when the scenario changes
-    what to delete / never write
-    how the points are earned
-    the mistakes that cost points
-    a 20 second spoken answer
-
-Everything is written by rules in this file - no model, no guessing, so it
-cannot hallucinate.  The line numbers, the method names and the requirement
-table all come from the answer file that was just generated.
-"""
+"""Notes for a built program."""
 
 import os
 import re
@@ -24,18 +6,12 @@ import re
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RULE = "=" * 70
 
-
-# ---------------------------------------------------------------------------
-# small helpers
-# ---------------------------------------------------------------------------
-
 def line_of(code, pattern):
     """1-based line number of the first line matching a regex, or 0."""
     for index, line in enumerate(code.splitlines(), 1):
         if re.search(pattern, line):
             return index
     return 0
-
 
 def line_range_of(code, start_pattern, end_pattern="^\\s*\\}"):
     """(first, last) line numbers of a method/block, or (0, 0)."""
@@ -48,10 +24,8 @@ def line_range_of(code, start_pattern, end_pattern="^\\s*\\}"):
             return start, index + 1
     return start, len(lines)
 
-
 def _at(line):
     return "line %d" % line if line else "the class"
-
 
 def _ops_sentence(spec):
     ops = spec.get("ops") or []
@@ -60,11 +34,6 @@ def _ops_sentence(spec):
     if len(ops) == 1:
         return ops[0] + "()"
     return ", ".join(ops[:-1]) + " and " + ops[-1]
-
-
-# ---------------------------------------------------------------------------
-# per-structure knowledge
-# ---------------------------------------------------------------------------
 
 FAMILY_TEXT = {
     "stack": {
@@ -200,11 +169,6 @@ FAMILY_TEXT = {
     },
 }
 
-
-# ---------------------------------------------------------------------------
-# what this particular question adds on top of the template
-# ---------------------------------------------------------------------------
-
 SCENARIO_CUES = [
     (r'\bmenu\b|menu\s*-\s*driven',
      "The question mentions a menu, so main() needs a loop (do { switch } while) that keeps "
@@ -278,7 +242,6 @@ SCENARIO_CUES = [
      "rest) and follow it in the insert method."),
 ]
 
-
 def scenario_notes(question, spec):
     """Advice triggered by the words of this question, not by the template."""
     low = question.lower()
@@ -286,7 +249,6 @@ def scenario_notes(question, spec):
     for pattern, advice in SCENARIO_CUES:
         if re.search(pattern, low):
             notes.append(advice)
-    # a capacity written in the question but not in the template's sample data
     numbers = re.findall(r'\b(\d{1,3})\b', question)
     if numbers and spec.get("family") in ("stack", "queue"):
         used = sorted({int(n) for n in numbers if 1 <= int(n) <= 500})[:4]
@@ -299,7 +261,6 @@ def scenario_notes(question, spec):
                 % ", ".join(str(n) for n in used))
     return notes
 
-
 def code_outline(code):
     """Method signatures with line numbers - small enough for a 1B model."""
     rows = []
@@ -308,10 +269,6 @@ def code_outline(code):
         if match:
             rows.append("%s() line %d" % (match.group(1), number))
     return "; ".join(rows[:14])
-
-# ---------------------------------------------------------------------------
-# the notes themselves
-# ---------------------------------------------------------------------------
 
 def _what_it_does(spec, code):
     cls = spec["class"]
@@ -336,7 +293,6 @@ def _what_it_does(spec, code):
                      ".")
     return "\n\n".join(lines)
 
-
 def _why_correct(spec):
     text = FAMILY_TEXT.get(spec["family"])
     if not text:
@@ -347,7 +303,6 @@ def _why_correct(spec):
             bullets_list.append(sentence)
     bullets = "\n".join("  - " + item for item in bullets_list)
     return ("Why this answer is correct, in the marker's language:\n" + bullets)
-
 
 def _scenario_changes(spec, code):
     """Concrete edits: 'if the question says X, change line N'."""
@@ -407,7 +362,6 @@ def _scenario_changes(spec, code):
     return "If the question changes, here is exactly what to edit:\n" + \
         "\n".join("  %d. %s" % (n, item) for n, item in enumerate(changes, 1))
 
-
 def _what_to_delete(spec):
     text = FAMILY_TEXT.get(spec["family"], {})
     items = list(text.get("delete", []))
@@ -417,7 +371,6 @@ def _what_to_delete(spec):
                  "second class or an unasked algorithm reads as not answering the question.")
     return "What to delete, and what never to write:\n" + \
         "\n".join("  x " + item for item in items)
-
 
 def _points(spec, checks):
     passed = sum(1 for _, ok, _ in checks if ok)
@@ -432,13 +385,11 @@ def _points(spec, checks):
             "operations, printed error cases, and a main() that demonstrates them.")
     return head + "\n" + "\n".join(rows) + "\n\n" + tail
 
-
 def _mistakes(spec):
     text = FAMILY_TEXT.get(spec["family"], {})
     items = text.get("mistakes", [])
     return "The mistakes that cost points on this exact question:\n" + \
         "\n".join("  %d. %s" % (n, item) for n, item in enumerate(items, 1))
-
 
 def _explain(spec):
     text = FAMILY_TEXT.get(spec["family"], {})
@@ -446,7 +397,6 @@ def _explain(spec):
         return ""
     return ("If you have to explain it out loud, say this:\n  \"" +
             text["explain"] + "\"")
-
 
 def fact_sheet(question, spec, checks, code):
     """The compact, verified facts. This is the only thing a model ever sees."""
@@ -464,7 +414,6 @@ def fact_sheet(question, spec, checks, code):
         spec.get("capacity"), ", ".join(spec.get("ops") or []) or "core only",
         len(checks) - len(failed), len(checks), ", ".join(failed) or "none",
         " ".join(question.split())[:400])
-
 
 def build_notes(question, spec, checks, code, answer_name):
     """Full Notepad-ready notes. Deterministic, no model involved."""
@@ -528,11 +477,6 @@ def build_notes(question, spec, checks, code, answer_name):
     parts.append(RULE + "\nEND OF NOTES")
     return "\n\n".join(parts)
 
-
-# ---------------------------------------------------------------------------
-# notes for a vault reference answer (application / advanced topics)
-# ---------------------------------------------------------------------------
-
 def build_reference_notes(question, file_name, code):
     """Notes for the 'use the verified reference program' path."""
     topic = file_name.rsplit(".", 1)[0].replace("_", " ")[:60]
@@ -576,7 +520,6 @@ def build_reference_notes(question, file_name, code):
     ]
     return "\n\n".join(parts) + "\n\n" + RULE + "\nEND OF NOTES"
 
-
 def write_notes(question, spec, checks, code, answer_name, out_dir):
     """Write <out_dir>/notes_<answer>.txt and return the path."""
     notes = build_notes(question, spec, checks, code, answer_name)
@@ -585,7 +528,6 @@ def write_notes(question, spec, checks, code, answer_name, out_dir):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(notes + "\n")
     return path
-
 
 def write_reference_notes(question, file_name, code, out_dir):
     """Notes for the reference-program path, same file naming as the answer path."""

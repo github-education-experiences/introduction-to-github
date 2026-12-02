@@ -1,6 +1,5 @@
 // KEYWORDS: bst word index insert search delete traversal dictionary
 // Word index tree
-// Scenario: Word index tree. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

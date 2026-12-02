@@ -1,6 +1,5 @@
 // KEYWORDS: hospital emergency triage priority patient critical severity queue
 // Hospital emergency triage
-// Scenario: Hospital emergency triage. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

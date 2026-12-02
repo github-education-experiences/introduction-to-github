@@ -1,6 +1,5 @@
 // KEYWORDS: dijkstra shortest path weighted flight fare cost route
 // Cheapest flight fare network
-// Scenario: Cheapest flight fare network. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

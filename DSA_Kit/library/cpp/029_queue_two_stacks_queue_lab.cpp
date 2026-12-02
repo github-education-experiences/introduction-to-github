@@ -1,6 +1,5 @@
 // KEYWORDS: queue two stacks enqueue dequeue fifo implementation lab
 // Queue built from two stacks
-// Scenario: Queue built from two stacks. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

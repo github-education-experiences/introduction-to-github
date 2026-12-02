@@ -1,6 +1,5 @@
 // KEYWORDS: max heap priority dispatch emergency severity insert extract heapify
 // Emergency dispatch by highest severity
-// Scenario: Emergency dispatch by highest severity. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

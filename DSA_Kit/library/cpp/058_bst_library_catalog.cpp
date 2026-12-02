@@ -1,6 +1,5 @@
 // KEYWORDS: bst library book catalogue code insert search delete traversal
 // Library catalogue by book code
-// Scenario: Library catalogue by book code. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: bfs shortest path parent hops delivery route graph
 // Fewest hops for a delivery
-// Scenario: Fewest hops for a delivery. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

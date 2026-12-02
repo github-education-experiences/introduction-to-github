@@ -1,6 +1,5 @@
 // KEYWORDS: prim minimum spanning tree weighted graph tower coverage total cost
 // Minimum road cost to connect all sectors
-// Scenario: Minimum road cost to connect all sectors. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

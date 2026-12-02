@@ -1,29 +1,10 @@
-"""Keyword -> complete template program.
-
-Instead of pasting a whole question you can type what it is about: "heap",
-"avl", "graph", "hashing", "linked list". This module turns that into one
-finished C++ file - class, every operation, and a main() that prints proof
-that each operation works - with no scenario in it, so you can paste your own
-question's data into main() and rename the class.
-
-The files live in templates/ and are compile-tested by tools/template_test.py.
-Nothing here is generated text: the code is the same code every time.
-"""
+"""Keyword -> template program."""
 
 import os
 import re
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
-
-# ---------------------------------------------------------------------------
-# The topic table.
-#   file     : the program in templates/
-#   title    : how it is printed to the student
-#   primary  : typing one of these words alone selects the topic outright
-#   keywords : phrases that point at the topic (multi word phrases score more)
-#   adapt    : the one line of advice shown with the file
-# ---------------------------------------------------------------------------
 
 TOPICS = [
     {
@@ -254,14 +235,6 @@ TOPICS = [
     },
 ]
 
-# ---------------------------------------------------------------------------
-# The second file: a worked scenario for the same structure.
-#   {"require": "_heap_max_"}  picks the best vault file whose name carries
-#                              that text (vault files are NNN_family_topic.cpp)
-#   {"file": "name.cpp"}       picks a scenario written for this package, used
-#                              where the vault has no scenario for the topic
-# ---------------------------------------------------------------------------
-
 SCENARIO = {
     "01_array_operations.cpp": {"file": "array_marks_class.cpp"},
     "02_stack_array.cpp": {"require": "_stack_array_"},
@@ -296,16 +269,13 @@ SCENARIO = {
 
 EXAMPLE_DIR = os.path.join(TEMPLATE_DIR, "examples")
 
-
 def adapt_note(topic):
     """The one line that says what to change to fit the question."""
     return topic["adapt"]
 
-
 def scenario_spec(topic):
     """How to find the second file for this topic, or None."""
     return SCENARIO.get(topic["file"])
-
 
 def scenario_file(name):
     """The text of a scenario written for this package."""
@@ -315,9 +285,6 @@ def scenario_file(name):
     with open(path, "r", encoding="utf-8") as handle:
         return handle.read()
 
-
-# phrasings that mean a real scenario, not a keyword - those must go to the
-# vault or the generator, never to a blank template
 SCENARIO_CUE = re.compile(
     r"\btwo\s+stacks\b|\busing\s+two\b|\bqueue\s+using\s+two\s+stacks\b|"
     r"\bfloyd\b|\bloop\s+(in|start|detection)\b|"
@@ -328,8 +295,6 @@ SCENARIO_CUE = re.compile(
 MAX_WORDS = 12          # longer than this reads like a sentence, not a keyword
 MAX_NUMBERS = 2         # more numbers than this is scenario data
 
-# Words that may sit next to a topic word without turning the input into a
-# scenario ("write a program to implement stack" is still just keywords).
 FILLER = set("""
 a an the of for to with using use used by on in into and or plus
 program programs code coding c cpp cplusplus structure structures data ds
@@ -340,24 +305,19 @@ operations operation functions function methods method template
 class classes struct object oop source file answer solution
 """.split())
 
-
 def normalise(text):
     """Lower case, punctuation to spaces, one space between words."""
     cleaned = re.sub(r"[^a-z0-9]+", " ", text.lower())
     return " ".join(cleaned.split())
 
-
 def _phrase_hit(phrase, sentence):
     return (" " + phrase + " ") in (" " + sentence + " ")
-
 
 def word_count(text):
     return len(normalise(text).split())
 
-
 def number_count(text):
     return len(re.findall(r"(?<![a-z0-9])\d+(?![a-z0-9])", text.lower()))
-
 
 def vocabulary():
     """Every word that belongs to the topic table, plus the filler words."""
@@ -368,9 +328,7 @@ def vocabulary():
                 words.add(word)
     return words
 
-
 VOCAB = None
-
 
 def unknown_words(text):
     """Words in the input that belong to no topic and are not filler."""
@@ -380,16 +338,7 @@ def unknown_words(text):
     return [word for word in normalise(text).split()
             if word not in VOCAB and not word.isdigit()]
 
-
 def is_keyword_like(text):
-    """True when the pasted text is a topic list, not a full question.
-
-    This is deliberately strict. "heap", "avl", "bfs dfs graph" and
-    "write a program that implements stack" are keyword requests. The moment
-    one word comes from the scenario ("employee", "marks", "warehouse") the
-    text is a question, and a question must be answered by the vault or the
-    generator, not by a blank template.
-    """
     if not text.strip():
         return False
     if SCENARIO_CUE.search(text):
@@ -399,7 +348,6 @@ def is_keyword_like(text):
     if word_count(text) > MAX_WORDS:
         return False
     return not unknown_words(text)
-
 
 def score_topic(topic, sentence, words):
     """How strongly this topic matches, plus which phrases matched."""
@@ -415,8 +363,6 @@ def score_topic(topic, sentence, words):
         if phrase == whole:
             value = 120 + 10 * (len(phrase.split()) - 1)
         elif _phrase_hit(phrase, sentence):
-            # a longer, more specific phrase must beat a shorter one:
-            # "linked stack" has to win over "stack", not tie with it
             value = 40 + 15 * (len(phrase.split()) - 1)
         else:
             continue
@@ -424,8 +370,6 @@ def score_topic(topic, sentence, words):
             best_primary = value
             best_phrase = phrase
     if best_primary:
-        # only the longest matching primary counts: "circular linked list"
-        # must not also collect the points of the shorter "list"
         score += best_primary
         matched.append(best_phrase)
     for phrase in topic["keywords"]:
@@ -438,14 +382,7 @@ def score_topic(topic, sentence, words):
             matched.append(phrase)
     return score, matched
 
-
 def detect(text):
-    """Best template for this text, or None.
-
-    Returns a dict: topic (the table entry), score, matched, alternatives.
-    Ties are broken by the number of matched phrases, then by table order, so
-    the result is the same on every run.
-    """
     if not text.strip():
         return None
     sentence = normalise(text)
@@ -469,13 +406,11 @@ def detect(text):
         "ties": ties,
     }
 
-
 def program(topic):
     """The complete program for a topic."""
     path = os.path.join(TEMPLATE_DIR, topic["file"])
     with open(path, "r", encoding="utf-8") as handle:
         return handle.read()
-
 
 def catalogue():
     """Every topic as (number, title, the words to type)."""
@@ -484,7 +419,6 @@ def catalogue():
         words = ", ".join(topic["primary"][:3])
         rows.append((number, topic["title"], words))
     return rows
-
 
 if __name__ == "__main__":                       # manual poke
     for row in catalogue():
@@ -495,12 +429,7 @@ if __name__ == "__main__":                       # manual poke
         found = detect(probe)
         print("%-18s -> %s" % (probe, found["topic"]["file"] if found else "none"))
 
-# ---------------------------------------------------------------------------
-# notes that belong to this template, not to some imaginary scenario
-# ---------------------------------------------------------------------------
-
 METHOD_LINE = re.compile(r"^\s{2,8}(?:[A-Za-z_][\w:<>,\*& ]*?)\s+([A-Za-z_]\w*)\s*\(")
-
 
 def _strip_comments(code):
     """Code with // and /* */ comments removed, line numbers preserved."""
@@ -526,7 +455,6 @@ def _strip_comments(code):
         kept.append(line.rstrip())
     return "\n".join(kept)
 
-
 def _methods(code):
     """(name, line number) for every function the file defines, main last out."""
     found = []
@@ -544,7 +472,6 @@ def _methods(code):
         found.append((name, number))
     return found
 
-
 def _main_range(code):
     lines = code.splitlines()
     start = None
@@ -556,14 +483,12 @@ def _main_range(code):
         return None, None
     return start, len(lines)
 
-
 def _class_names(code):
     names = []
     for name in re.findall(r"\b(?:class|struct)\s+([A-Za-z_]\w*)", _strip_comments(code)):
         if name not in names:
             names.append(name)
     return names
-
 
 def notes(topic, code, answer_name, question, alternatives=None):
     """A note file written for THIS template: lines, names, what to touch."""

@@ -1,6 +1,5 @@
 // KEYWORDS: postfix evaluation stack operand operator expression result
 // Expression evaluation task
-// Scenario: Expression evaluation task. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

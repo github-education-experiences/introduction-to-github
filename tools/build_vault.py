@@ -4861,9 +4861,7 @@ def render(template_name, entry):
         "{{BULK}}": bulk,
         "{{MISS2}}": missing,
         "{{TITLE}}": entry["title"],
-        "{{SCENARIO}}": "Scenario: " + entry["title"] + ". The structure itself is the "
-                        "standard one for this question; rename the class and the data "
-                        "to match it.",
+        "{{SCENARIO}}": "",
         "{{KEYWORDS}}": entry["keywords"],
         "{{CLASS}}": entry["cls"],
         "{{NODE}}": entry["cls"] + "Node",

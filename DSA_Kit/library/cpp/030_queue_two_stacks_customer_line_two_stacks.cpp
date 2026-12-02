@@ -1,6 +1,5 @@
 // KEYWORDS: queue two stacks customer line fifo enqueue dequeue
 // Customer line with two stacks
-// Scenario: Customer line with two stacks. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

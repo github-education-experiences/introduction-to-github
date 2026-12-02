@@ -1,6 +1,5 @@
 // KEYWORDS: infix postfix conversion stack precedence parentheses expression
 // Expression conversion lab task
-// Scenario: Expression conversion lab task. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: musical chairs circular list elimination game players
 // Musical chairs elimination
-// Scenario: Musical chairs elimination. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

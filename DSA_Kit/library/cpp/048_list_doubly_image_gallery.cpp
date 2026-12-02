@@ -1,6 +1,5 @@
 // KEYWORDS: image gallery next previous doubly linked list navigation
 // Image gallery next and previous
-// Scenario: Image gallery next and previous. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

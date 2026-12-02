@@ -1,6 +1,5 @@
 // KEYWORDS: undo redo buffer deque front back editor action
 // Undo and redo buffer
-// Scenario: Undo and redo buffer. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

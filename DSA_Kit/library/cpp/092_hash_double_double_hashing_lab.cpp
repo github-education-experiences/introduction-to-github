@@ -1,6 +1,5 @@
 // KEYWORDS: double hashing second hash function probe collision table
 // Double hashing lab task
-// Scenario: Double hashing lab task. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

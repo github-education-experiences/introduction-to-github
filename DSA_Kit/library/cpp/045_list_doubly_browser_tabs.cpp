@@ -1,6 +1,5 @@
 // KEYWORDS: browser tab doubly linked list forward backward navigation
 // Browser tabs walked both ways
-// Scenario: Browser tabs walked both ways. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: merge two sorted linked lists marks ascending combine
 // Merge two sorted marks lists
-// Scenario: Merge two sorted marks lists. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

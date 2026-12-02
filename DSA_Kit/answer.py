@@ -1,17 +1,4 @@
-"""DSA_Kit solver - the default brain of this package.
-
-No AI, no model, no internet. It reads the question you paste, extracts the real
-data (nodes, edges, weights), solves the task with graph algorithms, and writes
-a complete compilable C++ answer file for each part of the question, plus a
-summary with the actual computed answer.
-
-Supported graph tasks:
-  fewest hops (BFS), cycle detection (3 colour DFS), shortest path (Dijkstra),
-  DFS path with hops + distance, minimum spanning tree (Prim).
-
-Anything else (linked list, stack, BST, heap, sorting, 8086 assembly) is routed
-to the verified code vault, whose files are complete and compile-tested.
-"""
+"""Question or keyword in, answer files out."""
 
 import math
 import os
@@ -26,21 +13,13 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LIBRARY_DIR = os.path.join(BASE_DIR, "library")
 OUT_DIR = os.path.join(BASE_DIR, "output")
 
-# Optional: python answer.py --out <folder>  -> write answers somewhere else.
-# The evaluation harness uses this so parallel runs cannot overwrite each other.
 if "--out" in sys.argv:
     try:
         OUT_DIR = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
     except IndexError:
         pass
 elif os.environ.get("KIT_OUT_DIR"):
-    # The evaluation harness points this at a scratch folder.
     OUT_DIR = os.path.abspath(os.environ["KIT_OUT_DIR"])
-
-
-# ==========================================================================
-# saving answers - one file per question, never overwritten by another one
-# ==========================================================================
 
 NAME_STOP = set("""write wap program code cpp c++ using use class implement implementation
 complete full please give create make draw a an the of for with and or in to that this
@@ -48,7 +27,6 @@ it its your own all every also must should lab task assignment question paper ne
 called named include includes demonstrate show output input value values number numbers
 array size maximum max minimum min capacity holds hold store stores able such as if then
 else while return void main functions function method methods operation operations""".split())
-
 
 def answer_slug(question, extra=""):
     """A short, readable file name taken from the question's own words."""
@@ -63,22 +41,13 @@ def answer_slug(question, extra=""):
         slug = (extra + "_" + slug).strip("_")
     return (slug or "answer")[:52]
 
-
 def save_answer(code, question, ext=".cpp", extra=""):
-    """Write the answer into OUT_DIR under a name from the question.
-
-    The same question run twice reuses its file; a different question gets a
-    different file, and a name clash gets _2, _3 ... - nothing is ever
-    overwritten by another question's answer.
-    """
     return save_named(code, answer_slug(question, extra), ext)
-
 
 def keyword_slug(text):
     """The file name stem for a keyword request: template_<words typed>."""
     words = [word for word in re.findall(r"[a-z0-9]+", text.lower()) if len(word) > 1]
     return "_".join(words[:4]) or "answer"
-
 
 def save_named(code, slug, ext=".cpp"):
     """Write output/<slug><ext>; identical content reuses the file."""
@@ -101,7 +70,6 @@ def save_named(code, slug, ext=".cpp"):
         handle.write(code)
     return path, os.path.basename(path)
 
-
 def topic_scenario(topic):
     """The worked scenario for a keyword topic: (source name, code) or ("","")."""
     spec = catalog.scenario_spec(topic)
@@ -116,7 +84,6 @@ def topic_scenario(topic):
             return name, code
     return "", ""
 
-
 def write_notes(question, code, answer_name, source=""):
     """Question-specific notes next to the answer, and a pointer to them."""
     path = notes_diff.write_notes(question, code, answer_name, OUT_DIR, source)
@@ -126,14 +93,7 @@ def write_notes(question, code, answer_name, source=""):
                      % (answer_name, os.path.basename(path)))
     return path
 
-
-
 INF = 10 ** 9
-
-
-# ==========================================================================
-# question parsing
-# ==========================================================================
 
 def parse_labels(text):
     labels = {}
@@ -143,7 +103,6 @@ def parse_labels(text):
         if index not in labels:
             labels[index] = name
     return labels
-
 
 def parse_edges(text, labels):
     names = sorted({name.upper() for name in labels.values()}, key=len, reverse=True)
@@ -155,7 +114,6 @@ def parse_edges(text, labels):
         if len(re.findall(r'\d+\s*[:=]\s*[A-Z]', line)) >= 2:
             continue
         if not re.match(r'^\s*(\d|edge\b|from\b|e\b|arc\b)', line, re.I):
-            # prose line ("Implement BFS from N0 to N6 ...") - never an edge row
             continue
         leading = re.match(r'^([A-Za-z]+)', line)
         if leading and leading.group(1).lower() in (
@@ -186,7 +144,6 @@ def parse_edges(text, labels):
         clean.append((from_node, to_node, weight))
     return clean
 
-
 BFS_CUES = (
     r'\bbfs\b', r'breadth[ -]?first', r'\bqueue\b', r'level order',
     r'\bhops?\b',
@@ -203,7 +160,6 @@ DIJKSTRA_CUES = (
 )
 CYCLE_CUES = (r'cycle', r'circular', r'\bloop\b')
 PRIM_CUES = (r'spanning tree', r'\bprim\b', r'\bmst\b', r'kruskal')
-
 
 def parse_named_edges(text):
     """Read edges written with names instead of indices: 'START -> OUTBACK (32)'."""
@@ -227,7 +183,6 @@ def parse_named_edges(text):
             labels[by_name[name]] = name
     edges = [(by_name[a], by_name[b], w) for a, b, w in found]
     return labels, edges
-
 
 def parse_matrix(text):
     """Read a pasted adjacency matrix (only when the question says 'matrix')."""
@@ -258,14 +213,7 @@ def parse_matrix(text):
             edges.append((i, j, value if value > 1 else 1))
     return labels, edges
 
-
 def parse_endpoints(question, labels):
-    """Read start and goal out of the question sentence itself.
-
-    This is the fix for a real failure: the question said "shortest path to
-    RIDGE", the old code guessed the goal from a name containing FINISH, and the
-    generated program printed the route to the wrong node.
-    """
     if not labels:
         return None, None
     by_name = {}
@@ -314,17 +262,7 @@ def parse_endpoints(question, labels):
                 break
     return start, goal
 
-
 def detect_tasks(text):
-    """Pick the algorithm the question actually asks for.
-
-    Order of authority (this is what the BFS/Dijkstra mix-up was about):
-      1. an explicit algorithm name always wins ("implement BFS", "use Dijkstra");
-      2. otherwise breadth cues beat the words "shortest path", because a BFS
-         question also says "shortest path" - meaning shortest in hops;
-      3. Dijkstra is only chosen when the question talks about weights,
-         distances or costs, or names Dijkstra.
-    """
     low = text.lower()
 
     def hit(cues):
@@ -365,15 +303,9 @@ def detect_tasks(text):
         tasks.append("bfs" if not weight_evidence else "dijkstra")
     return tasks
 
-
 def split_cross_links(edges):
     """A question may mark some edges as undirected shortcuts ('cross-link')."""
     return edges
-
-
-# ==========================================================================
-# solvers (python side, used for the printed summary)
-# ==========================================================================
 
 def build_adj(edges, directed=True):
     adj = {}
@@ -384,7 +316,6 @@ def build_adj(edges, directed=True):
         else:
             adj.setdefault(to_node, [])
     return adj
-
 
 def bfs_hops(adj, start, goal):
     queue = [start]
@@ -406,7 +337,6 @@ def bfs_hops(adj, start, goal):
         node = parent[node]
     path.reverse()
     return path, len(path) - 1
-
 
 def bfs_rubric(adj, nodes, start, goal):
     """Reference BFS: same node order as the generated C++ (head-insert list)."""
@@ -440,7 +370,6 @@ def bfs_rubric(adj, nodes, start, goal):
                 break
     return order, route, dist[goal], distance, unreachable
 
-
 def dfs_path(adj, start, goal):
     visited = set()
     path = []
@@ -461,7 +390,6 @@ def dfs_path(adj, start, goal):
         return [n for n, _d in path], path[-1][1]
     return None, None
 
-
 def dijkstra(adj, start):
     distances = {node: INF for node in adj}
     distances[start] = 0
@@ -480,7 +408,6 @@ def dijkstra(adj, start):
                 distances[neighbour] = distances[node] + weight
                 parent[neighbour] = node
     return distances, parent
-
 
 def detect_cycle(adj):
     WHITE, GREY, BLACK = 0, 1, 2
@@ -514,7 +441,6 @@ def detect_cycle(adj):
                 return found[0]
     return None
 
-
 def prim(nodes, edges):
     adj = {}
     for from_node, to_node, weight in edges:
@@ -540,14 +466,7 @@ def prim(nodes, edges):
         in_tree.add(best[1])
     return chosen, total
 
-
-# ==========================================================================
-# C++ generation
-# ==========================================================================
-
 CPP_HEAD = """// KEYWORDS: directed graph static array adjacency list @TASKTAGS@ hops distance cycle detection color white grey black
-#include <iostream>
-#include <string>
 
 const int MAX_NODES = @MAXN@;
 const int MAX_EDGES = @MAXE@;
@@ -964,14 +883,12 @@ DIJKSTRA_METHOD = """
     }
 """
 
-
 def cpp_names_block(labels, nodes):
     lines = []
     for node in nodes:
         lines.append('        names[%d] = "%s";' % (node, labels.get(node, "N%d" % node)))
     lines.append("        nodeCount = %d;" % len(nodes))
     return "\n".join(lines)
-
 
 def cpp_edges_block(edges, directed, cross_links):
     lines = ["        // directed = %s" % ("true" if directed else "false")]
@@ -980,7 +897,6 @@ def cpp_edges_block(edges, directed, cross_links):
         if not directed:
             lines.append("        addEdge(%d, %d, %d);" % (to_node, from_node, weight))
     return "\n".join(lines)
-
 
 def generate_program(task, labels, nodes, edges, directed, start, goal):
     methods = []
@@ -1013,18 +929,12 @@ def generate_program(task, labels, nodes, edges, directed, start, goal):
     code = code.replace("@MAINBODY@", "\n".join(main_body) + "\n")
     return code
 
-
-# ==========================================================================
-# vault fallback (non-graph questions)
-# ==========================================================================
-
 STOP = {
     "the", "and", "for", "with", "that", "from", "your", "use", "using",
     "write", "program", "implement", "given", "code", "find", "are", "you",
     "this", "its", "can", "will", "must", "should", "each", "all", "any",
     "scenario", "note", "task", "question", "marks", "following"
 }
-
 
 SYNONYMS = {
     "lifo": "stack", "fifo": "queue", "lifo/fifo": "stack queue",
@@ -1076,13 +986,11 @@ SYNONYMS = {
     "interpolation": "interpolation search",
 }
 
-
 def stem(word):
     for suffix in ("ing", "ies", "es", "ed", "s"):
         if len(word) > 5 and word.endswith(suffix):
             return word[: -len(suffix)]
     return word
-
 
 def doc_tokens(text, weight, into):
     for token in re.findall(r"[a-zA-Z0-9_]+", text.lower()):
@@ -1090,9 +998,7 @@ def doc_tokens(text, weight, into):
             if len(part) >= 2 and part not in STOP:
                 into[stem(part)] = into.get(stem(part), 0) + weight
 
-
 DOC_CACHE = {}
-
 
 def load_docs():
     if DOC_CACHE:
@@ -1116,12 +1022,10 @@ def load_docs():
     DOC_CACHE.update({"docs": docs})
     return DOC_CACHE
 
-
 ASM_CUE = re.compile(r"\b(8086|8085|assembly|assembler|dosbox|masm|tasm|emu8086|"
                      r"org\s*100h|int\s*21h|int\s*10h|int\s*16h|mov\s+ax|mov\s+ah|"
                      r"xor\s+ax|lea\s+si|\.model\s+small|\.code|\.data)\b")
 
-# A question about one structure must not be answered with another structure's file.
 FAMILY_CUES = (
     ("queue", re.compile(r"two\s+stacks")),
     ("avl", re.compile(r"\bavl\b|\bbalanced\b")),
@@ -1139,14 +1043,7 @@ FAMILY_CUES = (
     ("queue", re.compile(r"\bqueue\b")),
 )
 
-
 def question_family(text):
-    """Which structure family a question is about, or None when it is unclear.
-
-    The container word beats the storage word: "stack built with linked nodes"
-    is a stack question, "loop in a linked list" is a list question. Order
-    matters, so the specialised containers are tested before the plain ones.
-    """
     low = text.lower()
     if re.search(r"two\s+stacks", low):
         return "queue"
@@ -1179,7 +1076,6 @@ def question_family(text):
         return "list"
     return None
 
-
 def document_family(name):
     parts = name.lower().split("_")
     if len(parts) < 2:
@@ -1189,13 +1085,7 @@ def document_family(name):
         return "priority_queue" if head == "priority" else "deque"
     return head
 
-
 def library_search(conn, question, limit=3):
-    """Score every vault file against the question and return the best matches.
-
-    Replaces the old FTS-only lookup, which failed on paraphrases such as
-    "LIFO structure" or "8086 code that reverses a string".
-    """
     cache = load_docs()
     docs = cache["docs"]
     if not docs:
@@ -1231,7 +1121,6 @@ def library_search(conn, question, limit=3):
         for token in doc["weights"]:
             document_frequency[token] = document_frequency.get(token, 0) + 1
 
-    # BM25 over the per-file token weights: the right tool for a two line query.
     K1 = 1.4
     B = 0.72
     scored = []
@@ -1258,20 +1147,12 @@ def library_search(conn, question, limit=3):
     scored.sort(key=lambda pair: (-pair[0], pair[1]["name"]))
     return [(doc["name"], doc["content"]) for _score, doc in scored[:limit]]
 
-
-# ==========================================================================
-# main
-# ==========================================================================
-
 def describe(label, index, labels):
     return labels.get(index, "N%d" % index)
 
-
 def main():
-    print("=== DSA_Kit SOLVER (no AI, real answers) ===")
-    print("Paste the whole question, OR just the keywords")
-    print("(heap / avl / graph bfs dfs / hashing / linked list ...).")
-    print("Type help for the keyword list. Finish with END on its own line:\n")
+    print("DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.")
+    print("Finish with END on its own line. Type help for the keyword list.\n")
     lines = []
     while True:
         try:
@@ -1288,32 +1169,23 @@ def main():
         return
 
     if question.strip().lower() in ("help", "topics", "keywords", "?", "list topics"):
-        print("Type one of these words (or a few) and you get the whole program,")
-        print("complete from start to end, with nothing about any scenario in it:")
+        print("Keywords:")
         print("")
         for number, title, words in catalog.catalogue():
             print("  %2d  %-56s %s" % (number, title, words))
         print("")
-        print("Add 'sort' for a sorting program: 'heap' gives the heap,")
-        print("'heap sort' gives the sorting file.")
+        print("'heap' gives the heap, 'heap sort' gives the sorting file.")
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    # Old answers stay in the folder on purpose: a second question must not
-    # overwrite the first one, and nothing is deleted while you work.
     labels = parse_labels(question)
     edges = parse_edges(question, labels)
     named_labels, named_edges = parse_named_edges(question)
     matrix_labels, matrix_edges = parse_matrix(question)
     if len(matrix_edges) >= 1 and "matrix" in question.lower():
-        # an adjacency matrix must win over the index-edge parser, which would
-        # otherwise read each matrix row as an edge triple
         labels = matrix_labels
         edges = matrix_edges
     elif named_edges and not labels:
-        # the table is written with names only, so the names must define the
-        # indices - otherwise the numeric tokens inside the names (N0, N1 ...)
-        # get mistaken for edge numbers
         labels = named_labels
         edges = named_edges
     elif len(edges) < 2 and len(named_edges) >= 1:
@@ -1436,14 +1308,6 @@ def main():
         print("Complete C++ answers are in: %s" % OUT_DIR)
         return
 
-    # ---------------------------------------------------------------
-    # keywords only ("heap", "avl", "graph bfs dfs") -> TWO files:
-    #   1. the structure on its own - class, every operation, main(),
-    #      nothing about any scenario;
-    #   2. the closest real scenario answer from the vault, so the same
-    #      structure is there with a worked example.
-    # No notes file is written for these: two programs are the answer.
-    # ---------------------------------------------------------------
     if not ASM_CUE.search(question.lower()):
         match = catalog.detect(question)
         if match and catalog.is_keyword_like(question):
@@ -1501,13 +1365,8 @@ def main():
             print("Check either one  : grade.bat <file>")
             return
 
-    # ---------------------------------------------------------------
-    # one container, asked precisely -> build it from the question spec
-    # instead of dumping a whole reference file (over-generation fix)
-    # ---------------------------------------------------------------
     spec = spec_builder.analyse(question)
     if ASM_CUE.search(question.lower()):
-        # An assembly question must never be answered with generated C++.
         spec["family"] = "none"
     if spec["family"] != "none":
         code = spec_builder.build(spec)
@@ -1545,7 +1404,6 @@ def main():
         print("  open it in Notepad; item 1 says what to change first.")
         return
 
-    # not a graph question -> curated vault
     print("Question type : code / theory (reference match)")
     rows = library_search(None, question, limit=3)
     if not rows:
@@ -1560,8 +1418,6 @@ def main():
     print(rows[0][1])
     print("=" * 70)
 
-    # The chosen program is what you keep, so it is saved as a file of
-    # its own - the old code path only printed it to the console.
     extension = os.path.splitext(rows[0][0])[1] or ".cpp"
     path, saved_name = save_answer(rows[0][1], question, extension)
     print("")
@@ -1572,7 +1428,6 @@ def main():
     print("  what to change in this file for YOUR question, line by line,")
     print("  and methods to paste if the question asks for more")
     print("  open it in Notepad; item 1 says what to change first.")
-
 
 if __name__ == "__main__":
     main()

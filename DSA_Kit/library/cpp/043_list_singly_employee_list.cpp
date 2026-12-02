@@ -1,6 +1,5 @@
 // KEYWORDS: employee record list insert delete search employee id linked
 // Employee record list
-// Scenario: Employee record list. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

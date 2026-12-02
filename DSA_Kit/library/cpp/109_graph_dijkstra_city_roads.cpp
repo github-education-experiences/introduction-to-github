@@ -1,6 +1,5 @@
 // KEYWORDS: dijkstra shortest path weighted graph city road cost distance
 // Cheapest road route between cities
-// Scenario: Cheapest road route between cities. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

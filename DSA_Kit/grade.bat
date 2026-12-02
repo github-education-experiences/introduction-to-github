@@ -33,9 +33,9 @@ goto brokenruntime
 :bundled
 cls
 echo ==========================================================
-echo   DSA_Kit - CHECK MY ANSWER
+echo   DSA_Kit
 echo ==========================================================
-echo   Paste the C++ you wrote (or the file name), then END.
+echo   Paste C++ (or a file name), then END.
 echo ==========================================================
 "%BUNDLED%" grade.py
 goto done

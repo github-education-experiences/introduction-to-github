@@ -1,6 +1,5 @@
 // KEYWORDS: kruskal minimum spanning tree fibre campus cycle cost
 // Campus fibre with Kruskal
-// Scenario: Campus fibre with Kruskal. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: undo redo history deque front back editor actions
 // Undo and redo history
-// Scenario: Undo and redo history. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

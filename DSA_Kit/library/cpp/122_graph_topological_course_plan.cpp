@@ -1,6 +1,5 @@
 // KEYWORDS: topological sort dag course plan prerequisite indegree order
 // Study plan topological order
-// Scenario: Study plan topological order. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

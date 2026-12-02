@@ -1,6 +1,5 @@
 // KEYWORDS: hash table linear probing phone directory collision delete
 // Phone directory linear probing
-// Scenario: Phone directory linear probing. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

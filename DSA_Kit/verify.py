@@ -1,9 +1,4 @@
-"""DSA_Kit self check.
-
-Run verify.bat on any new PC. Everything here must say READY: the solver,
-the notes writer, the answer checker and the vault are all that the package
-needs - there is no AI engine and no model to install.
-"""
+"""Self check: is the folder complete?"""
 
 import os
 import sqlite3
@@ -15,16 +10,13 @@ MB = 1024 * 1024
 
 results = []
 
-
 def check(name, ok, detail="", optional=False):
     results.append((ok, name, detail, optional))
-
 
 def count_files(folder, extension):
     if not os.path.isdir(folder):
         return 0
     return len([f for f in os.listdir(folder) if f.endswith(extension)])
-
 
 def main():
     check("Python 3.8 or newer", sys.version_info >= (3, 8),
@@ -138,7 +130,6 @@ def main():
         detail = str(error)
     check("output/ folder writable", writable, detail)
 
-
     print("=== DSA_Kit SELF CHECK ===")
     print("")
     for ok, name, detail, optional in results:
@@ -156,7 +147,6 @@ def main():
         return 1
     print("Result: READY - ask.bat answers questions offline.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

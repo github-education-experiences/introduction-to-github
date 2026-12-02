@@ -1,6 +1,5 @@
 // KEYWORDS: bracket parentheses validation balanced expression compiler stack
 // Bracket validation in a compiler
-// Scenario: Bracket validation in a compiler. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

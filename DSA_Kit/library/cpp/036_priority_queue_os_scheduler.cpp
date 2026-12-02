@@ -1,6 +1,5 @@
 // KEYWORDS: operating system scheduler cpu process priority preemptive queue
 // CPU scheduler by priority
-// Scenario: CPU scheduler by priority. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

@@ -1,6 +1,5 @@
 // KEYWORDS: print spooler queue document jobs fifo printer linked list
 // Print spooler queue
-// Scenario: Print spooler queue. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 
 using namespace std;

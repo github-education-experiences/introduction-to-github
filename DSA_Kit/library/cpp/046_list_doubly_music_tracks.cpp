@@ -1,6 +1,5 @@
 // KEYWORDS: music track doubly linked list next previous forward backward
 // Music player next and previous
-// Scenario: Music player next and previous. The structure itself is the standard one for this question; rename the class and the data to match it.
 #include <iostream>
 #include <string>
 using namespace std;

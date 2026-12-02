@@ -1,18 +1,4 @@
-"""Find a C++ compiler that really works on this PC.
-
-Finding g++.exe is not enough. A half-installed MinGW (Code::Blocks 20.03 is
-the usual culprit) starts g++.exe, which starts cc1plus.exe, which then cannot
-load libmpc-3.dll and dies with a Windows message box:
-
-    cc1plus.exe - System Error
-    The code execution cannot proceed because libmpc-3.dll was not found
-
-The same install usually still has the DLL somewhere in its tree - just not on
-PATH - so this module probes every candidate by compiling a real file, and
-gives each probe a PATH that contains every folder of that compiler's tree that
-holds a runtime DLL.  The first compiler that survives the probe is the one
-grade.bat uses; the rest are reported with the exact reason they failed.
-"""
+"""Find a g++ that compiles and runs a probe."""
 
 import glob
 import json
@@ -23,9 +9,6 @@ import subprocess
 import tempfile
 
 if os.name == "nt":
-    # A missing DLL in a child process opens a modal "System Error" box that
-    # blocks the console until somebody clicks OK. Suppress it: we read the
-    # exit code instead.
     try:
         import ctypes
         SEM_FAILCRITICALERRORS = 0x0001
@@ -38,8 +21,6 @@ if os.name == "nt":
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(BASE_DIR, "runtime", "compiler.txt")
 
-# DLLs that cc1plus.exe loads at run time. If the folder that holds them is not
-# on PATH, the compiler dies before it reads a single line of code.
 RUNTIME_DLLS = (
     "libmpc-3.dll", "libmpc++.dll", "libgmp-10.dll", "libmpfr-6.dll",
     "libisl-23.dll", "libisl-21.dll", "libisl-19.dll", "libwinpthread-1.dll",
@@ -68,14 +49,12 @@ HINT_PATTERNS = (
     r"C:\ProgramData\mingw64\*\bin\g++.exe",
 )
 
-
 def _unique(items):
     seen = []
     for item in items:
         if item and item not in seen:
             seen.append(item)
     return seen
-
 
 def candidates():
     """Every g++/clang++ worth probing, most likely first."""
@@ -91,7 +70,6 @@ def candidates():
         for path in sorted(glob.glob(pattern)):
             if os.path.isfile(path):
                 found.append(path)
-    # A Code::Blocks install that sits somewhere else entirely.
     for root in (r"C:\Program Files", r"C:\Program Files (x86)", r"C:\\"):
         try:
             for name in os.listdir(root):
@@ -110,13 +88,7 @@ def candidates():
             clean.append(path)
     return clean
 
-
 def dll_dirs(exe):
-    """Folders in the compiler's own tree that contain the DLLs cc1plus needs.
-
-    The walk is bounded to three levels below the install root: a full scan of
-    C:\\Program Files would take minutes and find nothing useful.
-    """
     folder = os.path.dirname(exe)
     if os.name != "nt":
         return [folder]
@@ -140,7 +112,6 @@ def dll_dirs(exe):
             clean.append(path)
     return clean
 
-
 def environment(exe):
     """Environment for a compile: the compiler's DLL folders go first on PATH."""
     env = dict(os.environ)
@@ -148,19 +119,10 @@ def environment(exe):
     env["PATH"] = os.pathsep.join(parts + [env.get("PATH", "")])
     return env
 
-
 def link_variants(exe):
-    """Flag sets that make a produced .exe independent of MinGW's DLLs.
-
-    Windows first: -static puts libstdc++ and libgcc inside the program, so it
-    starts on a PC where C:\MinGW\bin is not on PATH. If an old MinGW rejects
-    -static, the two -static-lib* flags do the same job, and the empty list is
-    the last resort.
-    """
     if os.name != "nt":
         return [[]]
     return [["-static"], ["-static-libgcc", "-static-libstdc++"], []]
-
 
 def probe(exe, timeout=40):
     """Compile and run a tiny program. (ok, message)."""
@@ -196,8 +158,6 @@ def probe(exe, timeout=40):
         except (OSError, subprocess.TimeoutExpired) as error:
             return False, "compiled but could not start: %s" % error
         if run.returncode not in (0, None) and not run.stdout.strip():
-            # 0xC0000135 = STATUS_DLL_NOT_FOUND: the exe needs a DLL that is not
-            # on PATH (usually libstdc++-6.dll / libgcc_s_dw2-1.dll).
             missing = re.findall(r"([\w.+-]+\.dll)", (run.stderr or ""), re.I)
             reason = "compiled but the program cannot start"
             if run.returncode & 0xFFFFFFFF == 0xC0000135 or missing:
@@ -206,7 +166,6 @@ def probe(exe, timeout=40):
         if run.stdout.strip() != "ok":
             return False, "compiled but printed %r" % run.stdout[:40]
     return True, "tested"
-
 
 def _load_cache():
     try:
@@ -218,7 +177,6 @@ def _load_cache():
         return data
     return None
 
-
 def _save_cache(data):
     try:
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
@@ -226,7 +184,6 @@ def _save_cache(data):
             json.dump(data, handle, indent=2)
     except OSError:
         pass
-
 
 def find_working(refresh=False, verbose=False):
     """{'ok', 'exe', 'dirs', 'tried'} - the first compiler that really compiles."""
@@ -248,7 +205,6 @@ def find_working(refresh=False, verbose=False):
     data = {"ok": False, "exe": "", "dirs": [], "tried": tried,
             "message": fix_hint(tried)}
     return data
-
 
 def fix_hint(tried=None):
     """What to tell a student whose compiler cannot run."""
