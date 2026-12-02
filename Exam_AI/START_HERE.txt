@@ -15,9 +15,9 @@ WHAT IS IN THIS FOLDER
      * Graph / scenario questions (cities, routes, hops, costs) are
        solved for real: the numbers printed by the program are the
        numbers computed from your own edge table.
-     * Everything else (AVL, heap, hashing, sorting, 8086 code)
-       comes from the vault - 41 verified C++ files and 20 verified
-       assembly files.
+     * Everything else (AVL, heap, hashing, graphs, 8086 code) comes
+       from the vault - 122 verified C++ programs and 20 assembly
+       programs, each one complete and compile-tested.
 
   2. NOTES       written after every answer
      answers\exam_notes_<answer>.txt  - open it in Notepad:

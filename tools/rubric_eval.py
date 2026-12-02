@@ -652,49 +652,28 @@ def build_spec_cases(count, rng):
     return cases
 
 
-VAULT_CPP_CASES = [
-    ("singly linked list insert delete reverse", "01_singly_linked_list.cpp"),
-    ("doubly linked list forward backward traversal", "02_doubly_circular_list.cpp"),
-    ("stack using array and infix to postfix evaluation", "03_stack_queue_expressions.cpp"),
-    ("binary search tree insert search delete with AVL rotation", "04_bst_avl_tree.cpp"),
-    ("min heap and max heap with heap sort", "05_min_max_heap.cpp"),
-    ("graph dfs path hops distance cycle detection", "06_graph_static_array_dfs_cycle.cpp"),
-    ("dijkstra shortest path and prim minimum spanning tree", "07_graph_weighted_dijkstra_prim.cpp"),
-    ("merge sort quick sort and binary search", "08_sorting_searching.cpp"),
-    ("hash table linear probing insert search delete", "09_hash_table_linear_probing.cpp"),
-    ("matrix multiplication transpose and trace", "10_matrix_operations.cpp"),
-    ("recursion factorial fibonacci tower of hanoi", "11_recursion_basics.cpp"),
-    ("string reverse palindrome and vowel count", "12_string_operations.cpp"),
-    ("array insert delete at position and rotate", "13_array_operations.cpp"),
-    ("sparse matrix triplet representation transpose", "14_sparse_matrix.cpp"),
-    ("polynomial addition and multiplication using array", "15_polynomial_array.cpp"),
-    ("linked list detect loop start node and pairwise swap", "16_linked_list_advanced.cpp"),
-    ("polynomial addition using linked list", "17_polynomial_linked_list.cpp"),
-    ("josephus problem circular linked list elimination", "18_josephus_circular_list.cpp"),
-    ("stack applications balanced brackets and postfix", "19_stack_applications.cpp"),
-    ("deque and queue using two stacks", "20_queue_applications.cpp"),
-    ("binary tree height leaves and mirror", "21_binary_tree_operations.cpp"),
-    ("adjacency matrix graph bfs dfs", "22_graph_adjacency_matrix.cpp"),
-    ("topological sort kahn algorithm", "23_topological_sort.cpp"),
-    ("kruskal minimum spanning tree union find", "24_kruskal_mst.cpp"),
-    ("bellman ford negative weight shortest path", "25_bellman_ford_shortest_path.cpp"),
-    ("floyd warshall all pairs shortest path", "26_floyd_warshall_all_pairs.cpp"),
-    ("hash table separate chaining", "27_hash_table_chaining.cpp"),
-    ("linear search binary search interpolation search", "28_searching_algorithms.cpp"),
-    ("bubble sort selection sort insertion sort", "29_sorting_elementary.cpp"),
-    ("merge sort quick sort heap sort radix sort", "30_sorting_advanced.cpp"),
-    ("string matching kmp algorithm", "31_string_algorithms.cpp"),
-    ("dynamic programming knapsack lcs", "32_dynamic_programming.cpp"),
-    ("reverse linked list and find middle node", "33_linked_list_interview.cpp"),
-    ("hash collision quadratic probing double hashing", "34_hash_collision_strategies.cpp"),
-    ("level order traversal spiral zigzag", "35_tree_level_order.cpp"),
-    ("adjacency matrix powers walks triangle count", "36_graph_matrix_powers.cpp"),
-    ("bfs queue contents after every dequeue trace", "37_bfs_queue_trace.cpp"),
-    ("dfs discovery finish time low value articulation point", "38_dfs_times_lowlink.cpp"),
-    ("maze grid bfs distances shortest routes", "39_maze_bfs_dfs.cpp"),
-    ("prim key parent arrays minimum spanning tree", "40_prim_key_parent_mst.cpp"),
-    ("long long bank transactions linked list duplicate ids", "41_linked_bank_long_long.cpp"),
-]
+def _vault_tables():
+    """Question -> file tables built from the vault that actually ships.
+
+    The old tables named files that no longer exist, so the regression tested
+    the past instead of the package. These come from tools/build_vault.py, the
+    same source that writes vault/dsa_cpp, and every question is a real one a
+    paper could ask.
+    """
+    import os as _os
+    import sys as _sys
+    _here = _os.path.dirname(_os.path.abspath(__file__))
+    if _here not in _sys.path:
+        _sys.path.insert(0, _here)
+    import build_vault as _vault
+    exact, paraphrased = [], []
+    for filename, _code, entry in _vault.build():
+        exact.append(("%s with a class called %s" % (entry["title"], entry["cls"]), filename))
+        paraphrased.append((entry["keywords"], filename))
+    return exact, paraphrased
+
+
+VAULT_CPP_CASES, PARAPHRASE_CPP = _vault_tables()
 
 VAULT_ASM_CASES = [
     ("8086 program to read and print a multi digit number", "01_multidigit_io_boilerplate.asm"),
@@ -717,25 +696,6 @@ VAULT_ASM_CASES = [
     ("8086 missing number with duplicates removed", "18_missing_number_duplicates.asm"),
     ("8086 int 10h service 13h coloured text", "19_int10h_colour_text.asm"),
     ("8086 interrupt vector table hook and restore", "20_ivt_hook_restore.asm"),
-]
-
-PARAPHRASE_CPP = [
-    ("LIFO structure using an array with push, pop and peek", "03_stack_queue_expressions.cpp"),
-    ("FIFO structure with enqueue and dequeue, array based", "03_stack_queue_expressions.cpp"),
-    ("self balancing tree with LL RR LR RL rotations", "04_bst_avl_tree.cpp"),
-    ("shortest path when the graph has negative edge weights", "25_bellman_ford_shortest_path.cpp"),
-    ("all pairs shortest path distance matrix", "26_floyd_warshall_all_pairs.cpp"),
-    ("detect a loop in a linked list and find the loop start", "01_singly_linked_list.cpp"),
-    ("LIFO with linked nodes and dynamic memory", "03_stack_queue_expressions.cpp"),
-    ("separate chaining dictionary with load factor", "27_hash_table_chaining.cpp"),
-    ("quadratic probing and double hashing collision handling", "34_hash_collision_strategies.cpp"),
-    ("level by level and zigzag printing of a tree", "35_tree_level_order.cpp"),
-    ("edit distance and longest common subsequence table", "32_dynamic_programming.cpp"),
-    ("knuth morris pratt pattern matching with failure table", "31_string_algorithms.cpp"),
-    ("queue contents after every dequeue and dist parent arrays", "37_bfs_queue_trace.cpp"),
-    ("discovery and finish time with low values for cut vertices", "38_dfs_times_lowlink.cpp"),
-    ("walk of length three counted from the adjacency matrix", "36_graph_matrix_powers.cpp"),
-    ("shortest route out of a grid maze with walls", "39_maze_bfs_dfs.cpp"),
 ]
 
 PARAPHRASE_ASM = [

@@ -106,6 +106,14 @@ def analyse(question):
     if re.search(r'\b(lifo|push|pop)\b', low) and not queue:
         stack = True
 
+    # A container built from other containers (queue from two stacks, deque,
+    # priority queue, expression handling) is not the plain template: the vault
+    # has the real version and the notes say what to change.
+    if re.search(r'two\s+stacks|priority\s+queue|\bdeque\b|double\s+ended|'
+                 r'balanced|postfix|infix', low):
+        stack = None
+        queue = None
+
     if stack and not linked_list:
         spec["family"] = "stack"
         spec["class"] = _class_name(text, "Stack")

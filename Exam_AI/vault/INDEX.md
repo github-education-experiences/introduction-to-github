@@ -1,83 +1,173 @@
 # Vault index - question to file map
 
-Every file in `vault/` starts with a `KEYWORDS:` line, so `start.bat` ranks these
-files automatically. This page is the human map: find the question type, open the
-file listed, and you get the complete program with its expected console output.
+**122 complete C++ programs.** Every file compiles with `g++ -Wall -Wextra`, runs,
+and passes `check.py` at **10.0/10**. Each starts with a `KEYWORDS:` line that
+`start.bat` uses to rank it against your question.
 
-## C++ data structures (`vault/dsa_cpp/`)
+Every file is the standard implementation plus scenario data. When the paper gives
+its own scenario, open the file for that topic and change three things: the class
+name, the data fields, and the sample values in `main()`. The exam notes written
+next to it list the exact lines to touch.
 
-| Question wording likely in the paper | File |
+## Linear structures: stacks
+
+| Scenario in the file | File |
 |---|---|
-| singly linked list: insert head/tail/position, delete, reverse, detect cycle, merge two sorted lists | `01_singly_linked_list.cpp` |
-| doubly linked list, circular linked list, traverse forward and backward | `02_doubly_circular_list.cpp` |
-| stack using array, stack using linked list, balanced brackets, infix to postfix, postfix evaluation | `03_stack_queue_expressions.cpp` |
-| binary search tree insert/search/delete, AVL rotations LL RR LR RL, tree traversals | `04_bst_avl_tree.cpp` |
-| min heap, max heap, heapify, heap sort, priority queue by heap | `05_min_max_heap.cpp` |
-| graph using static array of edges, DFS path with hops and distance, detect cycle (3 colour) | `06_graph_static_array_dfs_cycle.cpp` |
-| weighted graph, Dijkstra shortest path, Prim minimum spanning tree, adjacency list | `07_graph_weighted_dijkstra_prim.cpp` |
-| merge sort, quick sort, binary search iterative and recursive | `08_sorting_searching.cpp` |
-| hash table with linear probing, insert/search/delete, collision count | `09_hash_table_linear_probing.cpp` |
-| matrix addition, multiplication, transpose, trace, identity check | `10_matrix_operations.cpp` |
-| factorial, Fibonacci, Tower of Hanoi, GCD, power, digit sum (recursion) | `11_recursion_basics.cpp` |
-| string length, reverse, palindrome, vowels, case change, word count | `12_string_operations.cpp` |
-| array insert/delete at position, second largest, rotate, remove duplicates, reverse in place | `13_array_operations.cpp` |
-| sparse matrix representation, triplet form, transpose, addition | `14_sparse_matrix.cpp` |
-| polynomial as array: add, multiply, evaluate, degree | `15_polynomial_array.cpp` |
-| linked list: insert sorted, delete duplicates, rotate, pairwise swap, split, detect loop start | `16_linked_list_advanced.cpp` |
-| polynomial using linked list: insert term, add, multiply, display | `17_polynomial_linked_list.cpp` |
-| Josephus problem, circular list elimination, counting-out game | `18_josephus_circular_list.cpp` |
-| stack applications: balanced brackets, infix to postfix, postfix evaluation, reverse string, decimal to binary | `19_stack_applications.cpp` |
-| deque, double ended queue, queue using two stacks, priority queue, ticket counter simulation | `20_queue_applications.cpp` |
-| binary tree traversals, height, leaves, mirror, node count, expression tree evaluation, build from preorder+inorder | `21_binary_tree_operations.cpp` |
-| adjacency matrix, BFS, DFS, degree, in-degree, connected components, directed graph | `22_graph_adjacency_matrix.cpp` |
-| topological sort, Kahn algorithm, dependency order, course scheduling | `23_topological_sort.cpp` |
-| Kruskal minimum spanning tree, union find, disjoint set, path compression | `24_kruskal_mst.cpp` |
-| Bellman-Ford, negative weights, negative cycle detection, relaxation | `25_bellman_ford_shortest_path.cpp` |
-| Floyd-Warshall, all pairs shortest path, transitive closure, graph diameter | `26_floyd_warshall_all_pairs.cpp` |
-| separate chaining hash table, load factor, longest chain, dictionary | `27_hash_table_chaining.cpp` |
-| linear search, binary search, interpolation search, count occurrences, first occurrence | `28_searching_algorithms.cpp` |
-| bubble sort, selection sort, insertion sort, shell sort, comparisons and swaps | `29_sorting_elementary.cpp` |
-| merge sort, quick sort, heap sort, counting sort, radix sort | `30_sorting_advanced.cpp` |
-| naive pattern matching, KMP, failure table, anagram check, character frequency | `31_string_algorithms.cpp` |
-| Fibonacci DP, longest common subsequence, 0/1 knapsack, edit distance, coin change | `32_dynamic_programming.cpp` |
-| reverse linked list, Floyd cycle, middle node, remove duplicates, nth from end, merge sorted lists | `33_linked_list_interview.cpp` |
-| open addressing: linear, quadratic, double hashing, rehashing, probe counts | `34_hash_collision_strategies.cpp` |
-| level order traversal, level by level print, spiral/zigzag, leaves, full tree check | `35_tree_level_order.cpp` |
-| adjacency matrix, M^2/M^3, walks of length k, triangle count trace(A^3)/6, in/out degree, transpose | `36_graph_matrix_powers.cpp` |
-| BFS with queue contents after every dequeue, dist/parent arrays, BFS tree, non-tree edge level differences | `37_bfs_queue_trace.cpp` |
-| DFS discovery/finish times d/f, tree/back/forward/cross edges, low values, articulation points | `38_dfs_times_lowlink.cpp` |
-| 6x6 maze, BFS distance of every cell, number of shortest routes, DFS route and visited count | `39_maze_bfs_dfs.cpp` |
-| Prim with key[]/parent[] printed each step, decrease-key count, second-best spanning tree | `40_prim_key_parent_mst.cpp` |
-| long long linked list system, duplicate ids, stable reorder by type, second largest distinct | `41_linked_bank_long_long.cpp` |
+| Undo stack for a text editor | `001_stack_array_undo_editor.cpp` |
+| Browser back button history | `002_stack_array_browser_back.cpp` |
+| Plate stack in a canteen | `003_stack_array_plate_warehouse.cpp` |
+| Returned books pile in a library | `004_stack_array_book_return.cpp` |
+| Cars in a single lane parking stack | `005_stack_array_parking_stack.cpp` |
+| Folder navigation history | `006_stack_array_file_explorer.cpp` |
+| Crate stack with capacity five | `007_stack_array_warehouse_crates.cpp` |
+| Call log stack with dynamic records | `008_stack_linked_call_log.cpp` |
+| Unlimited undo stack | `009_stack_linked_undo_dynamic.cpp` |
+| Token stack for a compiler | `010_stack_linked_token_stack.cpp` |
+| Back stack for a game menu | `011_stack_linked_game_menu_back.cpp` |
+| Bracket validation in a compiler | `012_stack_balanced_compiler_brackets.cpp` |
+| Code block bracket check | `013_stack_balanced_code_blocks.cpp` |
+| Infix to postfix for a calculator | `014_stack_infix_postfix_calculator_conversion.cpp` |
+| Expression conversion lab task | `015_stack_infix_postfix_lab_conversion.cpp` |
+| Postfix calculator | `016_stack_postfix_eval_postfix_calculator.cpp` |
+| Expression evaluation task | `017_stack_postfix_eval_expression_marks.cpp` |
 
-## 8086 assembly (`vault/coal_asm/`)
+## Linear structures: queues
 
-| Question wording likely in the paper | File |
+| Scenario in the file | File |
 |---|---|
-| read a multi digit number, print a number, boilerplate `.model small` | `01_multidigit_io_boilerplate.asm` |
-| array of numbers: sum, min, max, average, bubble sort ascending/descending | `02_array_stats_bubble_sort.asm` |
-| string input, reverse a string, palindrome test | `03_strings_reverse_palindrome.asm` |
-| procedures, stack frame (`push bp` / `mov bp, sp`), recursive factorial and Fibonacci | `04_procedures_stack_recursion.asm` |
-| convert string to upper case and lower case | `05_string_case_conversion.asm` |
-| sum and average of an array of words | `06_sum_average_array.asm` |
-| factorial using recursion | `07_factorial_recursive.asm` |
-| `.model small` full program with `.stack`, `.data`, `.code` | `08_model_small_hello.asm` |
-| selection sort an array of bytes | `09_selection_sort_array.asm` |
-| count vowels and consonants in a string | `10_count_vowels.asm` |
-| linear search in an array, print index or not found | `11_linear_search.asm` |
-| Fibonacci series first ten terms | `12_fibonacci_series.asm` |
-| prime number check | `13_prime_check.asm` |
-| string length without library | `14_string_length.asm` |
-| first five Fibonacci numbers stored in consecutive memory | `15_fibonacci_memory_store.asm` |
-| bubble sort of roll-number digits with before/after dump | `16_bubble_sort_digits.asm` |
-| number pyramid cumulative sum (s = 11 gives 506) | `17_pyramid_cumulative_sum.asm` |
-| missing number in 1..N with duplicates, built-in duplicate removal | `18_missing_number_duplicates.asm` |
-| INT 10h service 13h, coloured text, video mode, INT 16h wait | `19_int10h_colour_text.asm` |
-| IVT hook, INT 1Ch handler, IRET, restore the old vector | `20_ivt_hook_restore.asm` |
+| Bank customer line | `018_queue_array_bank_line.cpp` |
+| Printer job queue | `019_queue_array_printer_jobs.cpp` |
+| Canteen order queue | `020_queue_array_canteen_line.cpp` |
+| Railway ticket counter queue | `021_queue_array_railway_ticket.cpp` |
+| Hospital OPD token queue | `022_queue_array_hospital_opd.cpp` |
+| Courier parcel counter queue | `023_queue_array_courier_parcels.cpp` |
+| Car wash service line | `024_queue_array_car_wash.cpp` |
+| Call centre waiting queue | `025_queue_linked_call_center.cpp` |
+| Courier delivery queue | `026_queue_linked_delivery_queue.cpp` |
+| Operating system ready queue | `027_queue_linked_os_ready_queue.cpp` |
+| Print spooler queue | `028_queue_linked_print_spooler.cpp` |
+| Queue built from two stacks | `029_queue_two_stacks_queue_lab.cpp` |
+| Customer line with two stacks | `030_queue_two_stacks_customer_line_two_stacks.cpp` |
+| Music playlist with both end edits | `031_deque_array_playlist.cpp` |
+| Sliding window of sensor readings | `032_deque_array_sliding_window.cpp` |
+| Undo and redo history | `033_deque_array_undo_redo.cpp` |
+| Undo and redo buffer | `034_deque_array_undo_buffer.cpp` |
+| Hospital emergency triage | `035_priority_queue_hospital_triage.cpp` |
+| CPU scheduler by priority | `036_priority_queue_os_scheduler.cpp` |
+| Courier express vs normal parcels | `037_priority_queue_courier_express.cpp` |
+| Ward triage by severity code | `038_priority_queue_ward_triage.cpp` |
 
-## How the numbering works
+## Linked lists
 
-`01` to `41` (C++) and `01` to `20` (assembly) are topic order, not difficulty.
-When two files cover the same topic, the later one is the extended version - for
-example `02_array_stats_bubble_sort.asm` also sorts, and `30_sorting_advanced.cpp`
-adds radix, counting and heap sort on top of `29_sorting_elementary.cpp`.
+| Scenario in the file | File |
+|---|---|
+| Student record list | `039_list_singly_student_records.cpp` |
+| Bank account list | `040_list_singly_bank_accounts.cpp` |
+| Warehouse inventory list | `041_list_singly_inventory_list.cpp` |
+| Phone contact list | `042_list_singly_contact_list.cpp` |
+| Employee record list | `043_list_singly_employee_list.cpp` |
+| Library book list | `044_list_singly_book_list.cpp` |
+| Browser tabs walked both ways | `045_list_doubly_browser_tabs.cpp` |
+| Music player next and previous | `046_list_doubly_music_tracks.cpp` |
+| Elevator stop list | `047_list_doubly_elevator_stops.cpp` |
+| Image gallery next and previous | `048_list_doubly_image_gallery.cpp` |
+| Josephus elimination game | `049_list_circular_josephus_game.cpp` |
+| Round robin process ring | `050_list_circular_round_robin.cpp` |
+| Musical chairs elimination | `051_list_circular_musical_chairs.cpp` |
+| Token ring network | `052_list_circular_token_ring.cpp` |
+| Merge two sorted marks lists | `053_list_merge_sorted_merge_marks.cpp` |
+| Merge two sorted price lists | `054_list_merge_sorted_merge_prices.cpp` |
+| Loop in a roll number list | `055_list_loop_start_roll_list_loop.cpp` |
+| Corrupted list with a loop | `056_list_loop_start_corrupt_list.cpp` |
+
+## Trees
+
+| Scenario in the file | File |
+|---|---|
+| Student roll number index | `057_bst_student_index.cpp` |
+| Library catalogue by book code | `058_bst_library_catalog.cpp` |
+| Flight call sign index | `059_bst_airport_callsigns.cpp` |
+| Inventory item code tree | `060_bst_inventory_tree.cpp` |
+| Employee id search tree | `061_bst_employee_tree.cpp` |
+| Word index tree | `062_bst_word_tree.cpp` |
+| Balanced flight index | `063_avl_flight_index.cpp` |
+| Dictionary word index kept balanced | `064_avl_dictionary_index.cpp` |
+| Marks index with rotations shown | `065_avl_exam_marks.cpp` |
+| Balanced employee index | `066_avl_employee_balanced.cpp` |
+
+## Heaps
+
+| Scenario in the file | File |
+|---|---|
+| Emergency dispatch by highest severity | `067_heap_max_priority_dispatch.cpp` |
+| Top scores board | `068_heap_max_top_scores.cpp` |
+| Highest load process first | `069_heap_max_cpu_load.cpp` |
+| Highest bid auction heap | `070_heap_max_auction_bids.cpp` |
+| Shortest job first scheduler | `071_heap_min_shortest_job.cpp` |
+| Nearest request first | `072_heap_min_nearest_request.cpp` |
+| Lowest reading first monitor | `073_heap_min_patient_vitals.cpp` |
+| Shortest waiting time first | `074_heap_min_waiting_time.cpp` |
+
+## Hashing
+
+| Scenario in the file | File |
+|---|---|
+| Bank account lookup by number | `075_hash_chaining_bank_account_lookup.cpp` |
+| Student roll lookup | `076_hash_chaining_student_roll_lookup.cpp` |
+| Word frequency in a document | `077_hash_chaining_word_frequency.cpp` |
+| Vehicle record lookup | `078_hash_chaining_vehicle_records.cpp` |
+| Course code lookup | `079_hash_chaining_course_codes.cpp` |
+| Library ISBN lookup with linear probing | `080_hash_linear_library_isbn.cpp` |
+| Vehicle registration lookup | `081_hash_linear_vehicle_registry.cpp` |
+| Phone directory linear probing | `082_hash_linear_phone_directory.cpp` |
+| Student roll probing | `083_hash_linear_roll_probing.cpp` |
+| CNIC probing | `084_hash_linear_cnic_probing.cpp` |
+| CNIC records with quadratic probing | `085_hash_quadratic_cnic_records.cpp` |
+| Exam seat lookup quadratic probing | `086_hash_quadratic_exam_seats.cpp` |
+| Book code quadratic probing | `087_hash_quadratic_book_code_probing.cpp` |
+| Double hashing lab task | `088_hash_double_double_hashing_lab.cpp` |
+| Employee record with double hashing | `089_hash_double_employee_double.cpp` |
+
+## Graphs: representation and traversal
+
+| Scenario in the file | File |
+|---|---|
+| Airspace sector network breadth first | `090_graph_matrix_bfs_airspace_sectors.cpp` |
+| Campus map breadth first | `091_graph_matrix_bfs_campus_map.cpp` |
+| Friend network breadth first | `092_graph_matrix_bfs_social_network_bfs.cpp` |
+| City map breadth first | `093_graph_matrix_bfs_city_map_bfs.cpp` |
+| Flight route network adjacency list | `094_graph_list_bfs_flight_routes.cpp` |
+| Metro station network adjacency list | `095_graph_list_bfs_metro_lines.cpp` |
+| Friend network adjacency list | `096_graph_list_bfs_friends_list.cpp` |
+| Fewest hops between sectors | `097_graph_bfs_path_sector_hops.cpp` |
+| Fewest hops for a delivery | `098_graph_bfs_path_delivery_hops.cpp` |
+| Radar sweep depth first | `099_graph_dfs_sector_sweep.cpp` |
+| Campus connectivity depth first | `100_graph_dfs_campus_dfs.cpp` |
+| Maze search depth first | `101_graph_dfs_maze_dfs.cpp` |
+| Maze corridor search with a stack | `102_graph_dfs_iterative_maze_search.cpp` |
+| Dependency walk with an explicit stack | `103_graph_dfs_iterative_dependency_walk.cpp` |
+| Sector walk with an explicit stack | `104_graph_dfs_iterative_sector_stack_walk.cpp` |
+
+## Graphs: shortest path, spanning tree, ordering
+
+| Scenario in the file | File |
+|---|---|
+| Cheapest road route between cities | `105_graph_dijkstra_city_roads.cpp` |
+| Cheapest flight fare network | `106_graph_dijkstra_flight_costs.cpp` |
+| Cheapest delivery route | `107_graph_dijkstra_delivery_cost.cpp` |
+| Cheapest bus fare route | `108_graph_dijkstra_bus_fare.cpp` |
+| Minimum road cost to connect all sectors | `109_graph_prim_tower_coverage.cpp` |
+| Minimum cable to connect campus buildings | `110_graph_prim_campus_wiring.cpp` |
+| Electricity poles to connect villages | `111_graph_prim_village_electricity.cpp` |
+| Road project with Kruskal | `112_graph_kruskal_road_project.cpp` |
+| Network cabling with Kruskal | `113_graph_kruskal_network_cabling.cpp` |
+| Campus fibre with Kruskal | `114_graph_kruskal_campus_fibre.cpp` |
+| Circular course prerequisites | `115_graph_cycle_course_prerequisites.cpp` |
+| Task dependency deadlock | `116_graph_cycle_task_deadlock.cpp` |
+| Circular prerequisites | `117_graph_cycle_prereq_cycle.cpp` |
+| Study plan topological order | `118_graph_topological_course_plan.cpp` |
+| Build order for a project | `119_graph_topological_build_order.cpp` |
+| Course sequence plan | `120_graph_topological_course_sequence.cpp` |
+| Disconnected hostel blocks | `121_graph_components_hostel_blocks.cpp` |
+| Separate island groups | `122_graph_components_island_groups.cpp` |
+

@@ -20,7 +20,7 @@ Each launcher uses `runtime\python\python.exe`, falls back to an installed `pyth
 |---|---|---|
 | "stack / queue / linked list / BST / circular queue" + class name + capacity | `specgen.py` reads the question's own words | a program with *your* class name, *your* capacity, exactly the operations asked, checked against a requirement table |
 | scenario with nodes, routes, distances, costs | `solve.py` parses the table and runs BFS / DFS / Dijkstra / cycle detection / Prim | the real numbers, embedded in a complete program that prints them |
-| anything else (AVL, heap, hashing, sorting, 8086) | `vault/` retrieval over 61 verified files | the matching complete answer |
+| anything else (AVL, heap, hashing, graphs, 8086) | `vault/` retrieval: BM25 over 142 verified files, narrowed by structure family | the matching complete answer |
 
 Every answer comes with `answers\exam_notes_<answer>.txt`: line-by-line explanation, why it is
 correct, scenario edits, what to delete, where the marks are, common losses, a spoken answer and
@@ -55,7 +55,7 @@ start.bat  solve.py  specgen.py  coach.py      answering and notes
 check.bat  check.py                            grading your own code
 setup.bat  setup.py  selfcheck.bat  selfcheck.py   portability + readiness
 runtime\python\   bundled CPython 3.13 for Windows (do not delete)
-vault/dsa_cpp/    41 verified C++ answers
+vault/dsa_cpp/    122 verified C++ answers
 vault/coal_asm/   20 verified 8086 answers
 vault/INDEX.md    question type -> file
 answers/          output: answers, notes, check_report.txt

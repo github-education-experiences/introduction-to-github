@@ -13,6 +13,7 @@ Anything else (linked list, stack, BST, heap, sorting, 8086 assembly) is routed
 to the verified code vault, whose files are complete and compile-tested.
 """
 
+import math
 import os
 import re
 import sys
@@ -1028,12 +1029,48 @@ def load_docs():
             doc_tokens(first.replace("KEYWORDS:", " "), 10, weights)
             doc_tokens(content, 0.4, weights)
             docs.append({"name": fname, "content": content, "weights": weights,
+                         "length": sum(weights.values()) or 1.0,
                          "is_asm": fname.endswith(".asm")})
     DOC_CACHE.update({"docs": docs})
     return DOC_CACHE
 
 
-ASM_CUE = re.compile(r"\b(8086|8085|assembly|assembler|dosbox|masm|tasm|emu8086|org\s*100h)\b")
+ASM_CUE = re.compile(r"\b(8086|8085|assembly|assembler|dosbox|masm|tasm|emu8086|"
+                     r"org\s*100h|int\s*21h|int\s*10h|int\s*16h|mov\s+ax|mov\s+ah|"
+                     r"xor\s+ax|lea\s+si|\.model\s+small|\.code|\.data)\b")
+
+# A question about one structure must not be answered with another structure's file.
+FAMILY_CUES = (
+    ("queue", re.compile(r"two\s+stacks")),
+    ("avl", re.compile(r"\bavl\b")),
+    ("bst", re.compile(r"\b(bst|binary\s+search\s+tree)\b")),
+    ("priority_queue", re.compile(r"\bpriority\s+queue\b|\btriage\b")),
+    ("heap", re.compile(r"\b(heap|heapify|heap\s*sort)\b")),
+    ("hash", re.compile(r"\b(hash|hashing|probing|chaining|collision)\b")),
+    ("graph", re.compile(r"\b(graph|adjacency|bfs|dfs|dijkstra|prim|kruskal|"
+                         r"topological|spanning|shortest\s+path|cycle|component)\b")),
+    ("deque", re.compile(r"\b(deque|double\s+ended)\b")),
+    ("stack", re.compile(r"\bstack\b")),
+    ("queue", re.compile(r"\bqueue\b")),
+    ("list", re.compile(r"\b(linked\s+list|list)\b")),
+)
+
+
+def question_family(text):
+    for name, pattern in FAMILY_CUES:
+        if pattern.search(text):
+            return name
+    return None
+
+
+def document_family(name):
+    parts = name.lower().split("_")
+    if len(parts) < 2:
+        return None
+    head = parts[1]
+    if head in ("priority", "deque"):
+        return "priority_queue" if head == "priority" else "deque"
+    return head
 
 
 def vault_search(conn, question, limit=3):
@@ -1049,6 +1086,7 @@ def vault_search(conn, question, limit=3):
 
     low = question.lower()
     wants_asm = bool(ASM_CUE.search(low))
+    family = question_family(low)
     tokens = [stem(t) for t in re.findall(r"[a-zA-Z0-9_]+", low)]
     query = [t for t in tokens if len(t) >= 2 and t not in STOP]
     expanded = []
@@ -1058,29 +1096,41 @@ def vault_search(conn, question, limit=3):
             expanded.extend(SYNONYMS[token].split())
     query = list(dict.fromkeys(expanded))[:60]
 
+    if not wants_asm:
+        docs = [doc for doc in docs if not doc["is_asm"]]
+    if family:
+        narrowed = [doc for doc in docs if document_family(doc["name"]) == family]
+        if narrowed:
+            docs = narrowed
+    if not docs:
+        return []
+
     total_docs = len(docs)
+    average_length = sum(doc["length"] for doc in docs) / float(total_docs) or 1.0
     document_frequency = {}
     for doc in docs:
         for token in doc["weights"]:
             document_frequency[token] = document_frequency.get(token, 0) + 1
 
+    # BM25 over the per-file token weights: the right tool for a two line query.
+    K1 = 1.4
+    B = 0.72
     scored = []
     for doc in docs:
         score = 0.0
-        if wants_asm and not doc["is_asm"]:
-            continue
-        if not wants_asm and doc["is_asm"] and re.search(r"\bc\+\+|cpp\b", low):
-            continue
+        length_ratio = doc["length"] / average_length
         for token in query:
             best = 0.0
             for candidate, weight in doc["weights"].items():
                 if candidate == token:
-                    best = max(best, 1.0 * min(weight, 12))
+                    best = max(best, min(float(weight), 12.0))
                 elif len(token) >= 4 and (candidate.startswith(token) or token.startswith(candidate)):
-                    best = max(best, 0.55 * min(weight, 12))
-            if best:
-                idf = 1.0 + (total_docs / (1.0 + document_frequency.get(token, 1)))
-                score += best * idf
+                    best = max(best, 0.55 * min(float(weight), 12.0))
+            if not best:
+                continue
+            frequency = document_frequency.get(token, 0)
+            idf = math.log(1.0 + (total_docs - frequency + 0.5) / (frequency + 0.5))
+            score += idf * (best * (K1 + 1.0)) / (best + K1 * (1.0 - B + B * length_ratio))
         if score > 0:
             scored.append((score, doc))
 

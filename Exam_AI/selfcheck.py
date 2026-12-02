@@ -86,7 +86,7 @@ def main():
 
     cpp_files = count_files(os.path.join(VAULT_DIR, "dsa_cpp"), ".cpp")
     asm_files = count_files(os.path.join(VAULT_DIR, "coal_asm"), ".asm")
-    check("vault/dsa_cpp (41 C++ answers)", cpp_files >= 41, "%d files" % cpp_files)
+    check("vault/dsa_cpp (C++ answers)", cpp_files >= 100, "%d files" % cpp_files)
     check("vault/coal_asm (20 assembly answers)", asm_files >= 20, "%d files" % asm_files)
 
     keyword_ok = True
