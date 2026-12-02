@@ -40,23 +40,27 @@ ASSET_SUFFIX = "bin-win-cpu-x64.zip"
 HF_BASE = os.environ.get("EXAM_AI_HF_BASE", "https://huggingface.co").rstrip("/")
 HF_MIRROR = os.environ.get("EXAM_AI_HF_MIRROR", "https://hf-mirror.com").rstrip("/")
 
+# SmolLM2-135M-Instruct at Q4: about 85-95 MB, the largest model that still
+# fits a sub-100 MB package.  It is used ONLY to add one summary paragraph to
+# the exam notes; the notes themselves are written by coach.py without a model.
 MODEL_REPO_GUESSES = [
-    "tiiuae/Falcon-H1-Tiny-Coder-90M-GGUF",
-    "tiiuae/Falcon-H1-Tiny-Coder-90M",
-    "tiiuae/Falcon-H1-Tiny-Coder-90M-Instruct-GGUF",
-    "tiiuae/Falcon-H1-Tiny-Coder-90M-Instruct",
+    "HuggingFaceTB/SmolLM2-135M-Instruct-GGUF",
+    "bartowski/SmolLM2-135M-Instruct-GGUF",
+    "QuantFactory/SmolLM2-135M-Instruct-GGUF",
 ]
 MODEL_FILE_GUESSES = [
-    "Falcon-H1-Tiny-Coder-90M-Q4_K_M.gguf",
-    "falcon-h1-tiny-coder-90m-q4_k_m.gguf",
+    "smollm2-135m-instruct-q4_k_m.gguf",
+    "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "SmolLM2-135M-Instruct.Q4_1.gguf",
+    "SmolLM2-135M-Instruct-Q4_1.gguf",
 ]
-MODEL_SEARCH_TERMS = ["Falcon-H1-Tiny-Coder", "Falcon-H1-Tiny", "tiny-coder-90m"]
+MODEL_SEARCH_TERMS = ["SmolLM2-135M-Instruct-GGUF", "SmolLM2-135M"]
 
 KEEP_EXES = ("llama-cli.exe", "llama-server.exe")
 MB = 1024 * 1024
-MODEL_MIN = 65 * MB
-MODEL_MAX = 72 * MB
-MODEL_ACCEPT_MIN = int(float(os.environ.get("EXAM_AI_MODEL_MIN_MB", "40")) * MB)
+MODEL_MIN = 80 * MB
+MODEL_MAX = 100 * MB
+MODEL_ACCEPT_MIN = int(float(os.environ.get("EXAM_AI_MODEL_MIN_MB", "70")) * MB)
 MODEL_ACCEPT_MAX = int(float(os.environ.get("EXAM_AI_MODEL_MAX_MB", "110")) * MB)
 
 USER_AGENT = "Exam_AI-setup/1.1 (+offline-exam-assistant)"
@@ -350,8 +354,22 @@ def model_size_ok(path):
     return MODEL_ACCEPT_MIN <= size <= MODEL_ACCEPT_MAX
 
 
+def bundled_model():
+    """Any .gguf already in model/ (this build ships one)."""
+    if os.path.isdir(MODEL_DIR):
+        for name in sorted(os.listdir(MODEL_DIR)):
+            if name.lower().endswith(".gguf"):
+                return os.path.join(MODEL_DIR, name)
+    return None
+
+
 def setup_model():
     os.makedirs(MODEL_DIR, exist_ok=True)
+    present = bundled_model()
+    if present and not FORCE:
+        log("[2/2] model already in the package: %s (%.1f MB) - nothing to download."
+            % (os.path.basename(present), os.path.getsize(present) / MB))
+        return
     if model_size_ok(MODEL_PATH) and not FORCE:
         size = os.path.getsize(MODEL_PATH)
         log("[2/2] model/coder.gguf already present (%.1f MB) - skipping download."

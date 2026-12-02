@@ -10,12 +10,22 @@ Two engines in one folder, both fully offline:
    search in a BST"), `specgen.py` reads the requirement list out of the question and writes
    a fresh program that uses exactly the asked class name, field names, capacity and
    operations - and nothing else.
-3. **Verified vault (61 files).** For questions that are applications or specialised
+3. **Exam notes writer (`coach.py`).** Every answer is accompanied by
+   `answers/exam_notes_<answer>.txt`: what each method does with line numbers, what to
+   edit when the scenario changes, what never to write, one line per requirement check,
+   the mistakes that cost marks, the 20 second spoken answer and the order to type the
+   program in the exam. It is written by rules from the same facts as the requirement
+   table, so it cannot invent anything.
+4. **Verified vault (61 files).** For questions that are applications or specialised
    variants (infix to postfix, balanced brackets, BST/AVL/heap, 8086 assembly) it returns
    the matching complete answer file.
 
-The AI engine + model are now an **optional extra** (`start_ai.bat`), because a 90M
-parameter model cannot produce a full exam answer reliably.
+A local model is now only a **phraser**, and it is off by default. It was tested at the
+largest size that fits this package (SmolLM2-135M, 94 MB): asked for exam advice it wrote
+broken C++ instead, asked to rewrite a paragraph it invented wrong facts ("removed when
+it's full", "removing all but one elements"). So the notes are written by rules, the model
+is an opt-in hook (`python solve.py --ai`, needs `setup.bat`), and anything it produces is
+discarded unless it passes the prose guard.
 
 ---
 
@@ -250,6 +260,18 @@ python3 tools/rubric_eval.py --seed 11       # different random graphs
 
 Latest result: **653 / 653 cases at or above 7/10**, mean 10.00, min 10.00
 (`--extra 60`). Full history: 394/394 on the base run, and every seed since.
+
+## 6a. Exam notes - what the second file contains
+
+Every answer is followed by `answers/exam_notes_<answer>.txt`, written by `coach.py` from
+the same facts as the requirement table. Sections: what each method does (with line
+numbers), why it is correct in the marker's language, what to edit for each scenario
+(capacity, class name, `topIndex`, delete a node, AVL instead of BST), what to delete /
+never write, one line per requirement check, the mistakes that cost marks, the 20 second
+spoken answer, and the order to type the program in the exam.
+
+The harness checks it too: the `spec` cases now also grade "exam notes file written" and
+"notes say what to change, what to delete and how marks are earned".
 
 ## 6b. Scope check - the grader's complaint, tested
 

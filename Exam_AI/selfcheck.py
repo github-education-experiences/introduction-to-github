@@ -45,6 +45,36 @@ def main():
     check("solve.py (main solver)", os.path.exists(os.path.join(BASE_DIR, "solve.py")))
     check("specgen.py (scope-limited generator)",
           os.path.exists(os.path.join(BASE_DIR, "specgen.py")))
+    check("coach.py (exam notes writer)",
+          os.path.exists(os.path.join(BASE_DIR, "coach.py")))
+
+    try:
+        sys.path.insert(0, BASE_DIR)
+        import coach  # noqa: E402
+        import specgen  # noqa: E402
+        probe_question = ("Write a C++ program with class Stack using a fixed size array "
+                          "of 5 elements, top = -1, with push, pop, peek, isEmpty, isFull "
+                          "and display, printing overflow and underflow messages.")
+        probe_spec = specgen.analyse(probe_question)
+        probe_code = specgen.build(probe_spec)
+        probe_checks = specgen.validate(probe_spec, probe_code)
+        probe_notes = coach.build_notes(probe_question, probe_spec, probe_checks,
+                                        probe_code, "probe.cpp")
+        notes_ok = all(part in probe_notes for part in (
+            "HOW THE MARKS ARE EARNED", "IF THE QUESTION CHANGES", "WHAT TO DELETE",
+            "SPOKEN ANSWER", "line "))
+        check("exam notes can be written from a question", notes_ok,
+              "%d characters" % len(probe_notes))
+    except Exception as error:  # noqa: BLE001
+        check("exam notes can be written from a question", False, str(error))
+
+    model_files = []
+    model_dir = os.path.join(BASE_DIR, "model")
+    if os.path.isdir(model_dir):
+        model_files = [n for n in os.listdir(model_dir) if n.lower().endswith(".gguf")]
+    check("optional model present", bool(model_files),
+          ", ".join(model_files) if model_files else "not bundled - notes still work",
+          optional=True)
     check("start.bat", os.path.exists(os.path.join(BASE_DIR, "start.bat")))
     check("vault_only.bat", os.path.exists(os.path.join(BASE_DIR, "vault_only.bat")))
 
@@ -79,13 +109,18 @@ def main():
         detail = str(error)
     check("answers/ folder writable", writable, detail)
 
-    engine = os.path.join(BASE_DIR, "engine", "llama-cli.exe")
-    model_size = os.path.getsize(MODEL_PATH) if os.path.exists(MODEL_PATH) else 0
+    engine = None
+    for name in ("llama-cli.exe", "llama-app.exe", "llama.exe", "llama-cli", "llama-app"):
+        path = os.path.join(BASE_DIR, "engine", name)
+        if os.path.exists(path):
+            engine = path
+            break
     check("optional AI engine", True,
-          "installed" if os.path.exists(engine) else "not installed (not needed for start.bat)",
+          os.path.basename(engine) if engine
+          else "not installed - setup.bat adds it, notes still work",
           optional=True)
-    check("optional AI model", True,
-          "%.1f MB" % (model_size / MB) if model_size else "not installed (not needed for start.bat)",
+    check("optional AI model", bool(model_files),
+          ", ".join(model_files) if model_files else "not bundled",
           optional=True)
 
     print("=== Exam_AI SELF CHECK ===")

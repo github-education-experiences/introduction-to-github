@@ -18,6 +18,7 @@ import re
 import sys
 import sqlite3
 
+import coach
 import specgen
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1291,6 +1292,16 @@ def main():
         print("File : %s" % os.path.basename(path))
         print("Compile it before submitting: g++ -std=c++11 -Wall -Wextra %s"
               % os.path.basename(path))
+
+        notes_path, used_ai = coach.write_notes(
+            question, spec, checks, code, os.path.basename(path), OUT_DIR,
+            use_ai="--ai" in sys.argv)
+        print("")
+        print("Exam notes : %s" % os.path.basename(notes_path))
+        print("  what the code does, what to change for each scenario, what to delete,")
+        print("  how the marks are earned, the mistakes to avoid%s"
+              % (", plus a summary written by the local model" if used_ai else ""))
+        print("  open it in Notepad before the exam.")
         return
 
     # not a graph question -> curated vault

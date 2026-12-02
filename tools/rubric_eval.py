@@ -1198,6 +1198,13 @@ def grade_spec(case, code, stdout, summary):
     else:
         item("running program shows the list and a successful search", 2,
              "->" in stdout and "found" in stdout.lower())
+
+    notes = case.get("_notes", "")
+    item("exam notes file written", 2, bool(notes))
+    item("notes say what to change, what to delete and how marks are earned", 2,
+         all(part in notes for part in ("HOW THE MARKS ARE EARNED",
+                                        "IF THE QUESTION CHANGES",
+                                        "WHAT TO DELETE", "line ")))
     return items
 
 
@@ -1260,6 +1267,11 @@ def evaluate_in(case, outdir):
         out = chosen[0]["stdout"] if chosen else ""
         case["_compiled"] = compiled
         case["_build_error"] = build_error
+        case["_notes"] = ""
+        for name in os.listdir(outdir):
+            if name.startswith("exam_notes_") and name.endswith(".txt"):
+                case["_notes"] = open(os.path.join(outdir, name), encoding="utf-8",
+                                      errors="ignore").read()
         if case.get("kind", case["family"]) == "graph_bfs":
             _order, _dist, _parent, _adj = ref_bfs(case["edges"], case["directed"],
                                                   case["nodes"], case["start"])

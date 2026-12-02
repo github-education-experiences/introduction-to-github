@@ -22,24 +22,32 @@ SKIP_DIRS = {"__pycache__", ".pytest_cache", "answers"}
 SKIP_EXTENSIONS = (".zip", ".part", ".pyc")
 
 MB = 1024 * 1024
-LIMIT = 95 * MB
+LIMIT = 98 * MB
 
 
 def payload_bytes():
     engine_dir = os.path.join(BASE_DIR, "engine")
-    model_path = os.path.join(BASE_DIR, "model", "coder.gguf")
+    model_path = ""
+    model_dir = os.path.join(BASE_DIR, "model")
+    if os.path.isdir(model_dir):
+        for name in sorted(os.listdir(model_dir)):
+            if name.lower().endswith(".gguf"):
+                model_path = os.path.join(model_dir, name)
+                break
     engine = 0
     if os.path.isdir(engine_dir):
         for name in os.listdir(engine_dir):
             path = os.path.join(engine_dir, name)
             if os.path.isfile(path):
                 engine += os.path.getsize(path)
-    model = os.path.getsize(model_path) if os.path.exists(model_path) else 0
+    model = os.path.getsize(model_path) if model_path and os.path.exists(model_path) else 0
     return engine, model
 
 
-def include(relative_path, drop_server=False):
+def include(relative_path, drop_server=False, drop_model=False):
     parts = relative_path.split(os.sep)
+    if drop_model and parts[0] == "model":
+        return False
     if any(part in SKIP_DIRS for part in parts):
         return False
     name = parts[-1]
@@ -50,7 +58,7 @@ def include(relative_path, drop_server=False):
     return not name.lower().endswith(SKIP_EXTENSIONS)
 
 
-def build(out_path, drop_server):
+def build(out_path, drop_server, drop_model=False):
     if os.path.exists(out_path):
         os.remove(out_path)
     added = 0
@@ -60,11 +68,11 @@ def build(out_path, drop_server):
             relative_root = os.path.relpath(root, BASE_DIR)
             if relative_root == ".":
                 relative_root = ""
-            if relative_root and include(relative_root):
+            if relative_root and include(relative_root, drop_model=drop_model):
                 archive.write(root, os.path.join(FOLDER_NAME, relative_root))
             for name in sorted(files):
                 relative = os.path.join(relative_root, name) if relative_root else name
-                if not include(relative, drop_server):
+                if not include(relative, drop_server, drop_model):
                     continue
                 archive.write(os.path.join(root, name), os.path.join(FOLDER_NAME, relative))
                 added += 1
@@ -93,14 +101,15 @@ def main():
         print("")
 
     print("Packing %s ..." % FOLDER_NAME)
-    added, size = build(out_path, drop_server=False)
+    drop_model = "--no-model" in sys.argv
+    added, size = build(out_path, drop_server=False, drop_model=drop_model)
     dropped_server = False
     if size >= LIMIT and os.path.exists(os.path.join(BASE_DIR, "engine", "llama-server.exe")):
         print("")
         print("Zip is %.1f MB, over the 95 MB cap. Rebuilding without engine/llama-server.exe"
               % (size / MB))
         print("(webui.bat needs it; start.bat does not).")
-        added, size = build(out_path, drop_server=True)
+        added, size = build(out_path, drop_server=True, drop_model=drop_model)
         dropped_server = True
 
     print("")
@@ -119,7 +128,7 @@ def main():
         print("Status       : INCOMPLETE (core files missing)")
         return 2
     print("Status       : COMPLETE package, ready for Moodle Private files")
-    print("               (no AI engine/model required, works offline)")
+    print("               (works offline; the AI engine is an optional extra)")
     return 0
 
 
