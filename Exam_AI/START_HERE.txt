@@ -33,10 +33,21 @@ WHAT IS IN THIS FOLDER
      list of what is still missing.
 
 WHAT YOU NEED
-  Python 3 (python.org, tick "Add python.exe to PATH"), and g++
-  if you want the compile checks (Code::Blocks / MinGW already has
-  it). Nothing else. Nothing to install from this folder.
+  Nothing. Python 3.13 is inside the folder (runtime\python\), so
+  a PC with no Python, no internet and no rights to install anything
+  still runs every bat file. g++ is only used by check.bat for the
+  compile and analyzer lines; if it is missing, the logic checks
+  still run and the report says which lines were skipped.
+  Code::Blocks and Dev-C++ already ship g++ and are found
+  automatically, even when PATH was never set up.
 
+
+STEP 0 - NEW PC? RUN SETUP FIRST
+  Double click  setup.bat
+  It checks the runtime, the four modules, the vault, write access
+  and the compiler, and ends with:
+      SETUP OK - this PC can run start.bat, check.bat and selfcheck.bat.
+  If it says NOT READY, the zip was not extracted as a whole folder.
 
 STEP 1 - TEST IT ONCE
   Double click  selfcheck.bat        must end with  Result: READY
@@ -61,7 +72,9 @@ STEP 3 - BEFORE THE LAB CHECK
 WHICH FILE IS WHICH
   start.bat       the solver + notes          <- use this
   check.bat       grades code you wrote       <- use this too
+  setup.bat       will this PC run it?
   selfcheck.bat   am I ready?
+  runtime\python\ bundled Python 3.13 (do not delete)
   solve.py        question -> answer
   specgen.py      builds single-structure programs from the question
   coach.py        writes the notes (rules, no model)
@@ -80,6 +93,7 @@ IF SOMETHING LOOKS WRONG
          way. Paste the full table from the paper.
   No exam_notes file
       -> answers\ is read-only. Move the whole folder to C:\Exam_AI.
-  Nothing happens on double click
-      -> Python missing: python.org, tick "Add to PATH".
+  Nothing happens on double click, or "runtime is missing"
+      -> the folder was copied without runtime\. Unzip Exam_AI.zip
+         again, the whole folder. Python is inside it.
 ==========================================================

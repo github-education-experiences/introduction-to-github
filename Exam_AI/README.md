@@ -1,13 +1,18 @@
 # Exam_AI
 
 An offline answer machine for two papers: **Data Structures in C++** and **Assembly Language (8086)**.
-No AI model, no engine, no internet, no installation. Python 3 and the folder — that is all.
+No AI model, no engine, no internet, no installation. Python 3.13 is bundled in `runtime\`,
+so a PC that has never seen Python still runs every launcher.
 
 ```
+setup.bat      will THIS pc run it? (runtime, modules, vault, compiler)
 start.bat      paste a question -> complete C++/assembly answer + exam notes
 check.bat      paste your own code -> compile, analyze, grade out of 10
 selfcheck.bat  verify the folder is ready (must say READY)
 ```
+
+Each launcher uses `runtime\python\python.exe`, falls back to an installed `python`, then
+`py -3`, and prints a plain explanation if none of the three exists - it never dies silently.
 
 ## What it does with a question
 
@@ -40,14 +45,16 @@ Exit code 2 when the estimate is under 7.
 
 ## Sizes
 
-App + vault: **0.35 MB**. Zip: **under 1 MB**. Nothing else is needed at exam time.
+App + vault: **0.4 MB**. Bundled Windows Python 3.13: **21 MB**. Zip: about **11 MB**.
+Nothing else is needed at exam time - no installer, no PATH edits, no downloads.
 
 ## Files
 
 ```
 start.bat  solve.py  specgen.py  coach.py      answering and notes
 check.bat  check.py                            grading your own code
-selfcheck.bat  selfcheck.py                    readiness check
+setup.bat  setup.py  selfcheck.bat  selfcheck.py   portability + readiness
+runtime\python\   bundled CPython 3.13 for Windows (do not delete)
 vault/dsa_cpp/    41 verified C++ answers
 vault/coal_asm/   20 verified 8086 answers
 vault/INDEX.md    question type -> file

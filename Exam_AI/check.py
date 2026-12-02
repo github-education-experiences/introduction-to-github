@@ -28,11 +28,35 @@ OUT_DIR = os.path.join(BASE_DIR, "answers")
 PASS, WARN, FAIL, INFO = "PASS", "WARN", "FAIL", "INFO"
 
 
+COMPILER_HINTS = (
+    r"C:\Program Files\CodeBlocks\MinGW\bin\g++.exe",
+    r"C:\Program Files (x86)\CodeBlocks\MinGW\bin\g++.exe",
+    r"C:\CodeBlocks\MinGW\bin\g++.exe",
+    r"C:\Program Files\Dev-Cpp\MinGW64\bin\g++.exe",
+    r"C:\Program Files (x86)\Dev-Cpp\MinGW64\bin\g++.exe",
+    r"C:\Dev-Cpp\MinGW64\bin\g++.exe",
+    r"C:\MinGW\bin\g++.exe",
+    r"C:\mingw64\bin\g++.exe",
+    r"C:\msys64\ucrt64\bin\g++.exe",
+    r"C:\msys64\mingw64\bin\g++.exe",
+    r"C:\TDM-GCC-64\bin\g++.exe",
+    r"C:\Program Files\mingw-w64\bin\g++.exe",
+)
+
+
 def find_compiler():
+    """g++, clang++ or cl - on PATH first, then the usual Windows install paths.
+
+    Code::Blocks and Dev-C++ ship MinGW, and every lab PC that teaches C++ has
+    one of them, so the compiler is found even when PATH was never set up.
+    """
     for name in ("g++", "clang++", "cl"):
         path = shutil.which(name)
         if path:
             return path
+    for hint in COMPILER_HINTS:
+        if os.path.isfile(hint):
+            return hint
     return None
 
 
