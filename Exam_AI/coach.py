@@ -295,6 +295,8 @@ def scenario_notes(question, spec):
     numbers = re.findall(r'\b(\d{1,3})\b', question)
     if numbers and spec.get("family") in ("stack", "queue"):
         used = sorted({int(n) for n in numbers if 1 <= int(n) <= 500})[:4]
+        if spec.get("capacity") in used:
+            used = [n for n in used if n != spec.get("capacity")]
         if used:
             notes.append(
                 "The question itself contains the number(s) %s - if one of them is the size, "
