@@ -158,5 +158,6 @@ int main() {
 
     list.createLoop(99);
 
+    system("pause");
     return 0;
 }

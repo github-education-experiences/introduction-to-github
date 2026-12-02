@@ -1042,24 +1042,59 @@ ASM_CUE = re.compile(r"\b(8086|8085|assembly|assembler|dosbox|masm|tasm|emu8086|
 # A question about one structure must not be answered with another structure's file.
 FAMILY_CUES = (
     ("queue", re.compile(r"two\s+stacks")),
-    ("avl", re.compile(r"\bavl\b")),
+    ("avl", re.compile(r"\bavl\b|\bbalanced\b")),
     ("bst", re.compile(r"\b(bst|binary\s+search\s+tree)\b")),
-    ("priority_queue", re.compile(r"\bpriority\s+queue\b|\btriage\b")),
+    ("priority_queue", re.compile(r"priority\s+queue|\btriage\b|priority.*\bqueue\b")),
     ("heap", re.compile(r"\b(heap|heapify|heap\s*sort)\b")),
     ("hash", re.compile(r"\b(hash|hashing|probing|chaining|collision)\b")),
+    ("list", re.compile(r"linked\s+list|\bfloyd\b|loop\s+(start|detection)|"
+                        r"detect\s+(a\s+)?loop|\blinked\b")),
     ("graph", re.compile(r"\b(graph|adjacency|bfs|dfs|dijkstra|prim|kruskal|"
-                         r"topological|spanning|shortest\s+path|cycle|component)\b")),
+                         r"topological|spanning|shortest\s+path|vertices|edges|"
+                         r"maze|cycle)\b")),
     ("deque", re.compile(r"\b(deque|double\s+ended)\b")),
     ("stack", re.compile(r"\bstack\b")),
     ("queue", re.compile(r"\bqueue\b")),
-    ("list", re.compile(r"\b(linked\s+list|list)\b")),
 )
 
 
 def question_family(text):
-    for name, pattern in FAMILY_CUES:
-        if pattern.search(text):
-            return name
+    """Which structure family a question is about, or None when it is unclear.
+
+    The container word beats the storage word: "stack built with linked nodes"
+    is a stack question, "loop in a linked list" is a list question. Order
+    matters, so the specialised containers are tested before the plain ones.
+    """
+    low = text.lower()
+    if re.search(r"two\s+stacks", low):
+        return "queue"
+    if re.search(r"\bavl\b", low):
+        return "avl"
+    if re.search(r"\bbalanced\b", low) and re.search(r"tree|bst|index|rotation|node", low):
+        return "avl"
+    if re.search(r"\b(bst|binary\s+search\s+tree)\b", low):
+        return "bst"
+    if re.search(r"priority\s+queue|\btriage\b|priority\b[^.]{0,40}\bqueue\b|"
+                 r"\bqueue\b[^.]{0,40}\bpriority\b", low):
+        return "priority_queue"
+    if re.search(r"\b(heap|heapify|heap\s*sort)\b", low):
+        return "heap"
+    if re.search(r"\b(hash|hashing|probing|chaining|collision)\b", low):
+        return "hash"
+    if re.search(r"\b(bracket|parenthes|infix|postfix)\b", low):
+        return "stack"
+    if re.search(r"\b(graph|adjacency|bfs|dfs|dijkstra|prim|kruskal|topological|"
+                 r"spanning|shortest\s+path|vertices|edges|maze)\b"
+                 r"|build\s+order|prerequisite|dependency\s+order", low):
+        return "graph"
+    if re.search(r"\b(deque|double\s+ended)\b", low):
+        return "deque"
+    if re.search(r"\bstack\b", low):
+        return "stack"
+    if re.search(r"\bqueue\b", low):
+        return "queue"
+    if re.search(r"linked\s+list|\bfloyd\b|loop\s+(start|detection)|detect\s+(a\s+)?loop|\blist\b", low):
+        return "list"
     return None
 
 
@@ -1096,7 +1131,9 @@ def vault_search(conn, question, limit=3):
             expanded.extend(SYNONYMS[token].split())
     query = list(dict.fromkeys(expanded))[:60]
 
-    if not wants_asm:
+    if wants_asm:
+        docs = [doc for doc in docs if doc["is_asm"]]
+    else:
         docs = [doc for doc in docs if not doc["is_asm"]]
     if family:
         narrowed = [doc for doc in docs if document_family(doc["name"]) == family]
@@ -1162,11 +1199,14 @@ def main():
         lines.append(line)
     question = "\n".join(lines).strip()
     if not question:
+        print("No question was pasted. Run start.bat again, paste the question,")
+        print("then type END on its own line and press Enter.")
         return
 
     os.makedirs(OUT_DIR, exist_ok=True)
     for old in os.listdir(OUT_DIR):
-        if old.startswith("answer_") or old == "ANSWER_SUMMARY.txt":
+        if old.startswith("answer_") or old.startswith("exam_notes_") \
+                or old == "ANSWER_SUMMARY.txt" or old == "matched_reference.txt":
             try:
                 os.remove(os.path.join(OUT_DIR, old))
             except OSError:
@@ -1312,6 +1352,9 @@ def main():
     # instead of dumping a whole reference file (over-generation fix)
     # ---------------------------------------------------------------
     spec = specgen.analyse(question)
+    if ASM_CUE.search(question.lower()):
+        # An assembly question must never be answered with generated C++.
+        spec["family"] = "none"
     if spec["family"] != "none":
         code = specgen.build(spec)
         checks = specgen.validate(spec, code)

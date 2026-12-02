@@ -1,6 +1,6 @@
 // KEYWORDS: avl dictionary word index balance rotation insert delete
-// Dictionary word index kept balanced
-// Scenario: Dictionary word index kept balanced. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Balanced dictionary index in an AVL tree
+// Scenario: Balanced dictionary index in an AVL tree. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
 #include <iostream>
 
 using namespace std;

@@ -2082,6 +2082,137 @@ def _heap_min():
     return text
 
 
+@template("heap_sort")
+def _heap_sort():
+    return r'''// {{TITLE}}
+// {{SCENARIO}}
+// KEYWORDS: {{KEYWORDS}}
+#include <iostream>
+using namespace std;
+
+const int SIZE = {{CAP}};
+
+class {{CLASS}} {
+private:
+    {{TYPE}} data[SIZE];
+    int count;
+
+    void swapValues(int first, int second) {
+        {{TYPE}} hold = data[first];
+        data[first] = data[second];
+        data[second] = hold;
+    }
+
+    void siftDown(int index, int last) {
+        // A max heap keeps the biggest value at the parent, so the sort ends ascending.
+        while (true) {
+            int largest = index;
+            int left = 2 * index + 1;
+            int right = 2 * index + 2;
+            if (left <= last && data[left] > data[largest]) {
+                largest = left;
+            }
+            if (right <= last && data[right] > data[largest]) {
+                largest = right;
+            }
+            if (largest == index) {
+                return;
+            }
+            swapValues(index, largest);
+            index = largest;
+        }
+    }
+
+public:
+    {{CLASS}}() {
+        // Nothing stored yet; the array is filled by insert().
+        count = 0;
+    }
+
+    bool isEmpty() {
+        return count == 0;
+    }
+
+    bool isFull() {
+        return count == SIZE;
+    }
+
+    void insert({{TYPE}} value) {
+        if (isFull()) {
+            cout << "Array is full: cannot insert " << value << endl;
+            return;
+        }
+        data[count] = value;
+        count++;
+    }
+
+    void sort() {
+        if (isEmpty()) {
+            cout << "Nothing to sort: the array is empty" << endl;
+            return;
+        }
+        // Phase 1: turn the whole array into a max heap, bottom up.
+        for (int i = count / 2 - 1; i >= 0; i--) {
+            siftDown(i, count - 1);
+        }
+        // Phase 2: the root is the biggest, swap it to the end and shrink the heap.
+        for (int last = count - 1; last > 0; last--) {
+            swapValues(0, last);
+            siftDown(0, last - 1);
+        }
+    }
+
+    void display() {
+        if (isEmpty()) {
+            cout << "The array is empty" << endl;
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            cout << data[i] << " ";
+        }
+        cout << endl;
+    }
+
+    {{TYPE}} valueAt(int index) {
+        if (index < 0 || index >= count) {
+            cout << "Index out of range: " << index << endl;
+            return data[0];
+        }
+        return data[index];
+    }
+};
+
+int main() {
+    {{CLASS}} list;
+
+    list.insert({{D1}});
+    list.insert({{D2}});
+    list.insert({{D3}});
+    list.insert({{D4}});
+    list.insert({{S1}});
+    list.insert({{S2}});
+
+    cout << "Before sorting: ";
+    list.display();
+
+    list.sort();
+
+    cout << "After heap sort: ";
+    list.display();
+    cout << "Smallest value: " << list.valueAt(0) << endl;
+    cout << "Largest value: " << list.valueAt(5) << endl;
+
+    list.valueAt(99);
+
+    {{CLASS}} emptyList;
+    emptyList.sort();
+
+    system("pause");
+    return 0;
+}
+'''
+
+
 @template("hash_chaining")
 def _hash_chaining():
     return r'''// {{TITLE}}
@@ -4343,7 +4474,7 @@ SCENARIOS["priority_queue"] = [
     scenario("os_scheduler", "CPU scheduler by priority",
              "operating system scheduler cpu process priority preemptive queue",
              [1001, 1002, 1003, 1004], "PriorityScheduler", "int", 0),
-    scenario("courier_express", "Courier express vs normal parcels",
+    scenario("courier_express", "Courier express parcels with a priority queue",
              "courier parcel express priority delivery queue urgent",
              [501, 502, 503, 504], "DeliveryQueue", "int", 0),
 ]
@@ -4406,7 +4537,7 @@ SCENARIOS["avl"] = [
     scenario("flight_index", "Balanced flight index",
              "avl tree rotation ll rr lr rl balanced insert delete height",
              [30, 20, 10, 40], "AVLTree", "int", 0),
-    scenario("dictionary_index", "Dictionary word index kept balanced",
+    scenario("dictionary_index", "Balanced dictionary index in an AVL tree",
              "avl dictionary word index balance rotation insert delete",
              [30, 20, 10, 40], "AVLTree", "int", 0),
     scenario("exam_marks", "Marks index with rotations shown",
@@ -4436,6 +4567,18 @@ SCENARIOS["heap_min"] = [
     scenario("patient_vitals", "Lowest reading first monitor",
              "min heap monitor reading lowest vital smallest",
              [96, 88, 102, 91], "VitalHeap", "int", 12),
+]
+
+SCENARIOS["heap_sort"] = [
+    scenario("marks_sort", "Marks sorted by heap sort",
+             "heap sort heapsort marks ascending order array sift down bottom up", [72, 45, 90, 61],
+             "MarkSorter", "int", 12),
+    scenario("salary_sort", "Salary figures sorted by heap sort",
+             "heap sort heapsort salary ascending order array sift down bottom up", [45000, 32000, 61000, 27000],
+             "SalarySorter", "int", 12),
+    scenario("delivery_time_sort", "Delivery times sorted by heap sort",
+             "heap sort heapsort delivery time ascending order array sift down bottom up", [40, 15, 55, 25],
+             "TimeSorter", "int", 12),
 ]
 
 SCENARIOS["hash_chaining"] = [
@@ -4516,12 +4659,12 @@ SCENARIOS["graph_dfs"] = [
 ]
 
 SCENARIOS["graph_dfs_iterative"] = [
-    scenario("maze_search", "Maze corridor search with a stack",
+    scenario("maze_search", "Iterative DFS over a maze corridor graph",
              "graph dfs iterative stack maze corridor discovery order",
              [0, 1, 2, 3], "Graph", "int", 0,
              graph={"n": 8, "setup": named(SECTOR_NAMES) + "\n" + edges(SECTOR_EDGES),
                     "start": 0}),
-    scenario("dependency_walk", "Dependency walk with an explicit stack",
+    scenario("dependency_walk", "Iterative DFS on a dependency graph",
              "graph dfs iterative stack dependency walk discovery order",
              [0, 1, 2, 3], "Graph", "int", 0,
              graph={"n": 7, "setup": named(CAMPUS_NAMES) + "\n" + edges(CAMPUS_EDGES),
@@ -4583,7 +4726,7 @@ SCENARIOS["graph_topological"] = [
              "topological sort dag course plan prerequisite indegree order",
              [0, 1, 2, 3], "Graph", "int", 0,
              graph={"n": 6, "setup": named(DEPENDS_NAMES) + "\n" + edges(DEPENDS_EDGES)}),
-    scenario("build_order", "Build order for a project",
+    scenario("build_order", "Project build order by topological sort",
              "topological sort dag build order dependency indegree",
              [0, 1, 2, 3], "Graph", "int", 0,
              graph={"n": 6, "setup": named(DEPENDS_NAMES) + "\n" + edges(DEPENDS_EDGES)}),
@@ -4741,6 +4884,12 @@ def main():
     only = sys.argv[1] if len(sys.argv) > 1 else None
     jobs = build(only)
     os.makedirs(VAULT, exist_ok=True)
+    if not only:
+        # A full build owns the folder: stale files from older numbering go away,
+        # otherwise two files share a number and the search picks the wrong one.
+        for old in os.listdir(VAULT):
+            if old.endswith(".cpp"):
+                os.remove(os.path.join(VAULT, old))
     sys.path.insert(0, os.path.join(BASE, "Exam_AI"))
     import check as checker  # noqa: E402
 
@@ -5124,6 +5273,7 @@ int main() {
 
     list.createLoop(99);
 
+    system("pause");
     return 0;
 }
 '''
@@ -5545,6 +5695,11 @@ add("heap_min",
              "min heap waiting time shortest service priority",
              [14, 3, 22, 7], "WaitHeap", "int", 10))
 
+add("heap_sort",
+    scenario("lab_marks_sort", "Lab marks sorted by heap sort",
+             "heap sort heapsort lab marks ascending order array sift down bottom up",
+             [88, 42, 76, 55], "LabSorter", "int", 12))
+
 add("hash_chaining",
     scenario("vehicle_records", "Vehicle record lookup",
              "hash table chaining vehicle record collision bucket search",
@@ -5600,7 +5755,7 @@ add("graph_dfs",
              [0, 1, 2, 3], "Graph", "int", 0))
 
 add("graph_dfs_iterative",
-    scenario("sector_stack_walk", "Sector walk with an explicit stack",
+    scenario("sector_stack_walk", "Iterative DFS over the sector graph",
              "graph dfs iterative stack sector discovery order",
              [0, 1, 2, 3], "Graph", "int", 0))
 
@@ -5648,7 +5803,7 @@ ORDER = ["stack_array", "stack_linked", "stack_balanced", "stack_infix_postfix",
          "stack_postfix_eval", "queue_array", "queue_linked", "queue_two_stacks",
          "deque_array", "priority_queue", "list_singly", "list_doubly", "list_circular",
          "list_merge_sorted", "list_loop_start", "bst", "avl", "heap_max", "heap_min",
-         "hash_chaining", "hash_linear", "hash_quadratic", "hash_double",
+         "heap_sort", "hash_chaining", "hash_linear", "hash_quadratic", "hash_double",
          "graph_matrix_bfs", "graph_list_bfs", "graph_bfs_path", "graph_dfs",
          "graph_dfs_iterative", "graph_dijkstra", "graph_prim", "graph_kruskal",
          "graph_cycle", "graph_topological", "graph_components"]

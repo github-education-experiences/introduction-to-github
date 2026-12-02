@@ -16,7 +16,7 @@ WHAT IS IN THIS FOLDER
        solved for real: the numbers printed by the program are the
        numbers computed from your own edge table.
      * Everything else (AVL, heap, hashing, graphs, 8086 code) comes
-       from the vault - 122 verified C++ programs and 20 assembly
+       from the vault - 126 verified C++ programs and 20 assembly
        programs, each one complete and compile-tested.
 
   2. NOTES       written after every answer

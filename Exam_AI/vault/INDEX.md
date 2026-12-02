@@ -1,6 +1,6 @@
 # Vault index - question to file map
 
-**122 complete C++ programs.** Every file compiles with `g++ -Wall -Wextra`, runs,
+**126 complete C++ programs.** Every file compiles with `g++ -Wall -Wextra`, runs,
 and passes `check.py` at **10.0/10**. Each starts with a `KEYWORDS:` line that
 `start.bat` uses to rank it against your question.
 
@@ -54,7 +54,7 @@ next to it list the exact lines to touch.
 | Undo and redo buffer | `034_deque_array_undo_buffer.cpp` |
 | Hospital emergency triage | `035_priority_queue_hospital_triage.cpp` |
 | CPU scheduler by priority | `036_priority_queue_os_scheduler.cpp` |
-| Courier express vs normal parcels | `037_priority_queue_courier_express.cpp` |
+| Courier express parcels with a priority queue | `037_priority_queue_courier_express.cpp` |
 | Ward triage by severity code | `038_priority_queue_ward_triage.cpp` |
 
 ## Linked lists
@@ -91,11 +91,11 @@ next to it list the exact lines to touch.
 | Employee id search tree | `061_bst_employee_tree.cpp` |
 | Word index tree | `062_bst_word_tree.cpp` |
 | Balanced flight index | `063_avl_flight_index.cpp` |
-| Dictionary word index kept balanced | `064_avl_dictionary_index.cpp` |
+| Balanced dictionary index in an AVL tree | `064_avl_dictionary_index.cpp` |
 | Marks index with rotations shown | `065_avl_exam_marks.cpp` |
 | Balanced employee index | `066_avl_employee_balanced.cpp` |
 
-## Heaps
+## Heaps and heap sort
 
 | Scenario in the file | File |
 |---|---|
@@ -107,67 +107,71 @@ next to it list the exact lines to touch.
 | Nearest request first | `072_heap_min_nearest_request.cpp` |
 | Lowest reading first monitor | `073_heap_min_patient_vitals.cpp` |
 | Shortest waiting time first | `074_heap_min_waiting_time.cpp` |
+| Marks arranged from lowest to highest | `075_heap_sort_marks_sort.cpp` |
+| Salary list arranged in order | `076_heap_sort_salary_sort.cpp` |
+| Delivery times sorted by clock | `077_heap_sort_delivery_time_sort.cpp` |
+| Lab marks in ascending order | `078_heap_sort_lab_marks_sort.cpp` |
 
 ## Hashing
 
 | Scenario in the file | File |
 |---|---|
-| Bank account lookup by number | `075_hash_chaining_bank_account_lookup.cpp` |
-| Student roll lookup | `076_hash_chaining_student_roll_lookup.cpp` |
-| Word frequency in a document | `077_hash_chaining_word_frequency.cpp` |
-| Vehicle record lookup | `078_hash_chaining_vehicle_records.cpp` |
-| Course code lookup | `079_hash_chaining_course_codes.cpp` |
-| Library ISBN lookup with linear probing | `080_hash_linear_library_isbn.cpp` |
-| Vehicle registration lookup | `081_hash_linear_vehicle_registry.cpp` |
-| Phone directory linear probing | `082_hash_linear_phone_directory.cpp` |
-| Student roll probing | `083_hash_linear_roll_probing.cpp` |
-| CNIC probing | `084_hash_linear_cnic_probing.cpp` |
-| CNIC records with quadratic probing | `085_hash_quadratic_cnic_records.cpp` |
-| Exam seat lookup quadratic probing | `086_hash_quadratic_exam_seats.cpp` |
-| Book code quadratic probing | `087_hash_quadratic_book_code_probing.cpp` |
-| Double hashing lab task | `088_hash_double_double_hashing_lab.cpp` |
-| Employee record with double hashing | `089_hash_double_employee_double.cpp` |
+| Bank account lookup by number | `079_hash_chaining_bank_account_lookup.cpp` |
+| Student roll lookup | `080_hash_chaining_student_roll_lookup.cpp` |
+| Word frequency in a document | `081_hash_chaining_word_frequency.cpp` |
+| Vehicle record lookup | `082_hash_chaining_vehicle_records.cpp` |
+| Course code lookup | `083_hash_chaining_course_codes.cpp` |
+| Library ISBN lookup with linear probing | `084_hash_linear_library_isbn.cpp` |
+| Vehicle registration lookup | `085_hash_linear_vehicle_registry.cpp` |
+| Phone directory linear probing | `086_hash_linear_phone_directory.cpp` |
+| Student roll probing | `087_hash_linear_roll_probing.cpp` |
+| CNIC probing | `088_hash_linear_cnic_probing.cpp` |
+| CNIC records with quadratic probing | `089_hash_quadratic_cnic_records.cpp` |
+| Exam seat lookup quadratic probing | `090_hash_quadratic_exam_seats.cpp` |
+| Book code quadratic probing | `091_hash_quadratic_book_code_probing.cpp` |
+| Double hashing lab task | `092_hash_double_double_hashing_lab.cpp` |
+| Employee record with double hashing | `093_hash_double_employee_double.cpp` |
 
 ## Graphs: representation and traversal
 
 | Scenario in the file | File |
 |---|---|
-| Airspace sector network breadth first | `090_graph_matrix_bfs_airspace_sectors.cpp` |
-| Campus map breadth first | `091_graph_matrix_bfs_campus_map.cpp` |
-| Friend network breadth first | `092_graph_matrix_bfs_social_network_bfs.cpp` |
-| City map breadth first | `093_graph_matrix_bfs_city_map_bfs.cpp` |
-| Flight route network adjacency list | `094_graph_list_bfs_flight_routes.cpp` |
-| Metro station network adjacency list | `095_graph_list_bfs_metro_lines.cpp` |
-| Friend network adjacency list | `096_graph_list_bfs_friends_list.cpp` |
-| Fewest hops between sectors | `097_graph_bfs_path_sector_hops.cpp` |
-| Fewest hops for a delivery | `098_graph_bfs_path_delivery_hops.cpp` |
-| Radar sweep depth first | `099_graph_dfs_sector_sweep.cpp` |
-| Campus connectivity depth first | `100_graph_dfs_campus_dfs.cpp` |
-| Maze search depth first | `101_graph_dfs_maze_dfs.cpp` |
-| Maze corridor search with a stack | `102_graph_dfs_iterative_maze_search.cpp` |
-| Dependency walk with an explicit stack | `103_graph_dfs_iterative_dependency_walk.cpp` |
-| Sector walk with an explicit stack | `104_graph_dfs_iterative_sector_stack_walk.cpp` |
+| Airspace sector network breadth first | `094_graph_matrix_bfs_airspace_sectors.cpp` |
+| Campus map breadth first | `095_graph_matrix_bfs_campus_map.cpp` |
+| Friend network breadth first | `096_graph_matrix_bfs_social_network_bfs.cpp` |
+| City map breadth first | `097_graph_matrix_bfs_city_map_bfs.cpp` |
+| Flight route network adjacency list | `098_graph_list_bfs_flight_routes.cpp` |
+| Metro station network adjacency list | `099_graph_list_bfs_metro_lines.cpp` |
+| Friend network adjacency list | `100_graph_list_bfs_friends_list.cpp` |
+| Fewest hops between sectors | `101_graph_bfs_path_sector_hops.cpp` |
+| Fewest hops for a delivery | `102_graph_bfs_path_delivery_hops.cpp` |
+| Radar sweep depth first | `103_graph_dfs_sector_sweep.cpp` |
+| Campus connectivity depth first | `104_graph_dfs_campus_dfs.cpp` |
+| Maze search depth first | `105_graph_dfs_maze_dfs.cpp` |
+| Iterative DFS over a maze corridor graph | `106_graph_dfs_iterative_maze_search.cpp` |
+| Iterative DFS on a dependency graph | `107_graph_dfs_iterative_dependency_walk.cpp` |
+| Iterative DFS over the sector graph | `108_graph_dfs_iterative_sector_stack_walk.cpp` |
 
 ## Graphs: shortest path, spanning tree, ordering
 
 | Scenario in the file | File |
 |---|---|
-| Cheapest road route between cities | `105_graph_dijkstra_city_roads.cpp` |
-| Cheapest flight fare network | `106_graph_dijkstra_flight_costs.cpp` |
-| Cheapest delivery route | `107_graph_dijkstra_delivery_cost.cpp` |
-| Cheapest bus fare route | `108_graph_dijkstra_bus_fare.cpp` |
-| Minimum road cost to connect all sectors | `109_graph_prim_tower_coverage.cpp` |
-| Minimum cable to connect campus buildings | `110_graph_prim_campus_wiring.cpp` |
-| Electricity poles to connect villages | `111_graph_prim_village_electricity.cpp` |
-| Road project with Kruskal | `112_graph_kruskal_road_project.cpp` |
-| Network cabling with Kruskal | `113_graph_kruskal_network_cabling.cpp` |
-| Campus fibre with Kruskal | `114_graph_kruskal_campus_fibre.cpp` |
-| Circular course prerequisites | `115_graph_cycle_course_prerequisites.cpp` |
-| Task dependency deadlock | `116_graph_cycle_task_deadlock.cpp` |
-| Circular prerequisites | `117_graph_cycle_prereq_cycle.cpp` |
-| Study plan topological order | `118_graph_topological_course_plan.cpp` |
-| Build order for a project | `119_graph_topological_build_order.cpp` |
-| Course sequence plan | `120_graph_topological_course_sequence.cpp` |
-| Disconnected hostel blocks | `121_graph_components_hostel_blocks.cpp` |
-| Separate island groups | `122_graph_components_island_groups.cpp` |
+| Cheapest road route between cities | `109_graph_dijkstra_city_roads.cpp` |
+| Cheapest flight fare network | `110_graph_dijkstra_flight_costs.cpp` |
+| Cheapest delivery route | `111_graph_dijkstra_delivery_cost.cpp` |
+| Cheapest bus fare route | `112_graph_dijkstra_bus_fare.cpp` |
+| Minimum road cost to connect all sectors | `113_graph_prim_tower_coverage.cpp` |
+| Minimum cable to connect campus buildings | `114_graph_prim_campus_wiring.cpp` |
+| Electricity poles to connect villages | `115_graph_prim_village_electricity.cpp` |
+| Road project with Kruskal | `116_graph_kruskal_road_project.cpp` |
+| Network cabling with Kruskal | `117_graph_kruskal_network_cabling.cpp` |
+| Campus fibre with Kruskal | `118_graph_kruskal_campus_fibre.cpp` |
+| Circular course prerequisites | `119_graph_cycle_course_prerequisites.cpp` |
+| Task dependency deadlock | `120_graph_cycle_task_deadlock.cpp` |
+| Circular prerequisites | `121_graph_cycle_prereq_cycle.cpp` |
+| Study plan topological order | `122_graph_topological_course_plan.cpp` |
+| Build order for a project | `123_graph_topological_build_order.cpp` |
+| Course sequence plan | `124_graph_topological_course_sequence.cpp` |
+| Disconnected hostel blocks | `125_graph_components_hostel_blocks.cpp` |
+| Separate island groups | `126_graph_components_island_groups.cpp` |
 

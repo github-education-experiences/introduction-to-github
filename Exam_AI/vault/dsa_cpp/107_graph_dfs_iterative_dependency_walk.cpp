@@ -1,6 +1,6 @@
 // KEYWORDS: graph dfs iterative stack dependency walk discovery order
-// Dependency walk with an explicit stack
-// Scenario: Dependency walk with an explicit stack. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Iterative DFS on a dependency graph
+// Scenario: Iterative DFS on a dependency graph. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
 #include <iostream>
 
 using namespace std;

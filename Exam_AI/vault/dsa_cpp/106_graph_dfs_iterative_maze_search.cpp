@@ -1,6 +1,6 @@
-// KEYWORDS: graph dfs iterative stack sector discovery order
-// Sector walk with an explicit stack
-// Scenario: Sector walk with an explicit stack. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// KEYWORDS: graph dfs iterative stack maze corridor discovery order
+// Iterative DFS over a maze corridor graph
+// Scenario: Iterative DFS over a maze corridor graph. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
 #include <iostream>
 
 using namespace std;
@@ -104,7 +104,26 @@ public:
 
 int main() {
     Graph graph;
-    
+        graph.setName(0, "Alpha");
+    graph.setName(1, "Bravo");
+    graph.setName(2, "Charlie");
+    graph.setName(3, "Delta");
+    graph.setName(4, "Echo");
+    graph.setName(5, "Foxtrot");
+    graph.setName(6, "Golf");
+    graph.setName(7, "Hotel");
+    graph.addEdge(0, 1);
+    graph.addEdge(0, 2);
+    graph.addEdge(0, 3);
+    graph.addEdge(1, 4);
+    graph.addEdge(1, 5);
+    graph.addEdge(2, 3);
+    graph.addEdge(2, 5);
+    graph.addEdge(3, 6);
+    graph.addEdge(4, 7);
+    graph.addEdge(5, 6);
+    graph.addEdge(5, 7);
+    graph.addEdge(6, 7);
     cout << (graph.isEmpty() ? "Graph is empty" : "Graph has edges") << endl;
 
     graph.display();

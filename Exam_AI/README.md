@@ -55,7 +55,7 @@ start.bat  solve.py  specgen.py  coach.py      answering and notes
 check.bat  check.py                            grading your own code
 setup.bat  setup.py  selfcheck.bat  selfcheck.py   portability + readiness
 runtime\python\   bundled CPython 3.13 for Windows (do not delete)
-vault/dsa_cpp/    122 verified C++ answers
+vault/dsa_cpp/    126 verified C++ answers
 vault/coal_asm/   20 verified 8086 answers
 vault/INDEX.md    question type -> file
 answers/          output: answers, notes, check_report.txt

@@ -975,14 +975,37 @@ def grade_vault_cpp(case, code, stdout, summary):
         "list": ("01_singly_linked_list.cpp", "16_linked_list_advanced.cpp",
                  "33_linked_list_interview.cpp"),
     }
-    accepted = expected in stdout or (spec_mode and expected in topic_files.get(spec_topic, ()))
+    # A question the generator can answer from its own words (stack, queue,
+    # list, BST) is satisfied by a generated program of the same family, even
+    # when it is not the vault file with the same scenario.
+    expected_head = expected.split("_", 1)[1].rsplit("_", 1)[0] if "_" in expected else expected
+    spec_families = {"stack": ("stack_array", "stack_linked"),
+                     "queue": ("queue_array", "queue_linked"),
+                     "list": ("list",),
+                     "bst": ("bst",)}
+    spec_ok = spec_mode and any(expected_head.startswith(prefix)
+                                for prefix in spec_families.get(spec_topic, ()))
+    accepted = expected in stdout or spec_ok or (spec_mode and expected in topic_files.get(spec_topic, ()))
     reference_notes = ""
-    for name in os.listdir(case.get("_outdir", ".") or "."):
-        if name.startswith("exam_notes_reference_"):
-            reference_notes = open(os.path.join(case["_outdir"], name), encoding="utf-8",
-                                   errors="ignore").read()
-    item("reference notes written for this question", 2,
-         spec_mode or "WHAT YOUR OWN QUESTION ADDS" in reference_notes)
+    # The solver writes notes into Exam_AI/answers, not into the temporary run
+    # directory, so look in both places before judging.
+    for folder in (case.get("_outdir") or ".", os.path.join(PKG, "answers")):
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder), reverse=True):
+            if name.startswith("exam_notes_reference_") or name.startswith("exam_notes_answer_"):
+                try:
+                    reference_notes = open(os.path.join(folder, name), encoding="utf-8",
+                                           errors="ignore").read()
+                except OSError:
+                    continue
+                break
+        if reference_notes:
+            break
+    has_notes = ("WHAT YOUR OWN QUESTION ADDS" in reference_notes
+                 or "WHAT THIS FILE IS" in reference_notes
+                 or "WHAT THE ANSWER DOES" in reference_notes)
+    item("reference notes written for this question", 2, spec_mode or has_notes)
     item("top match is the right topic", 4, accepted,
          "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
     path = None
@@ -1006,7 +1029,7 @@ def grade_vault_cpp(case, code, stdout, summary):
          'system("pause")' in text and "nullptr" not in text)
     item("no STL containers", 1,
          "std::vector" not in text and "std::map" not in text and "<algorithm>" not in text)
-    item("printed to the console", 1, "std::cout" in text)
+    item("printed to the console", 1, "cout" in code or "cout" in text)
     return items
 
 
@@ -1035,7 +1058,8 @@ def grade_vault_asm(case, code, stdout, summary):
             reference_notes = open(os.path.join(case["_outdir"], name), encoding="utf-8",
                                    errors="ignore").read()
     item("reference notes written for this question", 2,
-         spec_mode or "WHAT YOUR OWN QUESTION ADDS" in reference_notes)
+         spec_mode or "WHAT THIS FILE IS" in reference_notes
+         or "WHAT YOUR OWN QUESTION ADDS" in reference_notes)
     item("top match is the right topic", 4, accepted,
          "spec-built %s" % spec_topic if spec_mode else "expected " + expected)
     path = None

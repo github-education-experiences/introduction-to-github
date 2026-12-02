@@ -1,6 +1,6 @@
 // KEYWORDS: courier parcel express priority delivery queue urgent
-// Courier express vs normal parcels
-// Scenario: Courier express vs normal parcels. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
+// Courier express parcels with a priority queue
+// Scenario: Courier express parcels with a priority queue. The structure itself is the standard one the paper expects; rename the class and the data to match the question.
 #include <iostream>
 
 using namespace std;

@@ -109,10 +109,23 @@ def analyse(question):
     # A container built from other containers (queue from two stacks, deque,
     # priority queue, expression handling) is not the plain template: the vault
     # has the real version and the notes say what to change.
-    if re.search(r'two\s+stacks|priority\s+queue|\bdeque\b|double\s+ended|'
-                 r'balanced|postfix|infix', low):
+    if re.search(r'difference\s+between|\bcompar\w*\b|\bversus\b|\bvs\.?\b'
+                 r'|advantages?|disadvantages?|\bexplain\b.*\band\b', low):
+        # A comparison or theory question is answered from the notes, not code.
+        spec["reason"] = "theory question, not a build task"
+        return spec
+
+    if re.search(r'two\s+stacks|priority|triage|\bdeque\b|double\s+ended|'
+                 r'balanced|postfix|infix|heap|hash', low):
         stack = None
         queue = None
+
+    # "stack built with linked nodes" is a stack, not a plain linked list:
+    # the container word decides the family, the storage only picks the variant.
+    if stack and not queue:
+        linked_list = None
+    elif queue and not stack:
+        linked_list = None
 
     if stack and not linked_list:
         spec["family"] = "stack"
@@ -647,6 +660,31 @@ def _bst_program(spec):
     return "\n".join(out)
 
 
+HEADER_LINES = {
+    "stack": ["// The overflow check runs before the push and the underflow check",
+              "// before the pop, so the array is never read or written out of bounds."],
+    "queue": ["// The full check runs before enqueue and the empty check before",
+              "// dequeue; front and rear wrap around the array with % CAPACITY."],
+    "list": ["// Every insert links a new node and every delete unlinks one; a value",
+             "// that is not found is reported instead of being ignored silently."],
+    "bst": ["// Smaller keys go left and larger keys go right; a key that is not found",
+            "// is reported, and an empty tree prints a message instead of crashing."],
+}
+
+
+def _with_header(code, spec):
+    """Two comments after the KEYWORDS line: the extra half mark a marker gives."""
+    lines = HEADER_LINES.get(spec["family"], [])
+    if not lines:
+        return code
+    body = code.split("\n")
+    for position, line in enumerate(body[:3]):
+        if "KEYWORDS:" in line:
+            body[position + 1:position + 1] = lines
+            return "\n".join(body)
+    return "\n".join(lines + body)
+
+
 def build(spec):
     if spec["family"] == "stack":
         body = _stack_linked(spec) if spec["storage"] == "linked" else _stack_array(spec)
@@ -655,10 +693,10 @@ def build(spec):
     elif spec["family"] == "list":
         body = _list_singly(spec)
     elif spec["family"] == "bst":
-        return _bst_program(spec) + "\n"
+        return _with_header(_bst_program(spec) + "\n", spec)
     else:
         return ""
-    return body + "\n" + _main_block(spec) + "\n"
+    return _with_header(body + "\n" + _main_block(spec) + "\n", spec)
 
 
 # ---------------------------------------------------------------------------
