@@ -20,7 +20,7 @@ rem --- (python313.zip). If it cannot, this folder was not extracted whole. -
 "%BUNDLED%" -c "import os, sys" >nul 2>&1
 if errorlevel 1 goto testfallback
 rem --- and it must be able to import this folder's own modules -----
-"%BUNDLED%" -c "import specgen, diffnotes, compiler, templates" >nul 2>&1
+"%BUNDLED%" -c "import spec_builder, notes_diff, toolchain, catalog" >nul 2>&1
 if not errorlevel 1 goto bundled
 
 :testfallback
@@ -33,19 +33,19 @@ goto brokenruntime
 :bundled
 cls
 echo ==========================================================
-echo   Exam_AI - CHECK MY ANSWER
+echo   DSA_Kit - CHECK MY ANSWER
 echo ==========================================================
 echo   Paste the C++ you wrote (or the file name), then END.
 echo ==========================================================
-"%BUNDLED%" check.py
+"%BUNDLED%" grade.py
 goto done
 
 :pathpython
-python check.py
+python grade.py
 goto done
 
 :pylauncher
-py -3 check.py
+py -3 grade.py
 goto done
 
 :done
@@ -58,10 +58,10 @@ echo ==========================================================
 echo   The Python runtime is missing from this folder.
 echo ==========================================================
 echo   It lives in  runtime\python\python.exe  and ships inside
-echo   Exam_AI.zip, so this means the folder was copied without
+echo   DSA_Kit.zip, so this means the folder was copied without
 echo   it, or an antivirus removed it.
 echo.
-echo   Fix: extract Exam_AI.zip again, all of it.
+echo   Fix: extract DSA_Kit.zip again, all of it.
 echo   Nothing has to be installed - Python is already inside.
 echo ==========================================================
 echo.
@@ -78,8 +78,8 @@ echo.
 echo   This happens when the zip is opened and the files are
 echo   dragged out, or when an antivirus removes the library.
 echo.
-echo   Fix: right click Exam_AI.zip -^> Extract All -^> C:\
-echo        then run setup.bat from C:\Exam_AI.
+echo   Fix: right click DSA_Kit.zip -^> Extract All -^> C:\
+echo        then run setup.bat from C:\DSA_Kit.
 echo ==========================================================
 echo.
 pause

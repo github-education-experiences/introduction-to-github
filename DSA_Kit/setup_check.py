@@ -1,4 +1,4 @@
-"""Exam_AI setup / portability check.
+"""DSA_Kit setup / portability check.
 
 Run this once on any new PC, before the exam:  double click setup.bat
 
@@ -22,7 +22,7 @@ import sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 RUNTIME = os.path.join(BASE, "runtime", "python", "python.exe")
-VAULT = os.path.join(BASE, "vault")
+LIBRARY = os.path.join(BASE, "library")
 
 results = []
 
@@ -48,7 +48,7 @@ def warn(text, detail=""):
 
 def main():
     print("=" * 66)
-    print("  Exam_AI - SETUP / PORTABILITY CHECK")
+    print("  DSA_Kit - SETUP / PORTABILITY CHECK")
     print("=" * 66)
     print("  Windows %s  |  %s" % (platform.release(), platform.machine()))
     print("")
@@ -83,18 +83,18 @@ def main():
 
     # ---- 3. the vault ------------------------------------------------------
     cpp = asm = 0
-    if os.path.isdir(os.path.join(VAULT, "dsa_cpp")):
-        cpp = len([n for n in os.listdir(os.path.join(VAULT, "dsa_cpp"))
+    if os.path.isdir(os.path.join(LIBRARY, "cpp")):
+        cpp = len([n for n in os.listdir(os.path.join(LIBRARY, "cpp"))
                    if n.endswith(".cpp")])
-    if os.path.isdir(os.path.join(VAULT, "coal_asm")):
-        asm = len([n for n in os.listdir(os.path.join(VAULT, "coal_asm"))
+    if os.path.isdir(os.path.join(LIBRARY, "asm")):
+        asm = len([n for n in os.listdir(os.path.join(LIBRARY, "asm"))
                    if n.endswith(".asm")])
-    check("vault/dsa_cpp", cpp > 0, "%d C++ answers" % cpp)
-    check("vault/coal_asm", asm > 0, "%d assembly answers" % asm)
-    check("vault/INDEX.md", os.path.isfile(os.path.join(VAULT, "INDEX.md")))
+    check("library/cpp", cpp > 0, "%d C++ answers" % cpp)
+    check("library/asm", asm > 0, "%d assembly answers" % asm)
+    check("library/INDEX.md", os.path.isfile(os.path.join(LIBRARY, "INDEX.md")))
 
     # ---- 4. write access ---------------------------------------------------
-    answers = os.path.join(BASE, "answers")
+    answers = os.path.join(BASE, "output")
     writable = False
     try:
         os.makedirs(answers, exist_ok=True)
@@ -105,21 +105,21 @@ def main():
         writable = True
     except OSError as error:
         print("       %s" % error)
-    check("answers\\ is writable", writable,
-          "" if writable else "move the folder to C:\\Exam_AI")
+    check("output\\ is writable", writable,
+          "" if writable else "move the folder to C:\\DSA_Kit")
 
     # ---- 5. compiler (optional, but tested for real) ----------------------
     state = {}
     try:
-        import compiler as compiler_finder
+        import toolchain as compiler_finder
         state = compiler_finder.find_working(refresh=True)
     except Exception as error:  # noqa: BLE001
         state = {"ok": False, "message": "could not run the compiler probe: %s" % error}
     if state.get("ok"):
-        check("compiler for check.bat", True,
+        check("compiler for grade.bat", True,
               "%s  (tested: compiled and ran a program)" % state["exe"])
     else:
-        warn("compiler for check.bat", "not usable on this PC")
+        warn("compiler for grade.bat", "not usable on this PC")
         print("")
         for row in (state.get("message") or "").splitlines():
             print("       " + row)
@@ -134,15 +134,15 @@ def main():
         for name in failures:
             print("    - %s" % name)
         print("")
-        print("  Re-extract Exam_AI.zip (the whole folder) and run this again.")
+        print("  Re-extract DSA_Kit.zip (the whole folder) and run this again.")
         return 1
     if state.get("ok"):
-        print("  SETUP OK - this PC can run start.bat, check.bat and selfcheck.bat.")
-        print("  The compiler was tested with a real program, so check.bat")
+        print("  SETUP OK - this PC can run ask.bat, grade.bat and verify.bat.")
+        print("  The compiler was tested with a real program, so grade.bat")
         print("  will compile and run your code here.")
     else:
         print("  SETUP OK - answers, notes and selfcheck work on this PC.")
-        print("  The compiler above cannot run, so check.bat will skip the")
+        print("  The compiler above cannot run, so grade.bat will skip the")
         print("  compile and analyzer lines and still give the logic marks.")
         print("  Fix it once (reinstall Code::Blocks with MinGW, or install")
         print("  MSYS2), then run setup.bat again - it will say 'tested'.")

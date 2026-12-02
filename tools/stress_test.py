@@ -1,4 +1,4 @@
-"""Stress test for Exam_AI: 1,000+ questions, in process, scored like a marker.
+"""Stress test for DSA_Kit: 1,000+ questions, in process, scored like a marker.
 
 For every program in the vault the test writes six different ways a paper could
 ask for it (title, keywords, class name, lab style, assignment style), plus a
@@ -8,7 +8,7 @@ question's own words, plus assembly questions. Each case records:
     which file answered it (top match) and whether that file is the right one
     the estimated mark out of 10 for the code the student would submit
 
-The mark comes from Exam_AI/check.py - the same compiler + checklist the student
+The mark comes from DSA_Kit/check.py - the same compiler + checklist the student
 sees - and is cached per file, so 1,200 questions cost a few hundred compiles.
 
 Usage:  python tools/stress_test.py [--limit N] [--verbose]
@@ -25,19 +25,19 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PKG = os.path.join(ROOT, "Exam_AI")
+PKG = os.path.join(ROOT, "DSA_Kit")
 sys.path.insert(0, PKG)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import build_vault  # noqa: E402
-import check as checker  # noqa: E402
-import solve  # noqa: E402
+import grade as checker  # noqa: E402
+import answer  # noqa: E402
 
 # Answers and notes go to a scratch folder: the stress run must never leave
 # 1,200 files in the student's answers folder.
 ANSWERS = tempfile.mkdtemp(prefix="exam_stress_")
-os.environ["EXAM_AI_OUT"] = ANSWERS
-solve.OUT_DIR = ANSWERS
+os.environ["KIT_OUT_DIR"] = ANSWERS
+answer.OUT_DIR = ANSWERS
 _compile_cache = {}
 
 
@@ -48,7 +48,7 @@ def answer_question(question):
     sys.stdin = io.StringIO(question + "\nEND\n")
     try:
         with contextlib.redirect_stdout(buffer):
-            solve.main()
+            answer.main()
     finally:
         sys.stdin = old_stdin
     return buffer.getvalue()
@@ -62,8 +62,8 @@ def generated_file(text):
     return None
 
 
-def vault_match(text):
-    match = re.search(r"^\[VAULT MATCH #1\] (\S+)", text, re.M)
+def library_match(text):
+    match = re.search(r"^\[(?:VAULT|LIBRARY) MATCH #1\] (\S+)", text, re.M)
     return match.group(1) if match else None
 
 
@@ -113,7 +113,7 @@ def vault_cases():
             "In the lab exam: " + short + ". No STL, use classes and a main function.",
         ]
         for number, question in enumerate(questions, 1):
-            cases.append({"kind": "vault", "template": template, "expected": filename,
+            cases.append({"kind": "library", "template": template, "expected": filename,
                           "question": question, "variant": number})
     return cases
 
@@ -173,8 +173,8 @@ def run_case(case):
     text = answer_question(case["question"])
     result = {"question": case["question"], "kind": case["kind"], "raw": text}
 
-    if case["kind"] == "vault":
-        got = vault_match(text)
+    if case["kind"] == "library":
+        got = library_match(text)
         path = generated_file(text)
         result["got"] = got or (os.path.basename(path) if path else "generated")
         result["exact"] = (got == case["expected"])
@@ -190,14 +190,14 @@ def run_case(case):
             if "Question type : single data structure" in text and family in text:
                 result["topic"] = True
                 result["got"] = "generated " + family + " from the question"
-        result["mark"] = mark_for_file(os.path.join(PKG, "vault", "dsa_cpp", case["expected"]))
+        result["mark"] = mark_for_file(os.path.join(PKG, "library", "cpp", case["expected"]))
         return result
 
     if case["kind"] == "spec":
         path = generated_file(text)
-        matched = vault_match(text)
+        matched = library_match(text)
         if matched:
-            path = os.path.join(PKG, "vault", "dsa_cpp", matched)
+            path = os.path.join(PKG, "library", "cpp", matched)
         result["got"] = os.path.basename(path) if path else "none"
         result["exact"] = "Requirement check:" in text or bool(matched)
         result["topic"] = (case["family"] in text
@@ -208,7 +208,7 @@ def run_case(case):
         return result
 
     # assembly: the vault answer must be an .asm file
-    got = vault_match(text)
+    got = library_match(text)
     result["got"] = got or "none"
     result["exact"] = bool(got) and got.endswith(".asm")
     result["topic"] = result["exact"]

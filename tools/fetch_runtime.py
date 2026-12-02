@@ -1,7 +1,7 @@
-"""Restore Exam_AI/runtime/python (portable Windows CPython) after a fresh clone.
+"""Restore DSA_Kit/runtime/python (portable Windows CPython) after a fresh clone.
 
 The runtime is intentionally not committed (21 MB of DLLs); it ships inside
-Exam_AI.zip. This script rebuilds it from the official CPython 3.13 embedded
+DSA_Kit.zip. This script rebuilds it from the official CPython 3.13 embedded
 distribution published on PyPI as `python-embed`, so the release zip can be
 rebuilt from a clean checkout.
 
@@ -17,7 +17,7 @@ import urllib.request
 import zipfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET = os.path.join(BASE, "Exam_AI", "runtime", "python")
+TARGET = os.path.join(BASE, "DSA_Kit", "runtime", "python")
 URL = "https://files.pythonhosted.org/packages/source/p/python-embed/python_embed-3.13.0.tar.gz"
 
 

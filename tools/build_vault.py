@@ -1,4 +1,4 @@
-"""Build the Exam_AI vault: one complete, compile-tested C++ program per file.
+"""Build the DSA_Kit vault: one complete, compile-tested C++ program per file.
 
 Each template below is a full program with {{PLACEHOLDERS}}. A scenario fills the
 placeholders (class name, type, capacity, demo values, wording), so one template
@@ -7,7 +7,7 @@ scenario variants a paper is likely to ask for.
 
 Every generated file must:
     compile with  g++ -std=c++11 -Wall -Wextra  and produce no warnings
-    pass Exam_AI/check.py at 10.0/10   (class, private data, constructor,
+    pass DSA_Kit/check.py at 10.0/10   (class, private data, constructor,
         no STL containers, error messages, named capacity, comments,
         function length, indentation, system("pause"), runs, prints)
 
@@ -23,7 +23,7 @@ import sys
 import tempfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VAULT = os.path.join(BASE, "Exam_AI", "vault", "dsa_cpp")
+VAULT = os.path.join(BASE, "DSA_Kit", "library", "cpp")
 
 # ---------------------------------------------------------------------------
 # templates
@@ -4917,8 +4917,8 @@ def main():
         for old in os.listdir(VAULT):
             if old.endswith(".cpp"):
                 os.remove(os.path.join(VAULT, old))
-    sys.path.insert(0, os.path.join(BASE, "Exam_AI"))
-    import check as checker  # noqa: E402
+    sys.path.insert(0, os.path.join(BASE, "DSA_Kit"))
+    import grade as checker  # noqa: E402
 
     written, failures = 0, []
     for filename, code, entry in jobs:

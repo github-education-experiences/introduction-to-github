@@ -7,12 +7,12 @@ is already on the machine, lets GCC's built-in static analyzer look for real
 bugs, runs the program, and prints what is still missing - with line numbers.
 
 Usage
-    python check.py                     paste the code, then END on its own line
-    python check.py answer.cpp          check a file
-    python check.py answer.cpp --question "Write a stack class ..."
+    python grade.py                     paste the code, then END on its own line
+    python grade.py answer.cpp          check a file
+    python grade.py answer.cpp --question "Write a stack class ..."
                                         also check the question's own names
 
-The report is written to answers\\check_report.txt as well.
+The report is written to output\\check_report.txt as well.
 """
 
 import os
@@ -21,10 +21,10 @@ import subprocess
 import sys
 import tempfile
 
-import compiler as compiler_finder
+import toolchain as compiler_finder
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_DIR = os.environ.get("EXAM_AI_OUT") or os.path.join(BASE_DIR, "answers")
+OUT_DIR = os.environ.get("KIT_OUT_DIR") or os.path.join(BASE_DIR, "output")
 
 PASS, WARN, FAIL, INFO = "PASS", "WARN", "FAIL", "INFO"
 
@@ -60,8 +60,8 @@ def find_compiler():
     """g++/clang++ that survives a real test compile, or None.
 
     A file that exists is not a compiler: half-installed MinGW dies inside
-    cc1plus.exe with 'libmpc-3.dll was not found'. compiler.py probes every
-    candidate, so check.bat never trusts a broken one.
+    cc1plus.exe with 'libmpc-3.dll was not found'. toolchain.py probes every
+    candidate, so grade.bat never trusts a broken one.
     """
     status = compiler_status()
     return status.get("exe") or None
@@ -258,10 +258,10 @@ def deep_checks(code, question=None):
 
     if question:
         try:
-            import specgen
-            spec = specgen.analyse(question)
+            import spec_builder
+            spec = spec_builder.analyse(question)
             if spec["family"] != "none":
-                checks = specgen.validate(spec, code)
+                checks = spec_builder.validate(spec, code)
                 for name, ok, note in checks:
                     add(PASS if ok else FAIL, name, note)
                 add(PASS if re.search(r'\bclass\s+%s\b' % re.escape(spec["class"]), code)

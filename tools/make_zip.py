@@ -1,4 +1,4 @@
-"""Build Exam_AI.zip from the Exam_AI folder.
+"""Build DSA_Kit.zip from the DSA_Kit folder.
 
 Only the files a student needs are packed: the launchers, the four Python
 modules, the vault and the docs. Generated answers, reports and caches are
@@ -12,8 +12,8 @@ import sys
 import zipfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(BASE, "Exam_AI")
-SKIP_DIRS = {"answers", "__pycache__", ".git", "model", "engine"}
+SOURCE = os.path.join(BASE, "DSA_Kit")
+SKIP_DIRS = {"output", "__pycache__", ".git", "model", "engine"}
 SKIP_FILES = {".DS_Store", "Thumbs.db"}
 
 
@@ -29,7 +29,7 @@ def collect():
             if name in SKIP_FILES or name.endswith((".pyc", ".pyo")):
                 continue
             full = os.path.join(root, name)
-            files.append((full, os.path.join("Exam_AI", os.path.relpath(full, SOURCE))))
+            files.append((full, os.path.join("DSA_Kit", os.path.relpath(full, SOURCE))))
     return files
 
 
@@ -50,7 +50,7 @@ def runtime_problems():
 
 
 def main():
-    target = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "Exam_AI.zip")
+    target = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "DSA_Kit.zip")
     missing = runtime_problems()
     if missing:
         print("REFUSING TO BUILD: the bundled runtime is incomplete")

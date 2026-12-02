@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the Exam_AI vault: syntax-check every C++ file, structure-check every
+"""Audit the DSA_Kit vault: syntax-check every C++ file, structure-check every
 8086 assembly file, and report a single PASS/FAIL table.
 
 Run from the repository root:  python3 tools/audit_vault.py
@@ -10,8 +10,8 @@ import re
 import subprocess
 import sys
 
-ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Exam_AI")
-VAULT = os.path.join(ROOT, "vault")
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "DSA_Kit")
+VAULT = os.path.join(ROOT, "library")
 
 
 def check_cpp(path):
@@ -95,7 +95,7 @@ def check_asm(path):
 def main():
     failures = 0
     counts = {"cpp": 0, "asm": 0}
-    for folder, kind in (("dsa_cpp", "cpp"), ("coal_asm", "asm")):
+    for folder, kind in (("cpp", "cpp"), ("asm", "asm")):
         directory = os.path.join(VAULT, folder)
         if not os.path.isdir(directory):
             print("missing folder", directory)

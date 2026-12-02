@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rubric evaluation harness for Exam_AI.
+"""Rubric evaluation harness for DSA_Kit.
 
 What it does
 ------------
 1. Generates hundreds of exam-style questions (graphs, data-structure code,
    8086 assembly) with randomised but reproducible data.
-2. Runs the real solver (`Exam_AI/solve.py`) on every question, exactly as the
+2. Runs the real solver (`DSA_Kit/answer.py`) on every question, exactly as the
    student would.
 3. Grades the produced answer against a written rubric - the same rows a human
    marker uses ("BFS using a queue", "WHITE/GREY/BLACK colouring", "parent and
@@ -34,15 +34,15 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PKG = os.path.join(ROOT, "Exam_AI")
-SOLVER = os.path.join(PKG, "solve.py")
-VAULT = os.path.join(PKG, "vault")
+PKG = os.path.join(ROOT, "DSA_Kit")
+SOLVER = os.path.join(PKG, "answer.py")
+VAULT = os.path.join(PKG, "library")
 REPORT = os.path.join(ROOT, "tools", "report.json")
 CXX = "g++"
 STD = "-std=c++11"
 
 # ---------------------------------------------------------------------------
-# independent reference implementations (deliberately not imported from solve.py,
+# independent reference implementations (deliberately not imported from answer.py,
 # so the harness cannot "agree with itself")
 # ---------------------------------------------------------------------------
 
@@ -657,7 +657,7 @@ def _vault_tables():
 
     The old tables named files that no longer exist, so the regression tested
     the past instead of the package. These come from tools/build_vault.py, the
-    same source that writes vault/dsa_cpp, and every question is a real one a
+    same source that writes library/cpp, and every question is a real one a
     paper could ask.
     """
     import os as _os
@@ -717,11 +717,11 @@ def build_paraphrase_cases():
     cases = []
     for index, (topic, expected) in enumerate(PARAPHRASE_CPP):
         cases.append({"id": "cs-para-%02d" % index, "family": "cs_vault",
-                      "kind": "cs_vault", "task": "vault", "expected_file": expected,
+                      "kind": "cs_vault", "task": "library", "expected_file": expected,
                       "question": topic.capitalize() + ". Write the complete C++ program."})
     for index, (topic, expected) in enumerate(PARAPHRASE_ASM):
         cases.append({"id": "asm-para-%02d" % index, "family": "asm_vault",
-                      "kind": "asm_vault", "task": "vault", "expected_file": expected,
+                      "kind": "asm_vault", "task": "library", "expected_file": expected,
                       "question": topic.capitalize() + ". Give the complete program."})
     return cases
 
@@ -741,7 +741,7 @@ def build_vault_cases(rng):
             cases.append({
                 "id": "%s-%02d" % (family, index),
                 "family": family,
-                "task": "vault",
+                "task": "library",
                 "expected_file": expected,
                 "question": (prefix + topic + "." + suffix).strip(),
             })
@@ -989,9 +989,9 @@ def grade_vault_cpp(case, code, stdout, summary):
                                 for prefix in spec_families.get(spec_topic, ()))
     accepted = expected in stdout or spec_ok or (spec_mode and expected in topic_files.get(spec_topic, ()))
     reference_notes = ""
-    # The solver writes notes into Exam_AI/answers, not into the temporary run
+    # The solver writes notes into DSA_Kit/answers, not into the temporary run
     # directory, so look in both places before judging.
-    for folder in (case.get("_outdir") or ".", os.path.join(PKG, "answers")):
+    for folder in (case.get("_outdir") or ".", os.path.join(PKG, "output")):
         if not os.path.isdir(folder):
             continue
         for name in sorted(os.listdir(folder), reverse=True):

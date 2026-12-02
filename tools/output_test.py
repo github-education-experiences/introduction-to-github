@@ -8,7 +8,7 @@ things that broke before:
     the notes talk about THIS question (its class, capacity, operations)
     every line number in the notes points at a real line of that answer
 
-Usage:  python tools/answers_test.py [--verbose]
+Usage:  python tools/output_test.py [--verbose]
 Exit code 0 only when every case passes.
 """
 
@@ -22,7 +22,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PKG = os.path.join(ROOT, "Exam_AI")
+PKG = os.path.join(ROOT, "DSA_Kit")
 sys.path.insert(0, PKG)
 
 BANNED = [
@@ -63,22 +63,22 @@ CASES = [
 
 def run(question, out_dir):
     """Run the solver once, return its console output."""
-    old_out = os.environ.get("EXAM_AI_OUT")
-    os.environ["EXAM_AI_OUT"] = out_dir
+    old_out = os.environ.get("KIT_OUT_DIR")
+    os.environ["KIT_OUT_DIR"] = out_dir
     buffer = io.StringIO()
     old_stdin = sys.stdin
     sys.stdin = io.StringIO(question + "\nEND\n")
     try:
         with contextlib.redirect_stdout(buffer):
-            import solve
-            solve.OUT_DIR = out_dir
-            solve.main()
+            import answer
+            answer.OUT_DIR = out_dir
+            answer.main()
     finally:
         sys.stdin = old_stdin
         if old_out is None:
-            os.environ.pop("EXAM_AI_OUT", None)
+            os.environ.pop("KIT_OUT_DIR", None)
         else:
-            os.environ["EXAM_AI_OUT"] = old_out
+            os.environ["KIT_OUT_DIR"] = old_out
     return buffer.getvalue()
 
 

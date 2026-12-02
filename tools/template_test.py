@@ -2,16 +2,16 @@
 
 What is proved here:
 
-1. every program in Exam_AI/programs/ (the 29 templates) and every scenario in
-   Exam_AI/programs/scenarios/ compiles with -Wall -Wextra, without a single
+1. every program in DSA_Kit/templates/ (the 29 templates) and every scenario in
+   DSA_Kit/templates/examples/ compiles with -Wall -Wextra, without a single
    warning, and runs to a normal exit with real output;
 2. the keyword table sends each phrasing to the right program - including the
    case that started this ("heap" must give the heap structure, "heap sort"
    the sorting file);
-3. typing each of the 29 topic keywords through solve.py writes exactly TWO
+3. typing each of the 29 topic keywords through answer.py writes exactly TWO
    answer files (template + scenario), no notes file, and each file is byte
    identical to the source it claims to be;
-4. the two files that solve.py produced all compile and run;
+4. the two files that answer.py produced all compile and run;
 5. a real scenario sentence is still answered by the normal path, never by a
    blank template.
 
@@ -25,12 +25,12 @@ import sys
 import tempfile
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXAM = os.path.join(BASE, "Exam_AI")
-PROGRAMS = os.path.join(EXAM, "programs")
-SCENARIO_DIR = os.path.join(PROGRAMS, "scenarios")
+EXAM = os.path.join(BASE, "DSA_Kit")
+PROGRAMS = os.path.join(EXAM, "templates")
+EXAMPLE_DIR = os.path.join(PROGRAMS, "examples")
 sys.path.insert(0, EXAM)
 
-import templates                                        # noqa: E402
+import catalog                                        # noqa: E402
 
 FAIL = "FAIL"
 
@@ -163,7 +163,7 @@ def compile_and_run(path, workdir):
 def part_sources():
     print("--- 1. every template and scenario compiles and runs ---")
     good = total = 0
-    for folder in (PROGRAMS, SCENARIO_DIR):
+    for folder in (PROGRAMS, EXAMPLE_DIR):
         for name in sorted(os.listdir(folder)):
             if not name.endswith(".cpp"):
                 continue
@@ -181,12 +181,12 @@ def part_marks():
     """Every shipped program must satisfy check.py, the marker proxy."""
     print("--- 1b. every program scores 10/10 in check.py ---")
     good = total = 0
-    for folder in (PROGRAMS, SCENARIO_DIR):
+    for folder in (PROGRAMS, EXAMPLE_DIR):
         for name in sorted(os.listdir(folder)):
             if not name.endswith(".cpp"):
                 continue
             total += 1
-            done = run([sys.executable, "check.py", os.path.join(folder, name)], EXAM)
+            done = run([sys.executable, "grade.py", os.path.join(folder, name)], EXAM)
             estimate = ""
             for line in done.stdout.splitlines():
                 if line.startswith("ESTIMATE:"):
@@ -203,7 +203,7 @@ def part_routes():
     print("--- 2. keyword -> program ---")
     good = 0
     for text, expected in ROUTES:
-        found = templates.detect(text)
+        found = catalog.detect(text)
         got = found["topic"]["file"] if found else "none"
         if got == expected:
             good += 1
@@ -227,18 +227,18 @@ def part_phrasings():
     """The same topic typed the way a student actually types it."""
     print("--- 2c. every topic survives the usual phrasings ---")
     good = total = 0
-    for topic in templates.TOPICS:
+    for topic in catalog.TOPICS:
         keyword = topic["primary"][0]
         for pattern in PHRASING_PATTERNS:
             text = pattern % keyword
             total += 1
-            found = templates.detect(text)
+            found = catalog.detect(text)
             got = found["topic"]["file"] if found else "none"
             if got != topic["file"]:
                 print("  %s %-38s -> %-30s expected %s"
                       % (FAIL, text[:38], got, topic["file"]))
                 continue
-            if not templates.is_keyword_like(text):
+            if not catalog.is_keyword_like(text):
                 print("  %s %-38s is read as a question, not keywords" % (FAIL, text[:38]))
                 continue
             good += 1
@@ -250,26 +250,26 @@ def part_two_files():
     print("--- 3. every keyword writes TWO files (template + scenario) ---")
     scratch = tempfile.mkdtemp(prefix="tpl_out_")
     env = dict(os.environ)
-    env["EXAM_AI_OUT"] = scratch
+    env["KIT_OUT_DIR"] = scratch
     good = total = 0
     produced = []
 
-    for topic in templates.TOPICS:
+    for topic in catalog.TOPICS:
         keyword = topic["primary"][0]
         total += 1
-        done = run([sys.executable, "solve.py"], EXAM, input=keyword + "\nEND\n", env=env)
+        done = run([sys.executable, "answer.py"], EXAM, input=keyword + "\nEND\n", env=env)
         template_name = "template_%s.cpp" % keyword.replace(" ", "_")
         scenario_name = "scenario_%s.cpp" % keyword.replace(" ", "_")
         template_path = os.path.join(scratch, template_name)
         scenario_path = os.path.join(scratch, scenario_name)
         if done.returncode != 0:
-            print("  %s %-22s solve.py exit %d" % (FAIL, keyword, done.returncode))
+            print("  %s %-22s answer.py exit %d" % (FAIL, keyword, done.returncode))
             continue
         if not os.path.isfile(template_path):
             print("  %s %-22s no %s" % (FAIL, keyword, template_name))
             continue
         with open(template_path, encoding="utf-8") as handle:
-            if handle.read() != templates.program(topic):
+            if handle.read() != catalog.program(topic):
                 print("  %s %-22s template is not %s" % (FAIL, keyword, topic["file"]))
                 continue
         if not os.path.isfile(scenario_path):
@@ -300,7 +300,7 @@ def part_two_files():
 
 
 def part_compiled_output(produced):
-    print("--- 4. the answer files solve.py wrote compile and run ---")
+    print("--- 4. the answer files answer.py wrote compile and run ---")
     good = 0
     total = 0
     checked = produced[:6]           # six keywords is enough here; part 1 covers sources
@@ -320,14 +320,14 @@ def part_scenarios_kept_out():
     print("--- 5. scenario sentences never get a template ---")
     scratch = tempfile.mkdtemp(prefix="tpl_scn_")
     env = dict(os.environ)
-    env["EXAM_AI_OUT"] = scratch
+    env["KIT_OUT_DIR"] = scratch
     good = 0
     for text in SCENARIOS:
-        if templates.is_keyword_like(text):
+        if catalog.is_keyword_like(text):
             print("  %s treated as keywords: %s" % (FAIL, text[:60]))
             continue
         good += 1
-    done = run([sys.executable, "solve.py"], EXAM, input=SCENARIOS[0] + "\nEND\n", env=env)
+    done = run([sys.executable, "answer.py"], EXAM, input=SCENARIOS[0] + "\nEND\n", env=env)
     if "TWO files" in done.stdout:
         print("  %s a scenario question was answered with templates" % FAIL)
     else:

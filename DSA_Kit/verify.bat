@@ -20,7 +20,7 @@ rem --- (python313.zip). If it cannot, this folder was not extracted whole. -
 "%BUNDLED%" -c "import os, sys" >nul 2>&1
 if errorlevel 1 goto testfallback
 rem --- and it must be able to import this folder's own modules -----
-"%BUNDLED%" -c "import specgen, diffnotes, compiler, templates" >nul 2>&1
+"%BUNDLED%" -c "import spec_builder, notes_diff, toolchain, catalog" >nul 2>&1
 if not errorlevel 1 goto bundled
 
 :testfallback
@@ -31,15 +31,15 @@ if not errorlevel 1 goto pylauncher
 goto brokenruntime
 
 :bundled
-"%BUNDLED%" selfcheck.py
+"%BUNDLED%" verify.py
 goto done
 
 :pathpython
-python selfcheck.py
+python verify.py
 goto done
 
 :pylauncher
-py -3 selfcheck.py
+py -3 verify.py
 goto done
 
 :done
@@ -52,10 +52,10 @@ echo ==========================================================
 echo   The Python runtime is missing from this folder.
 echo ==========================================================
 echo   It lives in  runtime\python\python.exe  and ships inside
-echo   Exam_AI.zip, so this means the folder was copied without
+echo   DSA_Kit.zip, so this means the folder was copied without
 echo   it, or an antivirus removed it.
 echo.
-echo   Fix: extract Exam_AI.zip again, all of it.
+echo   Fix: extract DSA_Kit.zip again, all of it.
 echo   Nothing has to be installed - Python is already inside.
 echo ==========================================================
 echo.
@@ -72,8 +72,8 @@ echo.
 echo   This happens when the zip is opened and the files are
 echo   dragged out, or when an antivirus removes the library.
 echo.
-echo   Fix: right click Exam_AI.zip -^> Extract All -^> C:\
-echo        then run setup.bat from C:\Exam_AI.
+echo   Fix: right click DSA_Kit.zip -^> Extract All -^> C:\
+echo        then run setup.bat from C:\DSA_Kit.
 echo ==========================================================
 echo.
 pause

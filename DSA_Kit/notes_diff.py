@@ -15,7 +15,7 @@ import re
 
 RULE = "=" * 70
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-VAULT_DIR = os.path.join(BASE_DIR, "vault", "dsa_cpp")
+LIBRARY_DIR = os.path.join(BASE_DIR, "library", "cpp")
 
 STOP = set("""write a an the program programs code c cpp c++ using use class classes
 implement implementation complete full question paper lab task assignment in of
@@ -335,15 +335,15 @@ def method_from_vault(op, family="", value_type="", skip_name=None):
     for canonical, _cue, names in OPS:
         if canonical != op:
             continue
-        if not os.path.isdir(VAULT_DIR):
+        if not os.path.isdir(LIBRARY_DIR):
             return None
-        for file_name in sorted(os.listdir(VAULT_DIR)):
+        for file_name in sorted(os.listdir(LIBRARY_DIR)):
             if not file_name.endswith(".cpp"):
                 continue
             if family and ("_%s_" % family) not in file_name:
                 continue
             try:
-                text = open(os.path.join(VAULT_DIR, file_name), "r",
+                text = open(os.path.join(LIBRARY_DIR, file_name), "r",
                             encoding="utf-8", errors="ignore").read()
             except OSError:
                 continue

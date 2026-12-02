@@ -8,7 +8,7 @@ The first handover shipped `runtime/python/python.exe` without
 and nothing could import anything.  This test fails if that ever happens again,
 and it also checks the launchers that protect the student from it.
 
-Usage:  python tools/package_test.py [path/to/Exam_AI.zip]
+Usage:  python tools/package_test.py [path/to/DSA_Kit.zip]
 """
 
 import io
@@ -18,32 +18,32 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = os.path.join(ROOT, "Exam_AI.zip")
+DEFAULT = os.path.join(ROOT, "DSA_Kit.zip")
 
 REQUIRED = [
-    "Exam_AI/runtime/python/python.exe",
-    "Exam_AI/runtime/python/python313.dll",
-    "Exam_AI/runtime/python/python313.zip",
-    "Exam_AI/runtime/python/vcruntime140.dll",
-    "Exam_AI/solve.py",
-    "Exam_AI/specgen.py",
-    "Exam_AI/coach.py",
-    "Exam_AI/diffnotes.py",
-    "Exam_AI/compiler.py",
-    "Exam_AI/check.py",
-    "Exam_AI/setup.py",
-    "Exam_AI/selfcheck.py",
-    "Exam_AI/templates.py",
-    "Exam_AI/programs/12_heap.cpp",
-    "Exam_AI/programs/16_graph_matrix.cpp",
-    "Exam_AI/programs/29_polynomial.cpp",
-    "Exam_AI/programs/scenarios/array_marks_class.cpp",
-    "Exam_AI/programs/scenarios/polynomial_lab.cpp",
-    "Exam_AI/vault/INDEX.md",
-    "Exam_AI/start.bat",
-    "Exam_AI/setup.bat",
-    "Exam_AI/check.bat",
-    "Exam_AI/selfcheck.bat",
+    "DSA_Kit/runtime/python/python.exe",
+    "DSA_Kit/runtime/python/python313.dll",
+    "DSA_Kit/runtime/python/python313.zip",
+    "DSA_Kit/runtime/python/vcruntime140.dll",
+    "DSA_Kit/answer.py",
+    "DSA_Kit/spec_builder.py",
+    "DSA_Kit/notes_writer.py",
+    "DSA_Kit/notes_diff.py",
+    "DSA_Kit/toolchain.py",
+    "DSA_Kit/grade.py",
+    "DSA_Kit/setup_check.py",
+    "DSA_Kit/verify.py",
+    "DSA_Kit/catalog.py",
+    "DSA_Kit/templates/12_heap.cpp",
+    "DSA_Kit/templates/16_graph_matrix.cpp",
+    "DSA_Kit/templates/29_polynomial.cpp",
+    "DSA_Kit/templates/examples/array_marks_class.cpp",
+    "DSA_Kit/templates/examples/polynomial_lab.cpp",
+    "DSA_Kit/library/INDEX.md",
+    "DSA_Kit/ask.bat",
+    "DSA_Kit/setup.bat",
+    "DSA_Kit/grade.bat",
+    "DSA_Kit/verify.bat",
 ]
 
 STDLIB_MEMBERS = ["encodings/__init__.pyc", "os.pyc", "re/__init__.pyc", "json/__init__.pyc"]
@@ -65,17 +65,17 @@ def main():
 
         # every template the keyword mode can hand over
         programs = sorted(name for name in names
-                          if name.startswith("Exam_AI/programs/") and name.endswith(".cpp"))
+                          if name.startswith("DSA_Kit/templates/") and name.endswith(".cpp"))
         if len(programs) < 29:
             problems.append("only %d template programs in the zip (expected 29)" % len(programs))
         scenarios = sorted(name for name in names
-                           if name.startswith("Exam_AI/programs/scenarios/")
+                           if name.startswith("DSA_Kit/templates/examples/")
                            and name.endswith(".cpp"))
         if len(scenarios) < 7:
             problems.append("only %d scenario programs in the zip (expected 7)" % len(scenarios))
 
         # the standard library itself, and the four modules we import from it
-        stdlib = "Exam_AI/runtime/python/python313.zip"
+        stdlib = "DSA_Kit/runtime/python/python313.zip"
         if stdlib in names:
             with archive.open(stdlib) as handle:
                 data = io.BytesIO(handle.read())
@@ -86,8 +86,8 @@ def main():
                     problems.append("python313.zip lacks %s" % member)
 
         # every launcher: CRLF, and the guard that tests the runtime first
-        for bat in ("start.bat", "setup.bat", "check.bat", "selfcheck.bat"):
-            path = "Exam_AI/" + bat
+        for bat in ("ask.bat", "setup.bat", "grade.bat", "verify.bat"):
+            path = "DSA_Kit/" + bat
             if path not in names:
                 continue
             with archive.open(path) as handle:
@@ -99,16 +99,16 @@ def main():
                 problems.append("%s does not test the bundled runtime" % bat)
             if 'import os, sys' not in text:
                 problems.append("%s missing the stdlib self test" % bat)
-            if 'templates' not in text:
-                problems.append("%s guard does not test templates.py" % bat)
+            if 'catalog' not in text:
+                problems.append("%s guard does not test catalog.py" % bat)
 
         # every module a shipped .py imports must exist in the stdlib zip,
         # otherwise the bundled runtime starts and then dies on an import
         shipped = [name for name in names
-                   if name.startswith("Exam_AI/") and name.count("/") == 1
+                   if name.startswith("DSA_Kit/") and name.count("/") == 1
                    and name.endswith(".py")]
         local = {os.path.basename(name)[:-3] for name in shipped}
-        stdlib_zip = "Exam_AI/runtime/python/python313.zip"
+        stdlib_zip = "DSA_Kit/runtime/python/python313.zip"
         if stdlib_zip in names:
             with archive.open(stdlib_zip) as handle:
                 inner = zipfile.ZipFile(io.BytesIO(handle.read()))
@@ -128,9 +128,9 @@ def main():
                         (module + "/__init__.pyc") not in inner_names:
                     problems.append("stdlib zip lacks module '%s'" % module)
 
-        cpp = [name for name in names if name.startswith("Exam_AI/vault/dsa_cpp/")
+        cpp = [name for name in names if name.startswith("DSA_Kit/library/cpp/")
                and name.endswith(".cpp")]
-        asm = [name for name in names if name.startswith("Exam_AI/vault/coal_asm/")
+        asm = [name for name in names if name.startswith("DSA_Kit/library/asm/")
                and name.endswith(".asm")]
         if len(cpp) < 100:
             problems.append("only %d C++ answers in the zip" % len(cpp))

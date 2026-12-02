@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "exe": "/usr/bin/g++",
+  "dirs": [
+    "/usr/bin"
+  ],
+  "message": "compiled and ran a test program",
+  "tried": [
+    {
+      "exe": "/usr/bin/g++",
+      "ok": true,
+      "message": "tested"
+    }
+  ]
+}

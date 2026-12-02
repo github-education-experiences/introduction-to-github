@@ -11,7 +11,7 @@ The same install usually still has the DLL somewhere in its tree - just not on
 PATH - so this module probes every candidate by compiling a real file, and
 gives each probe a PATH that contains every folder of that compiler's tree that
 holds a runtime DLL.  The first compiler that survives the probe is the one
-check.bat uses; the rest are reported with the exact reason they failed.
+grade.bat uses; the rest are reported with the exact reason they failed.
 """
 
 import glob
@@ -80,7 +80,7 @@ def _unique(items):
 def candidates():
     """Every g++/clang++ worth probing, most likely first."""
     found = []
-    custom = os.environ.get("EXAM_AI_CXX", "").strip().strip('"')
+    custom = os.environ.get("KIT_CXX", "").strip().strip('"')
     if custom and os.path.isfile(custom):
         found.append(custom)
     for name in ("g++", "g++.exe", "clang++", "clang++.exe"):
@@ -267,6 +267,6 @@ def fix_hint(tried=None):
             lines.append("   3. Then run setup.bat again - it tests the compiler, not just finds it.")
     else:
         lines.append("No g++ / clang++ was found on this PC.")
-        lines.append("   The answer files still work; only the compile line of check.bat is skipped.")
+        lines.append("   The answer files still work; only the compile line of grade.bat is skipped.")
         lines.append("   To get it too: install Code::Blocks (mingw build) or MSYS2, then setup.bat.")
     return "\n".join(lines)

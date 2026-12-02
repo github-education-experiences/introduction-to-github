@@ -1,4 +1,4 @@
-"""Exam_AI solver - the default brain of this package.
+"""DSA_Kit solver - the default brain of this package.
 
 No AI, no model, no internet. It reads the exam question, extracts the real
 data (nodes, edges, weights), solves the task with graph algorithms, and writes
@@ -18,24 +18,24 @@ import os
 import re
 import sys
 
-import diffnotes
-import specgen
-import templates
+import notes_diff
+import spec_builder
+import catalog
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-VAULT_DIR = os.path.join(BASE_DIR, "vault")
-OUT_DIR = os.path.join(BASE_DIR, "answers")
+LIBRARY_DIR = os.path.join(BASE_DIR, "library")
+OUT_DIR = os.path.join(BASE_DIR, "output")
 
-# Optional: python solve.py --out <folder>  -> write answers somewhere else.
+# Optional: python answer.py --out <folder>  -> write answers somewhere else.
 # The evaluation harness uses this so parallel runs cannot overwrite each other.
 if "--out" in sys.argv:
     try:
         OUT_DIR = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
     except IndexError:
         pass
-elif os.environ.get("EXAM_AI_OUT"):
+elif os.environ.get("KIT_OUT_DIR"):
     # The evaluation harness points this at a scratch folder.
-    OUT_DIR = os.path.abspath(os.environ["EXAM_AI_OUT"])
+    OUT_DIR = os.path.abspath(os.environ["KIT_OUT_DIR"])
 
 
 # ==========================================================================
@@ -81,7 +81,7 @@ def keyword_slug(text):
 
 
 def save_named(code, slug, ext=".cpp"):
-    """Write answers/<slug><ext>; identical content reuses the file."""
+    """Write output/<slug><ext>; identical content reuses the file."""
     os.makedirs(OUT_DIR, exist_ok=True)
     for number in range(1, 60):
         name = "%s%s%s" % (slug, "" if number == 1 else "_%d" % number, ext)
@@ -104,14 +104,14 @@ def save_named(code, slug, ext=".cpp"):
 
 def topic_scenario(topic):
     """The worked scenario for a keyword topic: (source name, code) or ("","")."""
-    spec = templates.scenario_spec(topic)
+    spec = catalog.scenario_spec(topic)
     if not spec:
         return "", ""
     if spec.get("file"):
-        return spec["file"], templates.scenario_file(spec["file"])
+        return spec["file"], catalog.scenario_file(spec["file"])
     wanted = spec.get("require", "")
     query = " ".join(topic["primary"][:1] + topic["keywords"][:4])
-    for name, code in vault_search(None, query, limit=40):
+    for name, code in library_search(None, query, limit=40):
         if wanted in name:
             return name, code
     return "", ""
@@ -119,7 +119,7 @@ def topic_scenario(topic):
 
 def write_exam_notes(question, code, answer_name, source=""):
     """Question-specific notes next to the answer, and a pointer to them."""
-    path = diffnotes.write_notes(question, code, answer_name, OUT_DIR, source)
+    path = notes_diff.write_notes(question, code, answer_name, OUT_DIR, source)
     pointer = os.path.join(OUT_DIR, "_LAST.txt")
     with open(pointer, "w", encoding="utf-8") as handle:
         handle.write("Latest answer : %s\nNotes         : %s\n"
@@ -1098,7 +1098,7 @@ def load_docs():
     if DOC_CACHE:
         return DOC_CACHE
     docs = []
-    for root, _dirs, files in os.walk(VAULT_DIR):
+    for root, _dirs, files in os.walk(LIBRARY_DIR):
         for fname in sorted(files):
             if not fname.endswith((".cpp", ".asm")):
                 continue
@@ -1190,7 +1190,7 @@ def document_family(name):
     return head
 
 
-def vault_search(conn, question, limit=3):
+def library_search(conn, question, limit=3):
     """Score every vault file against the question and return the best matches.
 
     Replaces the old FTS-only lookup, which failed on paraphrases such as
@@ -1268,7 +1268,7 @@ def describe(label, index, labels):
 
 
 def main():
-    print("=== Exam_AI SOLVER (no AI, real answers) ===")
+    print("=== DSA_Kit SOLVER (no AI, real answers) ===")
     print("Paste the whole question, OR just the keywords")
     print("(heap / avl / graph bfs dfs / hashing / linked list ...).")
     print("Type help for the keyword list. Finish with END on its own line:\n")
@@ -1283,7 +1283,7 @@ def main():
         lines.append(line)
     question = "\n".join(lines).strip()
     if not question:
-        print("No question was pasted. Run start.bat again, paste the question,")
+        print("No question was pasted. Run ask.bat again, paste the question,")
         print("then type END on its own line and press Enter.")
         return
 
@@ -1291,7 +1291,7 @@ def main():
         print("Type one of these words (or a few) and you get the whole program,")
         print("complete from start to end, with nothing about any scenario in it:")
         print("")
-        for number, title, words in templates.catalogue():
+        for number, title, words in catalog.catalogue():
             print("  %2d  %-56s %s" % (number, title, words))
         print("")
         print("Add 'sort' for a sorting program: 'heap' gives the heap,")
@@ -1445,10 +1445,10 @@ def main():
     # No notes file is written for these: two programs are the answer.
     # ---------------------------------------------------------------
     if not ASM_CUE.search(question.lower()):
-        match = templates.detect(question)
-        if match and templates.is_keyword_like(question):
+        match = catalog.detect(question)
+        if match and catalog.is_keyword_like(question):
             topic = match["topic"]
-            code = templates.program(topic)
+            code = catalog.program(topic)
             os.makedirs(OUT_DIR, exist_ok=True)
 
             stem = keyword_slug(question)
@@ -1461,7 +1461,7 @@ def main():
 
             print("Your words    : %s" % question.strip().replace("\n", " "))
             print("")
-            print("TWO files are written to answers\\:")
+            print("TWO files are written to output\\:")
             print("  1. %-28s the structure, complete, no scenario" % template_name)
             if scenario_name:
                 print("  2. %-28s a real scenario for the same thing" % scenario_name)
@@ -1480,7 +1480,7 @@ def main():
             print("=" * 70)
             print(code)
             print("=" * 70)
-            print("To fit YOUR question: %s" % templates.adapt_note(topic))
+            print("To fit YOUR question: %s" % catalog.adapt_note(topic))
             print("")
             if scenario_name:
                 first = [line for line in scenario_code.splitlines()
@@ -1498,21 +1498,21 @@ def main():
                 if scenario_name:
                     handle.write("Scenario      : %s\n" % scenario_name)
             print("Compile either one: g++ -std=c++11 -Wall -Wextra <file>")
-            print("Check either one  : check.bat <file>")
+            print("Check either one  : grade.bat <file>")
             return
 
     # ---------------------------------------------------------------
     # one container, asked precisely -> build it from the question spec
     # instead of dumping a whole reference file (over-generation fix)
     # ---------------------------------------------------------------
-    spec = specgen.analyse(question)
+    spec = spec_builder.analyse(question)
     if ASM_CUE.search(question.lower()):
         # An assembly question must never be answered with generated C++.
         spec["family"] = "none"
     if spec["family"] != "none":
-        code = specgen.build(spec)
-        checks = specgen.validate(spec, code)
-        passed, total = specgen.score(checks)
+        code = spec_builder.build(spec)
+        checks = spec_builder.validate(spec, code)
+        passed, total = spec_builder.score(checks)
 
         os.makedirs(OUT_DIR, exist_ok=True)
         path, saved_name = save_answer(
@@ -1547,13 +1547,13 @@ def main():
 
     # not a graph question -> curated vault
     print("Question type : code / theory (reference match)")
-    rows = vault_search(None, question, limit=3)
+    rows = library_search(None, question, limit=3)
     if not rows:
         print("No vault match. Add the data structure name (linked list, stack,")
         print("queue, bst, avl, heap, sorting, 8086) and try again.")
         return
     for index, (fname, content) in enumerate(rows, 1):
-        print("[VAULT MATCH #%d] %s" % (index, fname))
+        print("[LIBRARY MATCH #%d] %s" % (index, fname))
     print("")
     print("Best match (%s) - complete verified code:" % rows[0][0])
     print("=" * 70)

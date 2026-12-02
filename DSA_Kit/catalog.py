@@ -6,7 +6,7 @@ finished C++ file - class, every operation, and a main() that prints proof
 that each operation works - with no scenario in it, so you can paste your own
 question's data into main() and rename the class.
 
-The files live in programs/ and are compile-tested by tools/template_test.py.
+The files live in templates/ and are compile-tested by tools/template_test.py.
 Nothing here is generated text: the code is the same code every time.
 """
 
@@ -14,11 +14,11 @@ import os
 import re
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PROGRAM_DIR = os.path.join(BASE_DIR, "programs")
+TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
 
 # ---------------------------------------------------------------------------
 # The topic table.
-#   file     : the program in programs/
+#   file     : the program in templates/
 #   title    : how it is printed to the student
 #   primary  : typing one of these words alone selects the topic outright
 #   keywords : phrases that point at the topic (multi word phrases score more)
@@ -294,7 +294,7 @@ SCENARIO = {
     "29_polynomial.cpp": {"file": "polynomial_lab.cpp"},
 }
 
-SCENARIO_DIR = os.path.join(PROGRAM_DIR, "scenarios")
+EXAMPLE_DIR = os.path.join(TEMPLATE_DIR, "examples")
 
 
 def adapt_note(topic):
@@ -309,7 +309,7 @@ def scenario_spec(topic):
 
 def scenario_file(name):
     """The text of a scenario written for this package."""
-    path = os.path.join(SCENARIO_DIR, name)
+    path = os.path.join(EXAMPLE_DIR, name)
     if not os.path.isfile(path):
         return ""
     with open(path, "r", encoding="utf-8") as handle:
@@ -472,7 +472,7 @@ def detect(text):
 
 def program(topic):
     """The complete program for a topic."""
-    path = os.path.join(PROGRAM_DIR, topic["file"])
+    path = os.path.join(TEMPLATE_DIR, topic["file"])
     with open(path, "r", encoding="utf-8") as handle:
         return handle.read()
 
@@ -579,7 +579,7 @@ def notes(topic, code, answer_name, question, alternatives=None):
     add("=" * 70)
     add("You typed   : %s" % question.strip())
     add("Answer file : %s  (%d lines)" % (answer_name, len(code.splitlines())))
-    add("Source      : programs/%s" % topic["file"])
+    add("Source      : templates/%s" % topic["file"])
     add("")
     add("1. HOW TO MAKE IT YOUR QUESTION'S ANSWER (about 10 minutes)")
     add("   %s." % topic["adapt"])
@@ -611,10 +611,10 @@ def notes(topic, code, answer_name, question, alternatives=None):
     if alternatives:
         for other in alternatives[:3]:
             add("   type %-18s -> %s" % (", ".join(other["primary"][:2]), other["title"]))
-    add("   Type help in start.bat for the whole keyword list.")
+    add("   Type help in ask.bat for the whole keyword list.")
     add("")
     add("5. BEFORE YOU SUBMIT")
-    add("   check.bat  %s" % answer_name)
+    add("   grade.bat  %s" % answer_name)
     add("   then compile it once with g++ -std=c++11 -Wall -Wextra.")
     add("")
     return "\n".join(lines)
