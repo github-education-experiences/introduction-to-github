@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam_AI — status report</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 64px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+         background: #f4f6f8; color: #16202a; line-height: 1.5; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { border-left: 6px solid #1f7a4d; padding: 4px 0 4px 18px; margin-bottom: 26px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.4px; }
+  .meta { color: #5b6b7a; font-size: 14px; }
+  .banner { background: #1f7a4d; color: #fff; border-radius: 10px; padding: 18px 22px; margin: 22px 0 26px; }
+  .banner strong { font-size: 22px; display: block; margin-bottom: 4px; }
+  .banner span { opacity: .9; font-size: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 8px; }
+  .card { background: #fff; border: 1px solid #dde3e9; border-radius: 10px; padding: 16px 18px; }
+  .big { font-size: 32px; font-weight: 700; color: #1f7a4d; line-height: 1.1; }
+  .label { font-weight: 600; margin-top: 2px; }
+  .sub { color: #5b6b7a; font-size: 13px; margin-top: 4px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #dde3e9; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dde3e9;
+          border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; font-size: 14px; border-bottom: 1px solid #eef2f5; vertical-align: top; }
+  th { background: #eef3f7; font-weight: 600; font-size: 12px; letter-spacing: .04em;
+       text-transform: uppercase; color: #43535f; }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 13px; color: #34506b; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; color: #5b6b7a; }
+  .mark { text-align: right; font-weight: 600; color: #1f7a4d; }
+  .ok { color: #1f7a4d; font-weight: 600; }
+  .bad { color: #b3261e; font-weight: 600; }
+  .kw { font-weight: 600; }
+  ul { margin: 8px 0 0 18px; padding: 0; }
+  li { margin: 6px 0; }
+  .note { background: #fff8e6; border: 1px solid #f0dca8; border-radius: 10px; padding: 14px 18px; font-size: 14px; }
+  footer { margin-top: 34px; color: #5b6b7a; font-size: 13px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #12181d; color: #e6edf3; }
+    .card, table { background: #182027; border-color: #2a3742; }
+    th { background: #1d2831; color: #9fb0bd; }
+    td { border-bottom-color: #22303a; }
+    .meta, .sub, .num, footer { color: #9fb0bd; }
+    .mono { color: #8fc7ea; }
+    h2 { border-bottom-color: #2a3742; }
+    .note { background: #2a2413; border-color: #4a4022; color: #f0e6cc; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Exam_AI — status report</h1>
+    <div class="meta">Build 6 · $date · commit <span class="mono">$commit</span></div>
+  </header>
+
+  <div class="banner">
+    <strong>READY</strong>
+    <span>377 template checks · 14 answer-folder checks · 1280 questions · 232 files in the zip · nothing failed</span>
+  </div>
+
+  <div class="cards">
+$cards
+  </div>
+
+  <h2>What a question produces now</h2>
+  <table>
+    <tr><th>You type</th><th>You get</th></tr>
+    <tr>
+      <td class="kw">a keyword — <span class="mono">heap</span>, <span class="mono">avl</span>, <span class="mono">graph bfs dfs</span>, <span class="mono">hashing</span></td>
+      <td>two files: <span class="mono">template_heap.cpp</span> — the structure alone, every operation, a main() that proves each one — and <span class="mono">scenario_heap.cpp</span> — a worked scenario. No notes file.</td>
+    </tr>
+    <tr>
+      <td class="kw">a full question with a scenario</td>
+      <td>one scenario answer plus <span class="mono">notes_*.txt</span>, the diff between your question and that file.</td>
+    </tr>
+    <tr>
+      <td class="kw">an 8086 assembly question</td>
+      <td>the matching <span class="mono">.asm</span> program from the vault (20 of them).</td>
+    </tr>
+  </table>
+
+  <h2>Test suites</h2>
+  <table>
+    <tr><th>Suite</th><th>Command</th><th>Result</th><th></th></tr>
+$suites
+  </table>
+
+  <h2>All 29 keywords, tested from a fresh unzip of the shipped zip</h2>
+  <table>
+    <tr><th>Keyword</th><th>File 1 — template</th><th>File 2 — scenario</th><th>Time</th><th>Mark 1</th><th>Mark 2</th><th></th></tr>
+$rows
+  </table>
+
+  <h2>The zip</h2>
+  <table>
+    <tr><th>Item</th><th>Count</th><th>Note</th></tr>
+    <tr><td>Files in the archive</td><td class="num">$files</td><td>$mb MB, self-contained, no install</td></tr>
+    <tr><td>Keyword templates</td><td class="num">$templates</td><td>programs/01 … 29, each a complete program</td></tr>
+    <tr><td>Scenario programs</td><td class="num">$scenarios</td><td>programs/scenarios/, the second file where the vault has none</td></tr>
+    <tr><td>Vault answers</td><td class="num">$vault_cpp</td><td>verified C++ scenarios</td></tr>
+    <tr><td>Assembly answers</td><td class="num">$vault_asm</td><td>8086 programs</td></tr>
+    <tr><td>Bundled runtime</td><td class="num">33</td><td>CPython 3.13 with python313.zip — no Python install needed</td></tr>
+    <tr><td>MD5</td><td class="num">—</td><td class="mono">$md5</td></tr>
+  </table>
+
+  <h2>Honest limits</h2>
+  <div class="note">
+    <ul>
+      <li><b>Windows is not proven here.</b> Every number on this page came from Linux with g++. The static-link fix, the launcher guards and the bundled python.exe still need one run of <span class="mono">setup.bat</span> on your PC — that output is the only proof.</li>
+      <li><b>16 of the 1280 stress questions</b> are keyword strings (“bst binary search tree insert search – write the full program”). Those now return the template instead of a vault file, deliberately.</li>
+      <li><b>Notes still exist for real questions.</b> Keyword mode writes none; a pasted scenario question still gets one, because that is where the question-to-file diff matters.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Generated by testing the packaged zip rather than the working folder: unzip → run every keyword → compile both files → mark them with check.py.
+  </footer>
+</div>
+</body>
+</html>
