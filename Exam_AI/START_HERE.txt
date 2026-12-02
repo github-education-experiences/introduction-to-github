@@ -101,6 +101,7 @@ IF SETUP ITSELF LOOKS WRONG
          start.bat now tests this before running and says the same.
 
   "cc1plus.exe - System Error ... libmpc-3.dll was not found"
+  "probe.exe - System Error ... libstdc++-6.dll was not found"
       -> the g++ on this PC is a half installed MinGW (Code::Blocks
          20.03 without its DLLs). It is NOT this folder: the answers
          and notes do not need a compiler at all.
@@ -112,6 +113,13 @@ IF SETUP ITSELF LOOKS WRONG
            2. install MSYS2:  pacman -S mingw-w64-ucrt-x86_64-gcc
          check.bat still gives the logic marks without a compiler;
          only the compile and analyzer lines are skipped.
+
+         Two extra protections are built in now:
+           * every program the folder builds is linked with -static, so
+             the EXE carries libstdc++/libgcc inside it and starts even
+             when C:\MinGW\bin is not on PATH;
+           * Windows is told not to open those red "System Error"
+             boxes for test programs - the result is reported as text.
 
 IF SOMETHING LOOKS WRONG
   "Question type : code / theory" on a graph question

@@ -149,3 +149,61 @@ PATH" case), caches the winner, and otherwise prints:
 
 `setup.bat` reports "compiler works (tested)" or that block, and `check.bat`
 still gives every logic mark when no compiler works.
+
+## 8. Compiler that compiles but cannot run (build 3)
+
+The setup on PC 2 reached every Python check and then stopped at the compiler:
+
+```
+[WARN] compiler for check.bat not usable on this PC
+       C:\MinGW\bin\g++.exe -> compiled but printed ''
+```
+
+and Windows put up two modal boxes (`probe.exe - System Error`,
+`libstdc++-6.dll` / `libgcc_s_dw2-1.dll` not found). Diagnosis: that MinGW
+compiles and links fine, but the EXE it produces needs MinGW's own runtime
+DLLs at run time, and `C:\MinGW\bin` was not on PATH when the probe ran the
+program. Empty stdout with a dead process is a *start* failure, not a wrong
+answer.
+
+Four changes, all in `compiler.py` / `check.py` / `setup.py`:
+
+1. `link_variants()` tries `-static`, then `-static-libgcc -static-libstdc++`,
+   then a plain link. Whichever variant compiles *and runs* is remembered in
+   `runtime/compiler.txt` and used for every program the folder builds, so
+   the student's EXE carries libstdc++/libgcc inside it.
+2. The probe and `check.run_code` run the binary with
+   `compiler_finder.environment()` — the compiler's own directory is on PATH,
+   so a DLL that is only findable next to g++.exe is still found.
+3. On Windows, `SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX)`
+   stops the modal "System Error" dialogs. A missing DLL is now reported as
+   `compiled but the program cannot start (needs libstdc++-6.dll)` and exit
+   code `0xC0000135` is decoded instead of silently read as "printed ''".
+4. `supports_analyzer()` probes `-fanalyzer` instead of assuming it (GCC only),
+   and candidate paths containing a doubled backslash are filtered out.
+
+`setup.py` now ends in one of two honest verdicts: compiler tested and working,
+or `SETUP OK - answers, notes and selfcheck work on this PC` plus the note that
+`check.bat` will skip the compile/analyzer lines and still award the logic
+marks.
+
+Verified in this sandbox (Linux `g++`, not Windows):
+
+| Check | Result |
+|---|---|
+| `compiler.find_working(refresh=True)` | `True /usr/bin/g++` — compiled and ran a test program |
+| probe with a compiler that rejects `-static` | falls through the variants, still `True` |
+| probe with a compiler that always errors | `(False, 'cc1plus.exe: error: broken install')` |
+| `check.py vault/dsa_cpp/003_stack_array_plate_warehouse.cpp` | 10.0 / 10 |
+| `setup.py` | `SETUP OK - this PC can run start.bat, check.bat and selfcheck.bat` |
+| `tools/answers_test.py` | 14 checks, 0 failed |
+| `tools/stress_test.py` | 1280 questions, 100 % >=8/10, 100 % 10/10, topic@1 100 % |
+| `tools/package_test.py` | 194 files, 10.56 MB, stdlib intact, cpp 126 / asm 20 |
+
+`make_zip.py` now refuses to build a zip whose `runtime/python` lacks
+`python.exe`, `python313.dll`, `python313.zip` or `vcruntime140.dll`, after a
+build once shipped without the standard library.
+
+Still not proven: whether `-static` fixes the linking on **that** PC. Only
+`setup.bat` on the student's machine can answer that; the fallback path keeps
+the folder useful if it cannot.
