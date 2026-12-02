@@ -60,9 +60,14 @@ def main():
         print("Run this first:  python tools/fetch_runtime.py --force")
         return 1
     files = collect()
+    stamp = (2025, 11, 30, 0, 0, 0)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for full, arc in files:
-            archive.write(full, arc)
+            info = zipfile.ZipInfo(arc, date_time=stamp)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o600 << 16
+            with open(full, "rb") as handle:
+                archive.writestr(info, handle.read())
     size = os.path.getsize(target)
     print("files  : %d" % len(files))
     print("zip    : %s" % target)
