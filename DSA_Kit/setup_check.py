@@ -48,13 +48,15 @@ def main():
 
     sys.path.insert(0, BASE)
     modules_ok = True
-    for name in ("answer", "spec_builder", "notes_writer", "grade"):
+    for name in ("answer", "spec_builder", "notes_writer", "grade",
+                 "asm_catalog", "asm_lint"):
         try:
             __import__(name)
         except Exception as error:  # noqa: BLE001
             modules_ok = False
             print("       %s -> %s" % (name, error))
-    check("all program modules import", modules_ok, "answer, spec_builder, notes_writer, grade")
+    check("all program modules import", modules_ok,
+          "answer, spec_builder, notes_writer, grade, asm_catalog, asm_lint")
 
     cpp = asm = 0
     if os.path.isdir(os.path.join(LIBRARY, "cpp")):
@@ -65,6 +67,12 @@ def main():
                    if n.endswith(".asm")])
     check("library/cpp", cpp > 0, "%d C++ answers" % cpp)
     check("library/asm", asm > 0, "%d assembly answers" % asm)
+    asm_programs = 0
+    if os.path.isdir(os.path.join(BASE, "asm")):
+        asm_programs = len([n for n in os.listdir(os.path.join(BASE, "asm"))
+                            if n.endswith(".asm")])
+    check("asm\\ (complete programs)", asm_programs >= 100,
+          "%d assembly programs" % asm_programs)
     check("library/INDEX.md", os.path.isfile(os.path.join(LIBRARY, "INDEX.md")))
 
     answers = os.path.join(BASE, "output")

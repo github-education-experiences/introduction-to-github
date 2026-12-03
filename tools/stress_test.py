@@ -207,10 +207,19 @@ def run_case(case):
         result["missing"] = len(missing)
         return result
 
-    # assembly: the vault answer must be an .asm file
+    # assembly: a complete .asm program from asm/, or an .asm vault match
     got = library_match(text)
+    written = re.search(r"^Assembly program : (\S+)", text, re.M)
+    path = os.path.join(ANSWERS, written.group(1)) if written else None
+    code = ""
+    if path and os.path.isfile(path):
+        with open(path, encoding="utf-8", errors="ignore") as handle:
+            code = handle.read()
+    complete = ("[org 0x100]" in code and "int 0x21" in code
+                and "jmp start" in code)
+    got = got or (written.group(1) if written else None)
     result["got"] = got or "none"
-    result["exact"] = bool(got) and got.endswith(".asm")
+    result["exact"] = bool(got) and got.endswith(".asm") and complete
     result["topic"] = result["exact"]
     result["mark"] = 10.0 if result["exact"] else 0.0
     return result

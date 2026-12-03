@@ -8,6 +8,7 @@ import sys
 import notes_diff
 import spec_builder
 import catalog
+import asm_catalog
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LIBRARY_DIR = os.path.join(BASE_DIR, "library")
@@ -1418,14 +1419,46 @@ def main():
         print("then type END on its own line and press Enter.")
         return
 
-    if question.strip().lower() in ("help", "topics", "keywords", "?", "list topics"):
+    lowered = question.strip().lower()
+    if lowered in ("help asm", "help assembly", "asm help", "asm topics"):
+        print("Assembly keywords:")
+        print("")
+        for number, title, words in asm_catalog.catalogue():
+            print("  %3d  %-56s %s" % (number, title[:56], words[:60]))
+        print("")
+        return
+    if lowered in ("help", "topics", "keywords", "?", "list topics"):
         print("Keywords:")
         print("")
         for number, title, words in catalog.catalogue():
             print("  %2d  %-56s %s" % (number, title, words))
         print("")
         print("'heap' gives the heap, 'heap sort' gives the sorting file.")
+        print("For assembly: type 'help asm', or a request like")
+        print("'display memory hello world' / 'print string using interrupts'.")
         return
+
+    asm_request = asm_catalog.looks_like_asm(question)
+    entry = asm_catalog.detect(question)
+    if not asm_request and entry and len(question.split()) <= 6:
+        # A short request with no assembly word in it: take the assembly
+        # program only when it is a strong match and not a C++ keyword answer.
+        strong = asm_catalog.detect(question, floor=30)
+        asm_request = bool(strong) and not catalog.is_keyword_like(question)
+        entry = strong or entry
+    if asm_request and entry:
+        if entry:
+            code = asm_catalog.program(entry)
+            slug = "asm_" + keyword_slug(question)
+            path, name = save_named(code, slug, ".asm")
+            print("")
+            print("Assembly program : %s" % name)
+            print("Source template  : asm/%s" % entry["file"])
+            print("Task             : %s" % entry["title"])
+            print("Build            : nasm -f bin %s -o %s.com" % (name, name[:-4]))
+            print("Run              : %s.com  (DOSBox)" % name[:-4])
+            print("")
+            return
 
     os.makedirs(OUT_DIR, exist_ok=True)
     labels = parse_labels(question)

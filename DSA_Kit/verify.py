@@ -102,7 +102,25 @@ def main():
     cpp_files = count_files(os.path.join(LIBRARY_DIR, "cpp"), ".cpp")
     asm_files = count_files(os.path.join(LIBRARY_DIR, "asm"), ".asm")
     check("library/cpp (C++ answers)", cpp_files >= 100, "%d files" % cpp_files)
-    check("library/asm (20 assembly answers)", asm_files >= 20, "%d files" % asm_files)
+    check("library/asm (style examples)", asm_files >= 20, "%d files" % asm_files)
+
+    asm_dir = os.path.join(BASE_DIR, "asm")
+    asm_programs = count_files(asm_dir, ".asm")
+    check("asm/ (complete assembly programs)", asm_programs >= 100,
+          "%d programs" % asm_programs)
+    check("asm_lint.py (assembly checker)",
+          os.path.exists(os.path.join(BASE_DIR, "asm_lint.py")))
+    check("asm_catalog.py (assembly keywords)",
+          os.path.exists(os.path.join(BASE_DIR, "asm_catalog.py")))
+    if asm_programs:
+        try:
+            import asm_catalog
+            probe = asm_catalog.detect("display memory hello world")
+            got = probe["file"] if probe else "none"
+            check("asm keyword -> display memory program",
+                  got == "001_video_hello_world.asm", got)
+        except Exception as error:                              # noqa: BLE001
+            check("asm keyword -> display memory program", False, str(error))
 
     keyword_ok = True
     for sub in ("cpp", "asm"):

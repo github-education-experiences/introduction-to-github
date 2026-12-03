@@ -34,6 +34,10 @@ REQUIRED = [
     "DSA_Kit/setup_check.py",
     "DSA_Kit/verify.py",
     "DSA_Kit/catalog.py",
+    "DSA_Kit/asm_catalog.py",
+    "DSA_Kit/asm_lint.py",
+    "DSA_Kit/asm/001_video_hello_world.asm",
+    "DSA_Kit/asm/100_final_banner.asm",
     "DSA_Kit/templates/12_heap.cpp",
     "DSA_Kit/templates/16_graph_matrix.cpp",
     "DSA_Kit/templates/29_polynomial.cpp",
@@ -73,6 +77,17 @@ def main():
                            and name.endswith(".cpp"))
         if len(scenarios) < 7:
             problems.append("only %d scenario programs in the zip (expected 7)" % len(scenarios))
+
+        # every complete assembly program
+        asm = sorted(name for name in names
+                     if name.startswith("DSA_Kit/asm/") and name.endswith(".asm"))
+        if len(asm) < 100:
+            problems.append("only %d assembly programs in the zip (expected 100)" % len(asm))
+        for name in asm:
+            head = archive.read(name).decode("utf-8", "ignore").splitlines()[:1]
+            if not head or not head[0].startswith("; KEYWORDS:"):
+                problems.append("%s does not start with ; KEYWORDS:" % name)
+                break
 
         # the standard library itself, and the four modules we import from it
         stdlib = "DSA_Kit/runtime/python/python313.zip"

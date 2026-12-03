@@ -105,6 +105,17 @@ def check_case(name, question, extension, class_name, verbose=False):
         answer = files[0]
         if not answer.endswith(extension):
             problems.append("wrong extension: %s (wanted %s)" % (answer, extension))
+        if extension == ".asm":
+            if "Assembly program : " not in first:
+                problems.append("console never printed the saved file name")
+            if answer not in first:
+                problems.append("console named a different file than the one saved")
+            with open(os.path.join(folder, answer), encoding="utf-8",
+                      errors="ignore") as handle:
+                code = handle.read()
+            if len(code.splitlines()) < 20:
+                problems.append("answer file looks empty (%d lines)" % len(code.splitlines()))
+            return problems, code
         if "File : " not in first:
             problems.append("console never printed the saved file name")
         if answer not in first:
