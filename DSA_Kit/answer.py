@@ -1404,6 +1404,8 @@ def describe(label, index, labels):
 def main():
     print("DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.")
     print("Finish with END on its own line. Type help for the keyword list.\n")
+    commands = ("help", "topics", "keywords", "?", "list topics",
+                "help asm", "help assembly", "asm help", "asm topics")
     lines = []
     while True:
         try:
@@ -1411,6 +1413,9 @@ def main():
         except EOFError:
             break
         if line.strip().upper() == "END":
+            break
+        if not lines and line.strip().lower() in commands:
+            lines.append(line)          # a help command needs no END
             break
         lines.append(line)
     question = "\n".join(lines).strip()
