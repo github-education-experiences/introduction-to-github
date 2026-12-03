@@ -2,13 +2,13 @@
 
 What is proved here:
 
-1. every program in DSA_Kit/templates/ (the 29 templates) and every scenario in
+1. every program in DSA_Kit/templates/ (the 31 templates) and every scenario in
    DSA_Kit/templates/examples/ compiles with -Wall -Wextra, without a single
    warning, and runs to a normal exit with real output;
 2. the keyword table sends each phrasing to the right program - including the
    case that started this ("heap" must give the heap structure, "heap sort"
    the sorting file);
-3. typing each of the 29 topic keywords through answer.py writes exactly TWO
+3. typing each of the 31 topic keywords through answer.py writes exactly TWO
    answer files (template + scenario), no notes file, and each file is byte
    identical to the source it claims to be;
 4. the two files that answer.py produced all compile and run;
@@ -56,6 +56,13 @@ ROUTES = [
     ("hash table", "14_hash_chaining.cpp"),
     ("chaining", "14_hash_chaining.cpp"),
     ("linear probing", "15_hash_linear_probing.cpp"),
+    ("linear probing hash table", "15_hash_linear_probing.cpp"),
+    ("quadratic probing", "30_hash_quadratic_probing.cpp"),
+    ("quadratic", "30_hash_quadratic_probing.cpp"),
+    ("hashing with quadratic probing", "30_hash_quadratic_probing.cpp"),
+    ("double hashing", "31_hash_double_hashing.cpp"),
+    ("double hash", "31_hash_double_hashing.cpp"),
+    ("second hash function", "31_hash_double_hashing.cpp"),
     ("open addressing", "15_hash_linear_probing.cpp"),
     ("graph", "16_graph_matrix.cpp"),
     ("bfs", "16_graph_matrix.cpp"),
@@ -286,7 +293,7 @@ def part_two_files():
 
     print("  keywords with two correct files: %d / %d" % (good, total))
 
-    # nothing else may be in the folder: 29 keywords x 2 files + _LAST.txt
+    # nothing else may be in the folder: one pair of files per keyword + _LAST.txt
     leftovers = [name for name in os.listdir(scratch)
                  if name not in ("_LAST.txt", "check_report.txt")
                  and not name.startswith(("template_", "scenario_"))]

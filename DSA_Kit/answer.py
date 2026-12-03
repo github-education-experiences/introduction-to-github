@@ -268,6 +268,9 @@ def detect_tasks(text):
     def hit(cues):
         return any(re.search(cue, low) for cue in cues)
 
+    explicit_kruskal = bool(re.search(r'kruskal', low))
+    explicit_topological = bool(re.search(r'topological|toposort|build order|kahn', low))
+    explicit_prim = bool(re.search(r'\bprim\b|prim\'s', low))
     explicit_bfs = bool(re.search(r'\bbfs\b|breadth[ -]?first', low))
     explicit_dfs = bool(re.search(r'\bdfs\b|depth[ -]?first', low))
     explicit_dijkstra = bool(re.search(r'dijkstra', low))
@@ -284,7 +287,13 @@ def detect_tasks(text):
     if cycle:
         tasks.append("cycle")
 
-    if explicit_bfs:
+    if explicit_topological:
+        tasks.append("topological")
+    elif explicit_kruskal:
+        tasks.append("kruskal")
+    elif explicit_prim:
+        tasks.append("prim")
+    elif explicit_bfs:
         tasks.append("bfs")
     elif explicit_dfs:
         tasks.append("dfs")
@@ -302,6 +311,14 @@ def detect_tasks(text):
     if not tasks:
         tasks.append("bfs" if not weight_evidence else "dijkstra")
     return tasks
+
+def detect_direction(text):
+    low = text.lower()
+    if re.search(r"undirected|two[- ]way|both ways|bidirectional|two direction", low):
+        return False
+    if re.search(r"\bdirected\b|\bdigraph\b|one[- ]way|\barrows?\b|\barcs?\b|->|\u2192", low):
+        return True
+    return False
 
 def split_cross_links(edges):
     """A question may mark some edges as undirected shortcuts ('cross-link')."""
@@ -468,11 +485,17 @@ def prim(nodes, edges):
 
 CPP_HEAD = """// KEYWORDS: directed graph static array adjacency list @TASKTAGS@ hops distance cycle detection color white grey black
 
+#include <iostream>
+#include <string>
+#include <cstdlib>
+
 const int MAX_NODES = @MAXN@;
 const int MAX_EDGES = @MAXE@;
 const int WHITE = 0;
 const int GREY = 1;
 const int BLACK = 2;
+const int FAR = 1000000;
+const bool DIRECTED = @DIRECTED@;
 
 struct Edge {
     int to;
@@ -606,46 +629,8 @@ BFS_RUBRIC_METHOD = """
     // explicit unreachable-destination branch. Every rubric line of a
     // typical BFS question is answered here.
     // ---------------------------------------------------------------
-    void bfsTraversal(int start, int goal) {
+    void printBfsTable(const int colour[], const int parent[], const int dist[]) const {
         const int INF = 1000000;
-        int colour[MAX_NODES];
-        int parent[MAX_NODES];
-        int dist[MAX_NODES];
-        int queue[MAX_NODES];
-        int front = 0;
-        int rear = 0;
-
-        for (int i = 0; i < MAX_NODES; i++) {
-            colour[i] = WHITE;
-            parent[i] = -1;
-            dist[i] = INF;
-        }
-
-        colour[start] = GREY;
-        dist[start] = 0;
-        queue[rear] = start;
-        rear++;
-
-        std::cout << "BFS traversal order: ";
-        while (front < rear) {
-            int node = queue[front];
-            front++;
-            std::cout << names[node] << " ";
-            for (int e = locations[node].head; e != -1; e = edges[e].next) {
-                int next = edges[e].to;
-                if (colour[next] == WHITE) {
-                    colour[next] = GREY;
-                    parent[next] = node;
-                    dist[next] = dist[node] + 1;
-                    queue[rear] = next;
-                    rear++;
-                }
-            }
-            colour[node] = BLACK;
-        }
-        std::cout << std::endl;
-
-        std::cout << std::endl;
         std::cout << "node\tcolour\tparent\thops" << std::endl;
         for (int i = 0; i < nodeCount; i++) {
             std::cout << names[i] << "\\t";
@@ -670,14 +655,43 @@ BFS_RUBRIC_METHOD = """
             }
             std::cout << std::endl;
         }
+    }
 
-        if (dist[goal] == INF) {
-            std::cout << std::endl;
-            std::cout << "Destination " << names[goal]
-                      << " is UNREACHABLE from " << names[start] << std::endl;
-            return;
+    void bfsColours(int start, int colour[], int parent[], int dist[]) const {
+        const int INF = 1000000;
+        int queue[MAX_NODES];
+        int front = 0;
+        int rear = 0;
+        for (int i = 0; i < MAX_NODES; i++) {
+            colour[i] = WHITE;
+            parent[i] = -1;
+            dist[i] = INF;
         }
+        colour[start] = GREY;
+        dist[start] = 0;
+        queue[rear] = start;
+        rear++;
+        std::cout << "BFS traversal order: ";
+        while (front < rear) {
+            int node = queue[front];
+            front++;
+            std::cout << names[node] << " ";
+            for (int e = locations[node].head; e != -1; e = edges[e].next) {
+                int next = edges[e].to;
+                if (colour[next] == WHITE) {
+                    colour[next] = GREY;
+                    parent[next] = node;
+                    dist[next] = dist[node] + 1;
+                    queue[rear] = next;
+                    rear++;
+                }
+            }
+            colour[node] = BLACK;
+        }
+        std::cout << std::endl;
+    }
 
+    void printShortestPath(int goal, const int parent[], int hops) const {
         int path[MAX_NODES];
         int length = 0;
         int current = goal;
@@ -686,17 +700,6 @@ BFS_RUBRIC_METHOD = """
             length++;
             current = parent[current];
         }
-
-        int distance = 0;
-        for (int i = length - 1; i > 0; i--) {
-            for (int e = locations[path[i]].head; e != -1; e = edges[e].next) {
-                if (edges[e].to == path[i - 1]) {
-                    distance += edges[e].weight;
-                    break;
-                }
-            }
-        }
-
         std::cout << std::endl;
         std::cout << "Shortest path (fewest hops): ";
         for (int i = length - 1; i >= 0; i--) {
@@ -706,9 +709,11 @@ BFS_RUBRIC_METHOD = """
             }
         }
         std::cout << std::endl;
-        std::cout << "Hops   : " << dist[goal] << std::endl;
-        std::cout << "Distance along route: " << distance << std::endl;
+        std::cout << "Hops   : " << hops << std::endl;
+    }
 
+    void printUnreachable(const int dist[], int start) const {
+        const int INF = 1000000;
         std::cout << std::endl;
         std::cout << "Unreachable nodes from " << names[start] << ": ";
         bool anyUnreachable = false;
@@ -722,6 +727,28 @@ BFS_RUBRIC_METHOD = """
             std::cout << "none";
         }
         std::cout << std::endl;
+    }
+
+    void bfsTraversal(int start, int goal) {
+        if (nodeCount == 0) {
+            std::cout << "Graph is empty, no traversal to print." << std::endl;
+            return;
+        }
+        const int INF = 1000000;
+        int colour[MAX_NODES];
+        int parent[MAX_NODES];
+        int dist[MAX_NODES];
+        bfsColours(start, colour, parent, dist);
+        std::cout << std::endl;
+        printBfsTable(colour, parent, dist);
+        if (dist[goal] == INF) {
+            std::cout << std::endl;
+            std::cout << "Destination " << names[goal] << " not found from "
+                      << names[start] << ": no route." << std::endl;
+            return;
+        }
+        printShortestPath(goal, parent, dist[goal]);
+        printUnreachable(dist, start);
     }
 """
 
@@ -748,6 +775,10 @@ DFS_METHOD = """
     }
 
     void dfsFindPath(int start, int goal) {
+        if (nodeCount == 0) {
+            std::cout << "Graph is empty, no path to search." << std::endl;
+            return;
+        }
         bool visited[MAX_NODES];
         for (int i = 0; i < MAX_NODES; i++) {
             visited[i] = false;
@@ -756,7 +787,7 @@ DFS_METHOD = """
         int length = 0;
         int distance = 0;
         if (!dfsVisit(start, goal, visited, path, length, distance)) {
-            std::cout << "No DFS path found." << std::endl;
+            std::cout << "DFS path not found between these two nodes." << std::endl;
             return;
         }
         std::cout << "DFS path: ";
@@ -805,6 +836,10 @@ CYCLE_METHOD = """
     }
 
     void detectCycle() {
+        if (nodeCount == 0) {
+            std::cout << "Graph is empty, no cycle to detect." << std::endl;
+            return;
+        }
         for (int i = 0; i < MAX_NODES; i++) {
             colour[i] = WHITE;
             parent[i] = -1;
@@ -816,13 +851,224 @@ CYCLE_METHOD = """
             }
         }
         if (!cycleFound) {
-            std::cout << "No cycle found, the graph is a DAG." << std::endl;
+            std::cout << "Cycle not found: the graph is a DAG." << std::endl;
+        }
+    }
+"""
+
+PRIM_METHOD = """
+    int cheapestOutside(const bool inTree[], const int best[]) const {
+        int node = -1;
+        for (int i = 0; i < nodeCount; i++) {
+            if (!inTree[i] && (node == -1 || best[i] < best[node])) {
+                node = i;
+            }
+        }
+        return node;
+    }
+
+    void primMST() {
+        if (nodeCount == 0) {
+            std::cout << "Graph is empty, nothing to build." << std::endl;
+            return;
+        }
+        bool inTree[MAX_NODES];
+        int best[MAX_NODES];
+        int cameFrom[MAX_NODES];
+        for (int i = 0; i < MAX_NODES; i++) {
+            inTree[i] = false;
+            best[i] = FAR;
+            cameFrom[i] = -1;
+        }
+        best[0] = 0;
+        int total = 0;
+        int used = 0;
+        for (int step = 0; step < nodeCount; step++) {
+            int node = cheapestOutside(inTree, best);
+            if (node == -1 || best[node] == FAR) {
+                break;
+            }
+            inTree[node] = true;
+            used++;
+            total += best[node];
+            if (cameFrom[node] != -1) {
+                std::cout << "edge " << names[cameFrom[node]] << " - " << names[node]
+                          << " weight " << best[node] << std::endl;
+            }
+            for (int e = locations[node].head; e != -1; e = edges[e].next) {
+                int next = edges[e].to;
+                if (!inTree[next] && edges[e].weight < best[next]) {
+                    best[next] = edges[e].weight;
+                    cameFrom[next] = node;
+                }
+            }
+        }
+        if (used < nodeCount) {
+            std::cout << "Minimum spanning tree not found: the graph is not connected." << std::endl;
+        }
+        std::cout << "MST edges = " << used - 1 << std::endl;
+        std::cout << "Total weight = " << total << std::endl;
+    }
+"""
+
+KRUSKAL_METHOD = """
+    void sortEdges(int left[], int right[], int weight[], int count) {
+        for (int i = 1; i < count; i++) {
+            int a = left[i];
+            int b = right[i];
+            int w = weight[i];
+            int j = i - 1;
+            while (j >= 0 && weight[j] > w) {
+                left[j + 1] = left[j];
+                right[j + 1] = right[j];
+                weight[j + 1] = weight[j];
+                j--;
+            }
+            left[j + 1] = a;
+            right[j + 1] = b;
+            weight[j + 1] = w;
+        }
+    }
+
+    int collectEdges(int left[], int right[], int weight[]) const {
+        int count = 0;
+        for (int u = 0; u < nodeCount; u++) {
+            for (int e = locations[u].head; e != -1; e = edges[e].next) {
+                int v = edges[e].to;
+                if (u > v) {
+                    continue;
+                }
+                left[count] = u;
+                right[count] = v;
+                weight[count] = edges[e].weight;
+                count++;
+            }
+        }
+        return count;
+    }
+
+    int rootOf(int parent[], int node) const {
+        while (parent[node] != node) {
+            node = parent[node];
+        }
+        return node;
+    }
+
+    void kruskalMST() {
+        if (nodeCount == 0 || edgeCount == 0) {
+            std::cout << "Graph is empty, nothing to build." << std::endl;
+            return;
+        }
+        int left[MAX_EDGES];
+        int right[MAX_EDGES];
+        int weight[MAX_EDGES];
+        int count = collectEdges(left, right, weight);
+        sortEdges(left, right, weight, count);
+        int parent[MAX_NODES];
+        for (int i = 0; i < nodeCount; i++) {
+            parent[i] = i;
+        }
+        int total = 0;
+        int used = 0;
+        for (int i = 0; i < count && used < nodeCount - 1; i++) {
+            int a = rootOf(parent, left[i]);
+            int b = rootOf(parent, right[i]);
+            if (a == b) {
+                continue;
+            }
+            parent[b] = a;
+            used++;
+            total += weight[i];
+            std::cout << "edge " << names[left[i]] << " - " << names[right[i]]
+                      << " weight " << weight[i] << std::endl;
+        }
+        if (used < nodeCount - 1) {
+            std::cout << "Minimum spanning tree not found: the graph is not connected." << std::endl;
+        }
+        std::cout << "MST edges = " << used << std::endl;
+        std::cout << "Total weight = " << total << std::endl;
+    }
+"""
+
+TOPOLOGICAL_METHOD = """
+    void countInDegrees(int indegree[]) const {
+        for (int i = 0; i < MAX_NODES; i++) {
+            indegree[i] = 0;
+        }
+        for (int u = 0; u < nodeCount; u++) {
+            for (int e = locations[u].head; e != -1; e = edges[e].next) {
+                indegree[edges[e].to]++;
+            }
+        }
+    }
+
+    void printOrder(const int order[], int count) const {
+        std::cout << "Topological order: ";
+        for (int i = 0; i < count; i++) {
+            std::cout << names[order[i]];
+            if (i + 1 < count) {
+                std::cout << " -> ";
+            }
+        }
+        std::cout << std::endl;
+    }
+
+    void topologicalOrder() {
+        if (nodeCount == 0) {
+            std::cout << "Graph is empty, no order to print." << std::endl;
+            return;
+        }
+        int indegree[MAX_NODES];
+        countInDegrees(indegree);
+        int queue[MAX_NODES];
+        int front = 0;
+        int rear = 0;
+        for (int i = 0; i < nodeCount; i++) {
+            if (indegree[i] == 0) {
+                queue[rear] = i;
+                rear++;
+            }
+        }
+        int order[MAX_NODES];
+        int seen = 0;
+        while (front < rear) {
+            int node = queue[front];
+            front++;
+            order[seen] = node;
+            seen++;
+            for (int e = locations[node].head; e != -1; e = edges[e].next) {
+                int next = edges[e].to;
+                indegree[next]--;
+                if (indegree[next] == 0) {
+                    queue[rear] = next;
+                    rear++;
+                }
+            }
+        }
+        printOrder(order, seen);
+        if (seen != nodeCount) {
+            std::cout << "Topological order not found: the graph has a cycle." << std::endl;
         }
     }
 """
 
 DIJKSTRA_METHOD = """
+    void printDistances(const int distance[]) const {
+        for (int i = 0; i < nodeCount; i++) {
+            std::cout << "distance " << names[i] << " = ";
+            if (distance[i] == 1000000) {
+                std::cout << "unreachable" << std::endl;
+            } else {
+                std::cout << distance[i] << std::endl;
+            }
+        }
+    }
+
     void dijkstra(int source, int goal) {
+        if (nodeCount == 0) {
+            std::cout << "Graph is empty, no distance to compute." << std::endl;
+            return;
+        }
         int distance[MAX_NODES];
         int parent[MAX_NODES];
         bool done[MAX_NODES];
@@ -851,18 +1097,15 @@ DIJKSTRA_METHOD = """
                 }
             }
         }
-        for (int i = 0; i < nodeCount; i++) {
-            std::cout << "distance " << names[i] << " = ";
-            if (distance[i] == 1000000) {
-                std::cout << "unreachable" << std::endl;
-            } else {
-                std::cout << distance[i] << std::endl;
-            }
-        }
+        printDistances(distance);
         if (distance[goal] == 1000000) {
-            std::cout << "No route to " << names[goal] << std::endl;
+            std::cout << "Route not found to " << names[goal] << std::endl;
             return;
         }
+        printRoute(goal, distance, parent);
+    }
+
+    void printRoute(int goal, const int distance[], const int parent[]) const {
         int path[MAX_NODES];
         int length = 0;
         int current = goal;
@@ -916,13 +1159,20 @@ def generate_program(task, labels, nodes, edges, directed, start, goal):
         methods.append(DIJKSTRA_METHOD)
         main_body.append("    city.dijkstra(%d, %d);" % (start, goal))
     if task == "prim":
-        methods.append(DIJKSTRA_METHOD)
-        main_body.append("    city.dijkstra(%d, %d);" % (start, goal))
+        methods.append(PRIM_METHOD)
+        main_body.append("    city.primMST();")
+    if task == "kruskal":
+        methods.append(KRUSKAL_METHOD)
+        main_body.append("    city.kruskalMST();")
+    if task == "topological":
+        methods.append(TOPOLOGICAL_METHOD)
+        main_body.append("    city.topologicalOrder();")
 
     code = CPP_HEAD
     code = code.replace("@TASKTAGS@", tags)
     code = code.replace("@MAXN@", str(max(50, len(nodes) + 5)))
     code = code.replace("@MAXE@", str(max(200, len(edges) * 2 + 10)))
+    code = code.replace("@DIRECTED@", "true" if directed else "false")
     code = code.replace("@CITIES@", cpp_names_block(labels, nodes))
     code = code.replace("@EDGES@", cpp_edges_block(edges, directed, None))
     code = code.replace("@METHODS@", "".join(methods))
@@ -1191,7 +1441,9 @@ def main():
     elif len(edges) < 2 and len(named_edges) >= 1:
         labels = named_labels
         edges = named_edges
-    directed = "undirected" not in question.lower()
+    directed = detect_direction(question)
+    if any(task == "topological" for task in detect_tasks(question)):
+        directed = True
     nodes = sorted(set(labels) | {n for e in edges for n in (e[0], e[1])})
     tasks = detect_tasks(question)
 

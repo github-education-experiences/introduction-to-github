@@ -24,7 +24,7 @@ notes_diff.py      notes for a pasted question
 notes_writer.py    notes for a built program
 grade.py           compiles, runs, scores
 toolchain.py       finds a g++ that works
-templates/         29 keyword templates
+templates/         31 keyword templates
 templates/examples/ 7 worked examples
 library/cpp/       126 C++ programs, KEYWORDS: on line 1
 library/asm/       20 assembly programs
@@ -33,5 +33,6 @@ runtime/python/    bundled Python 3.13
 output/            everything written
 ```
 
-Tests: `tools/template_test.py` (377), `output_test.py` (14), `stress_test.py`
-(1280 questions), `package_test.py` (232 files), `launcher_test.py` (84).
+Tests: `tools/template_test.py` (402), `graph_test.py` (7 graph questions,
+compiled and run), `output_test.py` (14), `stress_test.py` (1280 questions),
+`package_test.py` (234 files), `launcher_test.py` (84).
