@@ -13,7 +13,7 @@ grade.bat    code you wrote     -> score out of 10
 | input | what answers it | output |
 |---|---|---|
 | a keyword (`heap`, `avl`, `graph bfs dfs`, `hashing`) | `catalog.py` + `templates/` | `template_<kw>.cpp` + `scenario_<kw>.cpp` |
-| an assembly topic (`display memory hello world`, `print string`, `create a rectangle`, `asm bubble sort`) | `asm_catalog.py` + `asm/` | `asm_<words>.asm`, one complete program |
+| an assembly topic (`display memory hello world`, `print string`, `bit manipulation`, `swap the nibbles in each byte`) | `asm_catalog.py` + `asm/` | `asm_<words>.asm`, one complete program |
 | a whole question | `spec_builder.py`, else `library/` | `<words>.cpp` + `notes_<words>.txt` |
 | code you wrote | `grade.py` | score out of 10 and what is missing |
 
@@ -35,7 +35,7 @@ templates/         31 keyword templates
 templates/examples/ 7 worked examples
 library/cpp/       126 C++ programs, KEYWORDS: on line 1
 library/asm/       20 assembly programs (style reference)
-asm/               100 complete assembly programs, KEYWORDS: on line 1
+asm/               134 complete assembly programs, KEYWORDS: on line 1
 library/INDEX.md   topic -> file
 runtime/python/    bundled Python 3.13
 output/            everything written
@@ -50,6 +50,6 @@ hello.com
 ```
 
 Tests: `tools/template_test.py` (402), `graph_test.py` (7 graph questions,
-compiled and run), `asm_test.py` (100 assembly programs), `output_test.py`
+compiled and run), `asm_test.py` (134 assembly programs), `output_test.py`
 (14), `stress_test.py` (1280 questions), `package_test.py`, `launcher_test.py`
 (84).

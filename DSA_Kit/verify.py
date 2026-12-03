@@ -106,7 +106,7 @@ def main():
 
     asm_dir = os.path.join(BASE_DIR, "asm")
     asm_programs = count_files(asm_dir, ".asm")
-    check("asm/ (complete assembly programs)", asm_programs >= 100,
+    check("asm/ (complete assembly programs)", asm_programs >= 134,
           "%d programs" % asm_programs)
     check("asm_lint.py (assembly checker)",
           os.path.exists(os.path.join(BASE_DIR, "asm_lint.py")))

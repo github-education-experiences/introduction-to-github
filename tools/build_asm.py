@@ -3640,6 +3640,1111 @@ start:
 """)
 
 
+HEX = r"""
+print_hex:                       ; AX printed as four hex digits
+    push ax
+    push bx
+    push cx
+    push dx
+    mov bx, ax
+    mov cx, 4
+hex_digit:
+    rol bx, 4
+    mov dl, bl
+    and dl, 0x0F
+    add dl, '0'
+    cmp dl, '9'
+    jbe hex_show
+    add dl, 7
+hex_show:
+    mov ah, 0x02
+    int 0x21
+    loop hex_digit
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+"""
+
+
+# ---------------------------------------------------- bit manipulation
+add("101_bit_swap_pairs", "Swap every pair of bits in AX",
+    "swap every pair of bits bit pairs ax nibble",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0xB4                  ; 1011 0100
+text:  db 'Swapped = $'
+
+start:
+    mov ax, [value]
+    mov bx, ax
+    and bx, 0xAA                ; the odd bits of every pair
+    shr bx, 1                   ; move them down
+    and ax, 0x55                ; the even bits of every pair
+    shl ax, 1                   ; move them up
+    or ax, bx                   ; put the pairs back together
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("102_bit_trace_flags", "Carry, ADC, CMC, XOR, SHR and RCR in one sequence",
+    "trace carry flag adc cmc xor shr rcr sequence",
+    r"""
+[org 0x100]
+jmp start
+
+text: db 'AX after the sequence = $'
+
+start:
+    stc                         ; carry = 1
+    mov ax, 0x0537              ; roll number 25F0537
+    adc ah, 0x41                ; first letter of the name, plus carry
+    cmc                         ; complement the carry
+    xor ah, al
+    mov cl, 4
+    shr al, cl
+    rcr ah, cl                  ; rotate through carry
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("103_bit_swap_nibbles", "Swap the nibbles inside each byte of AX",
+    "swap the nibbles in each byte ax rotate",
+    r"""
+[org 0x100]
+jmp start
+
+text: db 'AX = $'
+
+start:
+    mov ax, 0x1234
+    rol ah, 4                   ; 12 -> 21
+    rol al, 4                   ; 34 -> 43
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("104_bit_count_complement", "Count the one bits in BX, complement that many low bits of AX",
+    "count one bits complement equal number least significant xor",
+    r"""
+[org 0x100]
+jmp start
+
+pattern: dw 0x00F0              ; four ones
+value: dw 0x00FF
+ctext: db 'Ones = $'
+vtext: db '  AX = $'
+
+start:
+    mov bx, [pattern]
+    mov ax, [value]
+    xor cx, cx                  ; CX counts the ones
+count_ones:
+    test bx, bx
+    jz counted
+    shr bx, 1
+    adc cx, 0
+    jmp count_ones
+counted:
+    mov dx, 1                   ; DX = 1 shifted left by the count
+    shl dx, cl
+    dec dx                      ; DX = mask of that many low bits
+    xor ax, dx                  ; complement exactly those bits
+    push ax
+    push cx
+    mov ah, 0x09
+    mov dx, ctext
+    int 0x21
+    pop ax
+    call print_num
+    mov ah, 0x09
+    mov dx, vtext
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT + HEX)
+
+add("105_bit_multiply_32x32", "Two 32-bit numbers multiplied into a 64-bit answer",
+    "multiply two 32bit numbers 64bit answer mul extended",
+    r"""
+[org 0x100]
+jmp start
+
+a_lo: dw 0x1234
+a_hi: dw 0x0000
+b_lo: dw 0x5678
+b_hi: dw 0x0000
+r0:   dw 0
+r1:   dw 0
+r2:   dw 0
+r3:   dw 0
+text: db 'Product = $'
+colon: db ':$'
+
+start:
+    mov ax, [a_lo]              ; a_lo * b_lo
+    mul word [b_lo]
+    mov [r0], ax
+    mov [r1], dx
+
+    mov ax, [a_lo]              ; a_lo * b_hi
+    mul word [b_hi]
+    add [r1], ax
+    adc dx, 0
+    mov [r2], dx
+    mov word [r3], 0
+
+    mov ax, [a_hi]              ; a_hi * b_lo
+    mul word [b_lo]
+    add [r1], ax
+    adc [r2], dx
+    adc word [r3], 0
+
+    mov ax, [a_hi]              ; a_hi * b_hi
+    mul word [b_hi]
+    add [r2], ax
+    adc [r3], dx
+
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    mov ax, [r3]                ; the 64-bit answer, highest word first
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [r2]
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [r1]
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [r0]
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("106_bit_extract_byte", "Byte copied out of a buffer starting at any bit number",
+    "copy byte starting bit number buffer split across two bytes",
+    r"""
+[org 0x100]
+jmp start
+
+buffer: db 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88
+bitnum: dw 13                    ; bit 13 of the buffer
+text:   db 'Byte = $'
+
+start:
+    mov ax, [bitnum]
+    mov bl, 8
+    div bl                       ; AL = byte number, AH = bit inside it
+    xor bh, bh
+    mov bl, al
+    mov cl, ah                   ; CL = how far to shift
+    mov si, buffer
+    add si, bx                   ; the bits may straddle two bytes
+    mov ax, [si]                 ; read the pair
+    shr ax, cl                   ; bring the wanted bit down to bit 0
+    and ax, 0x00FF               ; keep exactly one byte
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("107_bit_complement_one", "Complement the bit of BX whose number is in AX",
+    "complement corresponding bit ax 0 to 15 xor mask",
+    r"""
+[org 0x100]
+jmp start
+
+which: dw 6
+value: dw 0x0000
+text:  db 'BX = $'
+
+start:
+    mov bx, [value]
+    mov ax, [which]
+    mov cl, al                   ; shift count
+    mov dx, 1
+    shl dx, cl                   ; DX = mask for that bit
+    xor bx, dx                   ; complement it
+    push bx
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("108_bit_ones_until_one", "Count ones again and again until AX becomes one",
+    "count ones until ax is one iterations bx",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0xC5A3
+itext: db 'Iterations = $'
+atext: db '  AX = $'
+
+start:
+    mov ax, [value]
+    xor bx, bx                   ; BX counts the iterations
+iterate:
+    xor cx, cx                   ; CX counts the ones
+    mov dx, ax
+count_ones:
+    test dx, dx
+    jz counted
+    shr dx, 1
+    adc cx, 0
+    jmp count_ones
+counted:
+    inc bx
+    mov ax, cx                   ; the answer becomes the next input
+    cmp ax, 1
+    ja iterate
+    push ax
+    mov ah, 0x09
+    mov dx, itext
+    int 0x21
+    mov ax, bx
+    call print_num
+    mov ah, 0x09
+    mov dx, atext
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("109_bit_and_or_xor_not", "AND, OR, XOR and NOT on the same pair of numbers",
+    "and or xor not bitwise logical operations truth table bit manipulation masking",
+    r"""
+[org 0x100]
+jmp start
+
+a:     dw 0x0F
+b:     dw 0x33
+atext: db 'AND OR XOR NOT = $'
+gap:   db ' $'
+
+start:
+    mov ah, 0x09
+    mov dx, atext
+    int 0x21
+
+    mov ax, [a]
+    and ax, [b]
+    call print_hex
+    mov ah, 0x09
+    mov dx, gap
+    int 0x21
+
+    mov ax, [a]
+    or ax, [b]
+    call print_hex
+    mov ah, 0x09
+    mov dx, gap
+    int 0x21
+
+    mov ax, [a]
+    xor ax, [b]
+    call print_hex
+    mov ah, 0x09
+    mov dx, gap
+    int 0x21
+
+    mov ax, [a]
+    not ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("110_bit_test_positions", "TEST every bit of a byte and print it as bits",
+    "test bit positions and check jz bit string",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x00A5
+mask:  dw 0x0080
+text:  db 'Bits = $'
+
+start:
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    mov cx, 8
+next_bit:
+    mov ax, [value]
+    test ax, [mask]              ; does not change AX or the mask
+    jz is_zero
+    mov dl, '1'
+    jmp show_bit
+is_zero:
+    mov dl, '0'
+show_bit:
+    mov ah, 0x02
+    int 0x21
+    shr word [mask], 1
+    loop next_bit
+    mov ax, 0x4C00
+    int 0x21
+""")
+
+add("111_bit_count_shift", "Number of one bits counted with SHR and ADC",
+    "count one bits shr adc loop",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x00B7
+text:  db 'Ones = $'
+
+start:
+    mov ax, [value]
+    xor cx, cx
+    mov dx, 16
+count:
+    shr ax, 1
+    adc cx, 0
+    dec dx
+    jnz count
+    push cx
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("112_bit_count_rotate", "Number of one bits counted through the carry flag",
+    "count one bits rotate through carry rcl jnc",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x00B7
+text:  db 'Ones = $'
+
+start:
+    mov ax, [value]
+    xor cx, cx
+    mov dx, 16
+count:
+    rcl ax, 1                   ; the top bit drops into the carry
+    jnc no_bit
+    inc cx
+no_bit:
+    dec dx
+    jnz count
+    push cx
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("113_bit_reverse_byte", "The bits of a byte in reverse order",
+    "reverse bits byte mirror shift carry",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x00B4
+text:  db 'Reversed = $'
+
+start:
+    mov ax, [value]
+    xor bx, bx
+    mov cx, 8
+reverse:
+    shl bx, 1                   ; make room for the next bit
+    shr ax, 1                   ; take the lowest bit into the carry
+    adc bx, 0
+    loop reverse
+    push bx
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("114_bit_swap_nibbles_byte", "Nibbles of a byte exchanged with ROL",
+    "swap nibbles byte rol 4",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x003C
+text:  db 'Swapped = $'
+
+start:
+    mov ax, [value]
+    rol al, 4                   ; 3C becomes C3
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("115_bit_swap_bytes_word", "Bytes of a word exchanged",
+    "swap bytes word high low xchg ah al",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x1234
+text:  db 'Swapped = $'
+
+start:
+    mov ax, [value]
+    xchg ah, al                 ; 12 34 becomes 34 12
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("116_bit_multiply_ten", "A number multiplied by ten using only shifts",
+    "multiply by ten shifts add instead of mul",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 37
+text:  db '37 x 10 = $'
+
+start:
+    mov ax, [value]
+    mov bx, ax
+    shl bx, 3                   ; 8 times
+    shl ax, 1                   ; 2 times
+    add ax, bx                  ; 8 + 2 = 10 times
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("117_bit_divide_eight", "A number divided by eight using SHR",
+    "divide by eight shr shift right",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 200
+text:  db '200 / 8 = $'
+
+start:
+    mov ax, [value]
+    mov cl, 3
+    shr ax, cl                  ; each shift right halves the number
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("118_bit_signed_shift", "SHR and SAR on the same negative number",
+    "signed shift sar shr negative number difference",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0xFFF0                ; -16 in two's complement
+stext: db 'SHR = $'
+atext: db '  SAR = $'
+
+start:
+    mov ax, [value]
+    mov cl, 4
+    shr ax, cl                  ; fills with zeros
+    push ax
+    mov ah, 0x09
+    mov dx, stext
+    int 0x21
+    pop ax
+    call print_hex
+    mov ah, 0x09
+    mov dx, atext
+    int 0x21
+    mov ax, [value]
+    sar ax, cl                  ; keeps the sign, fills with ones
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("119_bit_rotate_left_right", "ROL and ROR moving bits around the ends",
+    "rotate left right rol ror bits wrap",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x8001
+ltext: db 'ROL 3 = $'
+rtext: db '  ROR 2 = $'
+
+start:
+    mov ax, [value]
+    rol ax, 3
+    push ax
+    mov ah, 0x09
+    mov dx, ltext
+    int 0x21
+    pop ax
+    call print_hex
+    ror ax, 2
+    push ax
+    mov ah, 0x09
+    mov dx, rtext
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("120_bit_rotate_through_carry", "RCL pushing the carry flag into the number",
+    "rotate through carry rcl stc carry flag bit",
+    r"""
+[org 0x100]
+jmp start
+
+text: db 'AX = $'
+
+start:
+    xor ax, ax
+    stc                         ; carry = 1 (XOR above cleared it)
+    rcl ax, 1                   ; the carry becomes bit 0
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("121_bit_add_32", "Two 32-bit numbers added with ADC",
+    "32bit addition adc extended precision add",
+    r"""
+[org 0x100]
+jmp start
+
+a_lo: dw 0x5678
+a_hi: dw 0x1234
+b_lo: dw 0xFFFF
+b_hi: dw 0x0000
+r_lo: dw 0
+r_hi: dw 0
+text: db 'Sum = $'
+colon: db ':$'
+
+start:
+    mov ax, [a_lo]
+    add ax, [b_lo]              ; low halves first
+    mov [r_lo], ax
+    mov ax, [a_hi]
+    adc ax, [b_hi]              ; carry from the low halves
+    mov [r_hi], ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    mov ax, [r_hi]
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [r_lo]
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("122_bit_sub_32", "Two 32-bit numbers subtracted with SBB",
+    "32bit subtraction sbb borrow extended precision subtract",
+    r"""
+[org 0x100]
+jmp start
+
+a_lo: dw 0x5678
+a_hi: dw 0x1234
+b_lo: dw 0xFFFF
+b_hi: dw 0x0000
+r_lo: dw 0
+r_hi: dw 0
+text: db 'Difference = $'
+colon: db ':$'
+
+start:
+    mov ax, [a_lo]
+    sub ax, [b_lo]
+    mov [r_lo], ax
+    mov ax, [a_hi]
+    sbb ax, [b_hi]              ; borrow from the low halves
+    mov [r_hi], ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    mov ax, [r_hi]
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [r_lo]
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("123_bit_shift_32_left", "A 32-bit number shifted left by one",
+    "32bit shift left shl rcl two words",
+    r"""
+[org 0x100]
+jmp start
+
+lo:   dw 0x8000
+hi:   dw 0x0001
+text: db 'Shifted = $'
+colon: db ':$'
+
+start:
+    shl word [lo], 1            ; the bit pushed out lands in the carry
+    rcl word [hi], 1            ; and is pulled into the high word
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    mov ax, [hi]
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [lo]
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("124_bit_shift_32_right", "A 32-bit number shifted right by one",
+    "32bit shift right shr rcr two words divide by two",
+    r"""
+[org 0x100]
+jmp start
+
+lo:   dw 0x0000
+hi:   dw 0x0003
+text: db 'Shifted = $'
+colon: db ':$'
+
+start:
+    shr word [hi], 1            ; the bit pushed out lands in the carry
+    rcr word [lo], 1            ; and is pulled into the low word
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    mov ax, [hi]
+    call print_hex
+    mov ah, 0x09
+    mov dx, colon
+    int 0x21
+    mov ax, [lo]
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("125_bit_multiply_shift_add", "Multiplication by shifting and adding",
+    "multiply shift add algorithm without mul",
+    r"""
+[org 0x100]
+jmp start
+
+a:     dw 13
+b:     dw 11
+text:  db '13 x 11 = $'
+
+start:
+    mov bx, [a]                 ; BX is shifted left every round
+    mov cx, [b]                 ; CX holds the multiplier bits
+    xor dx, dx                  ; DX collects the product
+next_bit:
+    test cx, 1
+    jz skip_add
+    add dx, bx
+skip_add:
+    shl bx, 1
+    shr cx, 1
+    jnz next_bit
+    push dx
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("126_bit_multiply_3_5_9", "Multiplying by 3, 5 and 9 with shifts and adds",
+    "multiply by 3 5 9 shifts add small constants",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 21
+text:  db 'x3 x5 x9 = $'
+gap:   db ' $'
+
+start:
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+
+    mov ax, [value]             ; 3x = 2x + x
+    mov bx, ax
+    shl bx, 1
+    add bx, ax
+    mov ax, bx
+    call print_num
+    mov ah, 0x09
+    mov dx, gap
+    int 0x21
+
+    mov ax, [value]             ; 5x = 4x + x
+    mov bx, ax
+    mov cl, 2
+    shl bx, cl
+    add bx, ax
+    mov ax, bx
+    call print_num
+    mov ah, 0x09
+    mov dx, gap
+    int 0x21
+
+    mov ax, [value]             ; 9x = 8x + x
+    mov bx, ax
+    mov cl, 3
+    shl bx, cl
+    add bx, ax
+    mov ax, bx
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("127_bit_parity", "Parity of a byte worked out from its one bits",
+    "parity even odd count bits jp",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x00B7
+even:  db 'Even parity$'
+odd:   db 'Odd parity$'
+
+start:
+    mov ax, [value]
+    xor cx, cx
+    mov dx, 16
+count:
+    shr ax, 1
+    adc cx, 0
+    dec dx
+    jnz count
+    test cx, 1                  ; odd number of ones means odd parity
+    jnz is_odd
+    mov dx, even
+    jmp show
+is_odd:
+    mov dx, odd
+show:
+    mov ah, 0x09
+    int 0x21
+    mov ax, 0x4C00
+    int 0x21
+""")
+
+add("128_bit_even_odd", "TEST used to tell an even number from an odd one",
+    "even odd test lowest bit number",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x2A
+even:  db 'Even$'
+odd:   db 'Odd$'
+
+start:
+    mov ax, [value]
+    test ax, 1                  ; only the lowest bit matters
+    jnz is_odd
+    mov dx, even
+    jmp show
+is_odd:
+    mov dx, odd
+show:
+    mov ah, 0x09
+    int 0x21
+    mov ax, 0x4C00
+    int 0x21
+""")
+
+add("129_bit_pack_nibbles", "Two nibbles packed into one byte",
+    "pack nibbles into byte shl or combine",
+    r"""
+[org 0x100]
+jmp start
+
+high: dw 0x000A
+low:  dw 0x0005
+text: db 'Packed = $'
+
+start:
+    mov ax, [high]
+    mov cl, 4
+    shl ax, cl                  ; high nibble moves to the top
+    or ax, [low]                ; low nibble fills the bottom
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("130_bit_unpack_nibbles", "A byte split back into its two nibbles",
+    "unpack nibbles byte high low split",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 0x00A5
+htext: db 'High = $'
+ltext: db '  Low = $'
+
+start:
+    mov ax, [value]
+    mov bx, ax
+    mov cl, 4
+    shr ax, cl                  ; AX = high nibble
+    and bx, 0x0F                ; BX = low nibble
+    push bx
+    push ax
+    mov ah, 0x09
+    mov dx, htext
+    int 0x21
+    pop ax
+    call print_digit
+    mov ah, 0x09
+    mov dx, ltext
+    int 0x21
+    pop ax
+    call print_digit
+    mov ax, 0x4C00
+    int 0x21
+
+print_digit:                     ; AL = 0..15, printed as one hex digit
+    mov dl, al
+    add dl, '0'
+    cmp dl, '9'
+    jbe digit_show
+    add dl, 7
+digit_show:
+    mov ah, 0x02
+    int 0x21
+    ret
+""")
+
+add("131_bit_bcd_to_binary", "Packed BCD turned into a plain binary number",
+    "bcd to binary conversion unpacked decimal",
+    r"""
+[org 0x100]
+jmp start
+
+bcd:  dw 0x0027                 ; 27 in packed BCD
+text: db 'Binary = $'
+
+start:
+    mov al, 0x27
+    mov ah, al
+    and ah, 0x0F                ; AH = the units digit
+    mov dl, ah                  ; keep it, MUL is about to overwrite AH
+    shr al, 4                   ; AL = the tens digit
+    mov bl, 10
+    mul bl                      ; AX = tens * 10
+    add al, dl                  ; plus the units
+    xor ah, ah
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("132_bit_binary_to_bcd", "A binary number turned into packed BCD",
+    "binary to bcd conversion divide by ten packed",
+    r"""
+[org 0x100]
+jmp start
+
+value: dw 27
+text:  db 'Packed BCD = $'
+
+start:
+    mov ax, [value]
+    mov bl, 10
+    div bl                      ; AL = tens, AH = units
+    mov cl, 4
+    shl al, cl                  ; tens move to the top nibble
+    or al, ah                   ; units go in the bottom nibble
+    xor ah, ah
+    push ax
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_hex
+    mov ax, 0x4C00
+    int 0x21
+""" + HEX)
+
+add("133_bit_shift_by_cl", "One shifted by every count from 0 to 4",
+    "shift by cl count shl variable number",
+    r"""
+[org 0x100]
+jmp start
+
+text: db 'One shifted by CL = $'
+gap:  db ' $'
+
+start:
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    xor cl, cl                  ; CL = the shift count
+next_shift:
+    mov ax, 1
+    shl ax, cl                  ; 1 shifted left by CL
+    push cx
+    call print_num
+    mov ah, 0x09
+    mov dx, gap
+    int 0x21
+    pop cx
+    inc cl
+    cmp cl, 5
+    jb next_shift
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+add("134_bit_count_array", "One bits counted across a whole array of bytes",
+    "count one bits array bytes total",
+    r"""
+[org 0x100]
+jmp start
+
+data:  db 0x0F, 0xF0, 0xAA
+count: dw 3
+text:  db 'Total one bits = $'
+
+start:
+    mov si, data
+    mov cx, [count]
+    xor bx, bx                  ; BX = running total
+byte_loop:
+    mov al, [si]
+    xor dx, dx
+bit_loop:
+    test al, al
+    jz byte_done
+    shr al, 1
+    adc dx, 0
+    jmp bit_loop
+byte_done:
+    add bx, dx
+    inc si
+    loop byte_loop
+    push bx
+    mov ah, 0x09
+    mov dx, text
+    int 0x21
+    pop ax
+    call print_num
+    mov ax, 0x4C00
+    int 0x21
+""" + PRINT)
+
+
 def write_programs():
     os.makedirs(TARGET, exist_ok=True)
     written = []

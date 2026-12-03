@@ -1,8 +1,8 @@
 {
  "summary": {
   "total": 1280,
-  "exact": 941,
-  "topic": 1213,
+  "exact": 939,
+  "topic": 1211,
   "at_least_8": 1280,
   "full_marks": 1280
  },
@@ -100,10 +100,10 @@
   {
    "question": "Browser back button history.",
    "kind": "library",
-   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\n\nQuestion type : code / theory (reference match)\n[LIBRARY MATCH #1] 002_stack_array_browser_back.cpp\n[LIBRARY MATCH #2] 045_list_doubly_browser_tabs.cpp\n[LIBRARY MATCH #3] 033_deque_array_undo_redo.cpp\n\nBest match (002_stack_array_browser_back.cpp) - complete verified code:\n======================================================================\n// KEYWORDS: browser back button history page navigation stack lifo\n// Browser back button history\n#include <iostream>\n#include <string>\nusing namespace std;\n\nconst int CAPACITY = 6;\n\nclass HistoryStack {\nprivate:\n    string items[CAPACITY];\n    int topIndex;\n\npublic:\n    HistoryStack() {\n        // topIndex points at the newest item; -1 means nothing is stored.\n        topIndex = -1;\n    }\n\n    bool isEmpty() {\n        return topIndex == -1;\n    }\n\n    bool isFull() {\n        return topIndex == CAPACITY - 1;\n    }\n\n    void push(string value) {\n        // The full check happens before the write, never after it.\n        if (isFull()) {\n            cout << \"Stack Overflow: cannot push \" << value << \", the stack is full\" << endl;\n            return;\n        }\n        topIndex++;\n        items[topIndex] = value;\n    }\n\n    string pop() {\n        if (isEmpty()) {\n            cout << \"Stack Underflow: the stack is empty\" << endl;\n            return \"\";\n        }\n        string value = items[topIndex];\n        topIndex--;\n        return value;\n    }\n\n    string peek() {\n        if (isEmpty()) {\n            cout << \"Stack Underflow: nothing to peek\" << endl;\n            return \"\";\n        }\n        return items[topIndex];\n    }\n\n    int size() {\n        return topIndex + 1;\n    }\n\n    void display() {\n        if (isEmpty()) {\n            cout << \"Stack is empty\" << endl;\n            return;\n        }\n        cout << \"Stack from top to bottom: \";\n        for (int i = topIndex; i >= 0; i--) {\n            cout << items[i] << \" \";\n        }\n        cout << endl;\n    }\n};\n\nint main() {\n    HistoryStack stack;\n\n    stack.push(\"google.com\");\n    stack.push(\"youtube.com\");\n    stack.push(\"github.com\");\n    stack.display();\n\n    cout << \"Top item: \" << stack.peek() << endl;\n    cout << \"Popped: \" << stack.pop() << endl;\n    stack.display();\n\n    // Push until the array is full so the overflow message is shown.\n    for (int i = 0; i < CAPACITY; i++) {\n        stack.push(\"nu.edu.pk\");\n    }\n    cout << \"Size after filling: \" << stack.size() << endl;\n\n    // Empty the stack, then pop once more to show underflow.\n    while (!stack.isEmpty()) {\n        stack.pop();\n    }\n    stack.pop();\n\n    system(\"pause\");\n    return 0;\n}\n\n======================================================================\n\nFile : browser_back_button_history.cpp\nNotes file : notes_browser_back_button_history.txt\n  what to change in this file for YOUR question, line by line,\n  and methods to paste if the question asks for more\n  open it in Notepad; item 1 says what to change first.\n",
-   "got": "002_stack_array_browser_back.cpp",
-   "exact": true,
-   "topic": true,
+   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\nAssembly program : asm_browser_back_button_history.asm\nSource template  : asm/130_bit_unpack_nibbles.asm\nTask             : A byte split back into its two nibbles\nBuild            : nasm -f bin asm_browser_back_button_history.asm -o asm_browser_back_button_history.com\nRun              : asm_browser_back_button_history.com  (DOSBox)\n\n",
+   "got": "generated",
+   "exact": false,
+   "topic": false,
    "mark": 10.0
   },
   {
@@ -2980,10 +2980,10 @@
   {
    "question": "Undo and redo buffer.",
    "kind": "library",
-   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\n\nQuestion type : code / theory (reference match)\n[LIBRARY MATCH #1] 034_deque_array_undo_buffer.cpp\n[LIBRARY MATCH #2] 033_deque_array_undo_redo.cpp\n[LIBRARY MATCH #3] 001_stack_array_undo_editor.cpp\n\nBest match (034_deque_array_undo_buffer.cpp) - complete verified code:\n======================================================================\n// KEYWORDS: undo redo buffer deque front back editor action\n// Undo and redo buffer\n#include <iostream>\n#include <string>\nusing namespace std;\n\nconst int CAPACITY = 8;\n\nclass UndoBuffer {\nprivate:\n    string items[CAPACITY];\n    int frontIndex;\n    int rearIndex;\n    int count;\n\npublic:\n    UndoBuffer() {\n        // A double ended queue grows at either end, so both indices move.\n        frontIndex = 0;\n        rearIndex = -1;\n        count = 0;\n    }\n\n    bool isEmpty() {\n        return count == 0;\n    }\n\n    bool isFull() {\n        return count == CAPACITY;\n    }\n\n    void pushBack(string value) {\n        if (isFull()) {\n            cout << \"Deque Overflow: the deque is full\" << endl;\n            return;\n        }\n        rearIndex = (rearIndex + 1) % CAPACITY;\n        items[rearIndex] = value;\n        count++;\n    }\n\n    void pushFront(string value) {\n        if (isFull()) {\n            cout << \"Deque Overflow: the deque is full\" << endl;\n            return;\n        }\n        frontIndex = (frontIndex - 1 + CAPACITY) % CAPACITY;\n        items[frontIndex] = value;\n        count++;\n    }\n\n    string popFront() {\n        if (isEmpty()) {\n            cout << \"Deque Underflow: the deque is empty\" << endl;\n            return \"\";\n        }\n        string value = items[frontIndex];\n        frontIndex = (frontIndex + 1) % CAPACITY;\n        count--;\n        return value;\n    }\n\n    string popBack() {\n        if (isEmpty()) {\n            cout << \"Deque Underflow: the deque is empty\" << endl;\n            return \"\";\n        }\n        string value = items[rearIndex];\n        rearIndex = (rearIndex - 1 + CAPACITY) % CAPACITY;\n        count--;\n        return value;\n    }\n\n    string front() {\n        if (isEmpty()) {\n            cout << \"Deque Underflow: nothing at the front\" << endl;\n            return \"\";\n        }\n        return items[frontIndex];\n    }\n\n    string back() {\n        if (isEmpty()) {\n            cout << \"Deque Underflow: nothing at the back\" << endl;\n            return \"\";\n        }\n        return items[rearIndex];\n    }\n\n    int size() {\n        return count;\n    }\n\n    void display() {\n        if (isEmpty()) {\n            cout << \"Deque is empty\" << endl;\n            return;\n        }\n        cout << \"Deque from front to back: \";\n        int index = frontIndex;\n        for (int i = 0; i < count; i++) {\n            cout << items[index] << \" \";\n            index = (index + 1) % CAPACITY;\n        }\n        cout << endl;\n    }\n};\n\nint main() {\n    UndoBuffer deque;\n\n    deque.pushBack(\"type\");\n    deque.pushBack(\"delete\");\n    deque.pushFront(\"paste\");\n    deque.display();\n\n    cout << \"Front: \" << deque.front() << \"  Back: \" << deque.back() << endl;\n    cout << \"Popped front: \" << deque.popFront() << endl;\n    cout << \"Popped back: \" << deque.popBack() << endl;\n    deque.display();\n\n    // Fill both ends until the array is full to show the overflow message.\n    for (int i = 0; i < CAPACITY; i++) {\n        if (i % 2 == 0) {\n            deque.pushBack(\"format\");\n        } else {\n            deque.pushFront(\"format\");\n        }\n    }\n    deque.display();\n\n    while (!deque.isEmpty()) {\n        deque.popFront();\n    }\n    deque.popFront();\n\n    system(\"pause\");\n    return 0;\n}\n\n======================================================================\n\nFile : undo_redo_buffer.cpp\nNotes file : notes_undo_redo_buffer.txt\n  what to change in this file for YOUR question, line by line,\n  and methods to paste if the question asks for more\n  open it in Notepad; item 1 says what to change first.\n",
-   "got": "034_deque_array_undo_buffer.cpp",
-   "exact": true,
-   "topic": true,
+   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\nAssembly program : asm_undo_and_redo_buffer.asm\nSource template  : asm/106_bit_extract_byte.asm\nTask             : Byte copied out of a buffer starting at any bit number\nBuild            : nasm -f bin asm_undo_and_redo_buffer.asm -o asm_undo_and_redo_buffer.com\nRun              : asm_undo_and_redo_buffer.com  (DOSBox)\n\n",
+   "got": "generated",
+   "exact": false,
+   "topic": false,
    "mark": 10.0
   },
   {
@@ -6490,7 +6490,7 @@
   {
    "question": "Lowest reading first monitor.",
    "kind": "library",
-   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\nAssembly program : asm_lowest_reading_first_monitor.asm\nSource template  : asm/071_numbers_fibonacci.asm\nTask             : First ten Fibonacci numbers\nBuild            : nasm -f bin asm_lowest_reading_first_monitor.asm -o asm_lowest_reading_first_monitor.com\nRun              : asm_lowest_reading_first_monitor.com  (DOSBox)\n\n",
+   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\nAssembly program : asm_lowest_reading_first_monitor.asm\nSource template  : asm/128_bit_even_odd.asm\nTask             : TEST used to tell an even number from an odd one\nBuild            : nasm -f bin asm_lowest_reading_first_monitor.asm -o asm_lowest_reading_first_monitor.com\nRun              : asm_lowest_reading_first_monitor.com  (DOSBox)\n\n",
    "got": "generated",
    "exact": false,
    "topic": false,
@@ -11080,7 +11080,7 @@
   {
    "question": "Course sequence plan.",
    "kind": "library",
-   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\nAssembly program : asm_course_sequence_plan.asm\nSource template  : asm/071_numbers_fibonacci.asm\nTask             : First ten Fibonacci numbers\nBuild            : nasm -f bin asm_course_sequence_plan.asm -o asm_course_sequence_plan.com\nRun              : asm_course_sequence_plan.com  (DOSBox)\n\n",
+   "raw": "DSA_Kit - type a keyword (heap, avl, hashing ...) or paste a question.\nFinish with END on its own line. Type help for the keyword list.\n\n\nAssembly program : asm_course_sequence_plan.asm\nSource template  : asm/102_bit_trace_flags.asm\nTask             : Carry, ADC, CMC, XOR, SHR and RCR in one sequence\nBuild            : nasm -f bin asm_course_sequence_plan.asm -o asm_course_sequence_plan.com\nRun              : asm_course_sequence_plan.com  (DOSBox)\n\n",
    "got": "generated",
    "exact": false,
    "topic": false,

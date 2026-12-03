@@ -28,7 +28,7 @@ push pop pusha popa pushf popf xchg lea
 jmp je jz jne jnz jg jge jl jle ja jae jb jbe jc jnc jo jno js jns jp jnp
 loop loope loopne loopz loopnz
 call ret retf iret
-int into nop hlt cli sti cld std
+int into nop hlt cli sti cld std stc clc cmc cbw cwd pushf popf lahf sahf xlat
 in out lds les xlat cbw cwd
 """.split())
 

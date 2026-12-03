@@ -54,21 +54,21 @@
 <div class="wrap">
   <header>
     <h1>DSA_Kit — status report</h1>
-    <div class="meta">Build 7 · 03 December 2026 · commit <span class="mono">36c4c07</span></div>
+    <div class="meta">Build 7 · 03 December 2026 · commit <span class="mono">8d1b817</span></div>
   </header>
 
   <div class="banner">
     <strong>READY</strong>
-    <span>402 template checks · 12 assembly checks · 14 answer-folder checks · 1280 questions · 336 files in the zip · nothing failed</span>
+    <span>402 template checks · 12 assembly checks · 14 answer-folder checks · 1280 questions · 370 files in the zip · nothing failed</span>
   </div>
 
   <div class="cards">
-    <div class="card"><div class="big">336</div><div class="label">files in the zip</div>
-      <div class="sub">10.69 MB, self-contained</div></div>
+    <div class="card"><div class="big">370</div><div class="label">files in the zip</div>
+      <div class="sub">10.70 MB, self-contained</div></div>
     <div class="card"><div class="big">62</div><div class="label">C++ keyword answers</div>
       <div class="sub">62 of 62 files built and ran here</div></div>
-    <div class="card"><div class="big">100</div><div class="label">assembly programs</div>
-      <div class="sub">10 of 10 sampled ran on the 8086 harness</div></div>
+    <div class="card"><div class="big">134</div><div class="label">assembly programs</div>
+      <div class="sub">14 of 14 sampled ran on the 8086 harness</div></div>
     <div class="card"><div class="big">1280</div><div class="label">stress questions</div>
       <div class="sub">100 %% scored 8 or more</div></div>
   </div>
@@ -85,7 +85,7 @@
       <td>one scenario answer plus <span class="mono">notes_*.txt</span>, the diff between your question and that file.</td>
     </tr>
     <tr>
-      <td class="kw">an assembly topic — <span class="mono">display memory hello world</span>, <span class="mono">print string</span>, <span class="mono">create a rectangle</span>, <span class="mono">asm bubble sort</span></td>
+      <td class="kw">an assembly topic — <span class="mono">display memory hello world</span>, <span class="mono">print string</span>, <span class="mono">bit manipulation</span>, <span class="mono">swap every pair of bits in AX</span></td>
       <td>one complete <span class="mono">.asm</span> program from <span class="mono">asm/</span> — <span class="mono">[org 0x100]</span> to <span class="mono">int 0x21</span>, commented, nothing to fill in. No notes file.</td>
     </tr>
   </table>
@@ -98,7 +98,7 @@
     <tr><td class="kw">Graph solver</td><td class="mono">tools/graph_test.py</td><td class="mark">7 / 7</td><td>compiled and run</td></tr>
     <tr><td class="kw">Answer folder</td><td class="mono">tools/output_test.py</td><td class="mark">14 / 14</td><td>names and notes</td></tr>
     <tr><td class="kw">Stress questions</td><td class="mono">tools/stress_test.py</td><td class="mark">1280</td><td>every one 8 or more</td></tr>
-    <tr><td class="kw">Package</td><td class="mono">tools/package_test.py</td><td class="mark">336 files</td><td>runtime intact</td></tr>
+    <tr><td class="kw">Package</td><td class="mono">tools/package_test.py</td><td class="mark">370 files</td><td>runtime intact</td></tr>
     <tr><td class="kw">Launchers</td><td class="mono">tools/launcher_test.py</td><td class="mark">84 / 84</td><td>.bat guards</td></tr>
   </table>
 
@@ -138,7 +138,7 @@
     <tr><td class="kw mono">polynomial</td><td class="mono">template_polynomial.cpp</td><td class="mono">scenario_polynomial.cpp</td><td>no notes</td></tr>
   </table>
 
-  <h2>10 of the 100 assembly programs, assembled with NASM and run</h2>
+  <h2>10 of the 134 assembly programs, assembled with NASM and run</h2>
   <table>
     <tr><th>Program</th><th>Result</th><th>What appeared</th></tr>
     <tr><td class="mono">001_video_hello_world.asm</td><td>ran, exit</td><td class="mono">Hello World</td></tr>
@@ -151,19 +151,23 @@
     <tr><td class="mono">083_stack_push_pop.asm</td><td>ran, exit</td><td class="mono">133 222 311</td></tr>
     <tr><td class="mono">088_recursive_fibonacci.asm</td><td>ran, exit</td><td class="mono">Fibonacci = 55</td></tr>
     <tr><td class="mono">094_timer_interrupt_1c.asm</td><td>ran, exit</td><td class="mono">Waiting about one second...</td></tr>
+    <tr><td class="mono">101_bit_swap_pairs.asm</td><td>ran, exit</td><td class="mono">Swapped = 0078</td></tr>
+    <tr><td class="mono">110_bit_test_positions.asm</td><td>ran, exit</td><td class="mono">Bits = 10100101</td></tr>
+    <tr><td class="mono">121_bit_add_32.asm</td><td>ran, exit</td><td class="mono">Sum = 1235:5677</td></tr>
+    <tr><td class="mono">134_bit_count_array.asm</td><td>ran, exit</td><td class="mono">Total one bits = 12</td></tr>
   </table>
 
   <h2>The zip</h2>
   <table>
     <tr><th>Item</th><th>Count</th><th>Note</th></tr>
-    <tr><td>Files in the archive</td><td class="num">336</td><td>10.69 MB, self-contained, no install</td></tr>
+    <tr><td>Files in the archive</td><td class="num">370</td><td>10.70 MB, self-contained, no install</td></tr>
     <tr><td>Keyword templates</td><td class="num">31</td><td>templates/01 … 31, each a complete program</td></tr>
     <tr><td>Scenario programs</td><td class="num">7</td><td>templates/examples/, the second file where the library has none</td></tr>
     <tr><td>Library answers</td><td class="num">126</td><td>verified C++ scenarios</td></tr>
     <tr><td>Assembly answers</td><td class="num">20</td><td>library/asm, kept as style reference</td></tr>
-    <tr><td>Complete assembly programs</td><td class="num">100</td><td>asm/, one keyword each, ready for NASM</td></tr>
+    <tr><td>Complete assembly programs</td><td class="num">134</td><td>asm/, one keyword each, ready for NASM</td></tr>
     <tr><td>Bundled runtime</td><td class="num">33</td><td>CPython 3.13 with python313.zip — no Python install needed</td></tr>
-    <tr><td>MD5</td><td class="num">—</td><td class="mono">d4e04e3ac85fa53deb7f98b0120c94fa</td></tr>
+    <tr><td>MD5</td><td class="num">—</td><td class="mono">bf44e5ecd53b7dd0b86c28dd5e9292e8</td></tr>
   </table>
 
   <h2>Honest limits</h2>

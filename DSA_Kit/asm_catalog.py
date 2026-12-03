@@ -61,7 +61,11 @@ ASM_CUES = re.compile(
     r"display memory|video memory|video ram|0xb800|b800|"
     r"direct video|tty|dos service|bios|"
     r"print string|write string|scan code|scancode|keyboard|"
-    r"cursor|attribute byte|boot sector|segment address",
+    r"cursor|attribute byte|boot sector|segment address|"
+    r"bit manipulation|nibble|one bits|swap every pair|bit number|"
+    r"\brotate\b|\brol\b|\bror\b|\brcl\b|\brcr\b|\bshl\b|\bshr\b|"
+    r"\bsal\b|\bsar\b|carry flag|\badc\b|\bsbb\b|\bmask\b|\bcomplement\b|"
+    r"\bbcd\b|\bparity\b|32-?bit|64-?bit|\b(ax|bx|cx|dx|si|di|bp)\b",
     re.I)
 
 

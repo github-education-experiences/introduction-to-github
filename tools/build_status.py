@@ -102,7 +102,9 @@ def main():
                  "015_video_hex_display", "019_bios_print_string",
                  "040_keyboard_password", "051_string_length_scasb",
                  "077_sort_bubble", "083_stack_push_pop",
-                 "088_recursive_fibonacci", "094_timer_interrupt_1c"):
+                 "088_recursive_fibonacci", "094_timer_interrupt_1c",
+                 "101_bit_swap_pairs", "110_bit_test_positions",
+                 "121_bit_add_32", "134_bit_count_array"):
         source = os.path.join(pkg, "asm", name + ".asm")
         if os.environ.get("NASM"):
             machine = dos_run.run_program(source)
@@ -121,7 +123,7 @@ def main():
     cards.append("""    <div class="card"><div class="big">%d</div><div class="label">C++ keyword answers</div>
       <div class="sub">%d of %d files built and ran here</div></div>""" % (total, built, total))
     cards.append("""    <div class="card"><div class="big">%d</div><div class="label">assembly programs</div>
-      <div class="sub">%d of 10 sampled ran on the 8086 harness</div></div>""" % (len(asm_sources), asm_ok))
+      <div class="sub">%d of 14 sampled ran on the 8086 harness</div></div>""" % (len(asm_sources), asm_ok))
     cards.append("""    <div class="card"><div class="big">1280</div><div class="label">stress questions</div>
       <div class="sub">100 %% scored 8 or more</div></div>""")
 
@@ -160,7 +162,7 @@ def main():
     with open(TARGET, "w", encoding="utf-8") as handle:
         handle.write(page)
     shutil.rmtree(os.path.dirname(pkg), ignore_errors=True)
-    print("STATUS.html written: %d bytes, %d files, %d/%d C++ built, %d/10 asm ran"
+    print("STATUS.html written: %d bytes, %d files, %d/%d C++ built, %d assembly samples ran"
           % (len(page), len(names), built, total, asm_ok))
     return 0
 

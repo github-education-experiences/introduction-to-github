@@ -111,6 +111,40 @@ EXPECT = {
     "096_ivt_read.asm": "int 21h vector",
     "097_int3_breakpoint.asm": "after the breakpoint",
     "098_hardware_keyboard_flags.asm": "keyboard flag byte",
+    "101_bit_swap_pairs.asm": "swapped = 0078",
+    "102_bit_trace_flags.asm": "0703",
+    "103_bit_swap_nibbles.asm": "ax = 2143",
+    "104_bit_count_complement.asm": "ones = 4  ax = 00f0",
+    "105_bit_multiply_32x32.asm": "0000:0000:0626:0060",
+    "106_bit_extract_byte.asm": "byte = 0099",
+    "107_bit_complement_one.asm": "bx = 0040",
+    "108_bit_ones_until_one.asm": "iterations = 2  ax = 1",
+    "109_bit_and_or_xor_not.asm": "0003 003f 003c fff0",
+    "110_bit_test_positions.asm": "bits = 10100101",
+    "111_bit_count_shift.asm": "ones = 6",
+    "112_bit_count_rotate.asm": "ones = 6",
+    "113_bit_reverse_byte.asm": "reversed = 002d",
+    "114_bit_swap_nibbles_byte.asm": "swapped = 00c3",
+    "115_bit_swap_bytes_word.asm": "swapped = 3412",
+    "116_bit_multiply_ten.asm": "37 x 10 = 370",
+    "117_bit_divide_eight.asm": "200 / 8 = 25",
+    "118_bit_signed_shift.asm": "shr = 0fff  sar = ffff",
+    "119_bit_rotate_left_right.asm": "rol 3 = 000c  ror 2 = 0003",
+    "120_bit_rotate_through_carry.asm": "ax = 0001",
+    "121_bit_add_32.asm": "sum = 1235:5677",
+    "122_bit_sub_32.asm": "difference = 1233:5679",
+    "123_bit_shift_32_left.asm": "shifted = 0003:0000",
+    "124_bit_shift_32_right.asm": "shifted = 0001:8000",
+    "125_bit_multiply_shift_add.asm": "13 x 11 = 143",
+    "126_bit_multiply_3_5_9.asm": "63 105 189",
+    "127_bit_parity.asm": "even parity",
+    "128_bit_even_odd.asm": "even",
+    "129_bit_pack_nibbles.asm": "packed = 00a5",
+    "130_bit_unpack_nibbles.asm": "high = a  low = 5",
+    "131_bit_bcd_to_binary.asm": "binary = 27",
+    "132_bit_binary_to_bcd.asm": "packed bcd = 0027",
+    "133_bit_shift_by_cl.asm": "1 2 4 8 16",
+    "134_bit_count_array.asm": "total one bits = 12",
     "100_final_banner.asm": "assembly language template",
 }
 
@@ -122,7 +156,7 @@ def main():
     programs = asm_catalog.load()
     print("ASM TEST - %d programs" % len(programs))
     print("=" * 76)
-    check("100 programs present", len(programs) == 100, len(programs))
+    check("134 programs present", len(programs) == 134, len(programs))
 
     bad = [(entry["file"], asm_lint.check_file(os.path.join(PKG, "asm", entry["file"])))
            for entry in programs]

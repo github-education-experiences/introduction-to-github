@@ -38,6 +38,7 @@ REQUIRED = [
     "DSA_Kit/asm_lint.py",
     "DSA_Kit/asm/001_video_hello_world.asm",
     "DSA_Kit/asm/100_final_banner.asm",
+    "DSA_Kit/asm/134_bit_count_array.asm",
     "DSA_Kit/templates/12_heap.cpp",
     "DSA_Kit/templates/16_graph_matrix.cpp",
     "DSA_Kit/templates/29_polynomial.cpp",
@@ -81,8 +82,8 @@ def main():
         # every complete assembly program
         asm = sorted(name for name in names
                      if name.startswith("DSA_Kit/asm/") and name.endswith(".asm"))
-        if len(asm) < 100:
-            problems.append("only %d assembly programs in the zip (expected 100)" % len(asm))
+        if len(asm) < 134:
+            problems.append("only %d assembly programs in the zip (expected 134)" % len(asm))
         for name in asm:
             head = archive.read(name).decode("utf-8", "ignore").splitlines()[:1]
             if not head or not head[0].startswith("; KEYWORDS:"):

@@ -71,7 +71,7 @@ def main():
     if os.path.isdir(os.path.join(BASE, "asm")):
         asm_programs = len([n for n in os.listdir(os.path.join(BASE, "asm"))
                             if n.endswith(".asm")])
-    check("asm\\ (complete programs)", asm_programs >= 100,
+    check("asm\\ (complete programs)", asm_programs >= 134,
           "%d assembly programs" % asm_programs)
     check("library/INDEX.md", os.path.isfile(os.path.join(LIBRARY, "INDEX.md")))
 
