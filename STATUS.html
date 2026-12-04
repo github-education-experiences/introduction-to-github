@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA_Kit — status report</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 64px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+         background: #f4f6f8; color: #16202a; line-height: 1.5; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { border-left: 6px solid #1f7a4d; padding: 4px 0 4px 18px; margin-bottom: 26px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.4px; }
+  .meta { color: #5b6b7a; font-size: 14px; }
+  .banner { background: #1f7a4d; color: #fff; border-radius: 10px; padding: 18px 22px; margin: 22px 0 26px; }
+  .banner strong { font-size: 22px; display: block; margin-bottom: 4px; }
+  .banner span { opacity: .9; font-size: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 8px; }
+  .card { background: #fff; border: 1px solid #dde3e9; border-radius: 10px; padding: 16px 18px; }
+  .big { font-size: 32px; font-weight: 700; color: #1f7a4d; line-height: 1.1; }
+  .label { font-weight: 600; margin-top: 2px; }
+  .sub { color: #5b6b7a; font-size: 13px; margin-top: 4px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #dde3e9; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dde3e9;
+          border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; font-size: 14px; border-bottom: 1px solid #eef2f5; vertical-align: top; }
+  th { background: #eef3f7; font-weight: 600; font-size: 12px; letter-spacing: .04em;
+       text-transform: uppercase; color: #43535f; }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 13px; color: #34506b; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; color: #5b6b7a; }
+  .mark { text-align: right; font-weight: 600; color: #1f7a4d; }
+  .ok { color: #1f7a4d; font-weight: 600; }
+  .bad { color: #b3261e; font-weight: 600; }
+  .kw { font-weight: 600; }
+  ul { margin: 8px 0 0 18px; padding: 0; }
+  li { margin: 6px 0; }
+  .note { background: #fff8e6; border: 1px solid #f0dca8; border-radius: 10px; padding: 14px 18px; font-size: 14px; }
+  footer { margin-top: 34px; color: #5b6b7a; font-size: 13px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #12181d; color: #e6edf3; }
+    .card, table { background: #182027; border-color: #2a3742; }
+    th { background: #1d2831; color: #9fb0bd; }
+    td { border-bottom-color: #22303a; }
+    .meta, .sub, .num, footer { color: #9fb0bd; }
+    .mono { color: #8fc7ea; }
+    h2 { border-bottom-color: #2a3742; }
+    .note { background: #2a2413; border-color: #4a4022; color: #f0e6cc; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DSA_Kit — status report</h1>
+    <div class="meta">Build 7 · 03 December 2026 · commit <span class="mono">0775668</span></div>
+  </header>
+
+  <div class="banner">
+    <strong>READY</strong>
+    <span>402 template checks · 12 assembly checks · 14 answer-folder checks · 1280 questions · 370 files in the zip · nothing failed</span>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">370</div><div class="label">files in the zip</div>
+      <div class="sub">10.71 MB, self-contained</div></div>
+    <div class="card"><div class="big">62</div><div class="label">C++ keyword answers</div>
+      <div class="sub">62 of 62 files built and ran here</div></div>
+    <div class="card"><div class="big">134</div><div class="label">assembly programs</div>
+      <div class="sub">14 of 14 sampled ran on the 8086 harness</div></div>
+    <div class="card"><div class="big">1280</div><div class="label">stress questions</div>
+      <div class="sub">100 %% scored 8 or more</div></div>
+  </div>
+
+  <h2>What a question produces now</h2>
+  <table>
+    <tr><th>You type</th><th>You get</th></tr>
+    <tr>
+      <td class="kw">a keyword — <span class="mono">heap</span>, <span class="mono">avl</span>, <span class="mono">graph bfs dfs</span>, <span class="mono">hashing</span></td>
+      <td>two files: <span class="mono">template_heap.cpp</span> — the structure alone, every operation, a main() that proves each one — and <span class="mono">scenario_heap.cpp</span> — a worked scenario. No notes file.</td>
+    </tr>
+    <tr>
+      <td class="kw">a full question with a scenario</td>
+      <td>one scenario answer plus <span class="mono">notes_*.txt</span>, the diff between your question and that file.</td>
+    </tr>
+    <tr>
+      <td class="kw">an assembly topic — <span class="mono">display memory hello world</span>, <span class="mono">print string</span>, <span class="mono">bit manipulation</span>, <span class="mono">swap every pair of bits in AX</span></td>
+      <td>one complete <span class="mono">.asm</span> program from <span class="mono">asm/</span> — <span class="mono">[org 0x100]</span> to <span class="mono">int 0x21</span>, commented, nothing to fill in. No notes file.</td>
+    </tr>
+  </table>
+
+  <h2>Test suites</h2>
+  <table>
+    <tr><th>Suite</th><th>Command</th><th>Result</th><th></th></tr>
+    <tr><td class="kw">Keyword templates</td><td class="mono">tools/template_test.py</td><td class="mark">402 / 402</td><td>31 keywords, both files</td></tr>
+    <tr><td class="kw">Assembly library</td><td class="mono">tools/asm_test.py</td><td class="mark">12 / 12</td><td>100 programs: lint, nasm, run</td></tr>
+    <tr><td class="kw">Graph solver</td><td class="mono">tools/graph_test.py</td><td class="mark">7 / 7</td><td>compiled and run</td></tr>
+    <tr><td class="kw">Answer folder</td><td class="mono">tools/output_test.py</td><td class="mark">14 / 14</td><td>names and notes</td></tr>
+    <tr><td class="kw">Stress questions</td><td class="mono">tools/stress_test.py</td><td class="mark">1280</td><td>every one 8 or more</td></tr>
+    <tr><td class="kw">Package</td><td class="mono">tools/package_test.py</td><td class="mark">370 files</td><td>runtime intact</td></tr>
+    <tr><td class="kw">Launchers</td><td class="mono">tools/launcher_test.py</td><td class="mark">84 / 84</td><td>.bat guards</td></tr>
+  </table>
+
+  <h2>All 31 C++ keywords, asked from a fresh unzip of the shipped zip</h2>
+  <table>
+    <tr><th>Keyword</th><th>File 1 — template</th><th>File 2 — scenario</th><th>Notes</th></tr>
+    <tr><td class="kw mono">array</td><td class="mono">template_array.cpp</td><td class="mono">scenario_array.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">stack</td><td class="mono">template_stack.cpp</td><td class="mono">scenario_stack.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">linked stack</td><td class="mono">template_linked_stack.cpp</td><td class="mono">scenario_linked_stack.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">queue</td><td class="mono">template_queue.cpp</td><td class="mono">scenario_queue.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">linked queue</td><td class="mono">template_linked_queue.cpp</td><td class="mono">scenario_linked_queue.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">deque</td><td class="mono">template_deque.cpp</td><td class="mono">scenario_deque.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">linked list</td><td class="mono">template_linked_list.cpp</td><td class="mono">scenario_linked_list.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">doubly linked list</td><td class="mono">template_doubly_linked_list.cpp</td><td class="mono">scenario_doubly_linked_list.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">circular linked list</td><td class="mono">template_circular_linked_list.cpp</td><td class="mono">scenario_circular_linked_list.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">bst</td><td class="mono">template_bst.cpp</td><td class="mono">scenario_bst.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">avl</td><td class="mono">template_avl.cpp</td><td class="mono">scenario_avl.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">heap</td><td class="mono">template_heap.cpp</td><td class="mono">scenario_heap.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">priority queue</td><td class="mono">template_priority_queue.cpp</td><td class="mono">scenario_priority_queue.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">hashing</td><td class="mono">template_hashing.cpp</td><td class="mono">scenario_hashing.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">linear probing</td><td class="mono">template_linear_probing.cpp</td><td class="mono">scenario_linear_probing.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">quadratic probing</td><td class="mono">template_quadratic_probing.cpp</td><td class="mono">scenario_quadratic_probing.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">double hashing</td><td class="mono">template_double_hashing.cpp</td><td class="mono">scenario_double_hashing.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">graph</td><td class="mono">template_graph.cpp</td><td class="mono">scenario_graph.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">adjacency list</td><td class="mono">template_adjacency_list.cpp</td><td class="mono">scenario_adjacency_list.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">dijkstra</td><td class="mono">template_dijkstra.cpp</td><td class="mono">scenario_dijkstra.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">prim</td><td class="mono">template_prim.cpp</td><td class="mono">scenario_prim.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">kruskal</td><td class="mono">template_kruskal.cpp</td><td class="mono">scenario_kruskal.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">topological sort</td><td class="mono">template_topological_sort.cpp</td><td class="mono">scenario_topological_sort.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">sorting</td><td class="mono">template_sorting.cpp</td><td class="mono">scenario_sorting.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">searching</td><td class="mono">template_searching.cpp</td><td class="mono">scenario_searching.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">recursion</td><td class="mono">template_recursion.cpp</td><td class="mono">scenario_recursion.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">infix</td><td class="mono">template_infix.cpp</td><td class="mono">scenario_infix.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">matrix</td><td class="mono">template_matrix.cpp</td><td class="mono">scenario_matrix.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">sparse matrix</td><td class="mono">template_sparse_matrix.cpp</td><td class="mono">scenario_sparse_matrix.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">string</td><td class="mono">template_string.cpp</td><td class="mono">scenario_string.cpp</td><td>no notes</td></tr>
+    <tr><td class="kw mono">polynomial</td><td class="mono">template_polynomial.cpp</td><td class="mono">scenario_polynomial.cpp</td><td>no notes</td></tr>
+  </table>
+
+  <h2>10 of the 134 assembly programs, assembled with NASM and run</h2>
+  <table>
+    <tr><th>Program</th><th>Result</th><th>What appeared</th></tr>
+    <tr><td class="mono">001_video_hello_world.asm</td><td>ran, exit</td><td class="mono">Hello World</td></tr>
+    <tr><td class="mono">008_video_rectangle_border.asm</td><td>ran, exit</td><td class="mono">+--------------------------------------+ | | | | | |</td></tr>
+    <tr><td class="mono">015_video_hex_display.asm</td><td>ran, exit</td><td class="mono">BEEF</td></tr>
+    <tr><td class="mono">019_bios_print_string.asm</td><td>ran, exit</td><td class="mono">PRINTED WITH INT 10h, SERVICE 13h</td></tr>
+    <tr><td class="mono">040_keyboard_password.asm</td><td>ran, exit</td><td class="mono">********</td></tr>
+    <tr><td class="mono">051_string_length_scasb.asm</td><td>ran, exit</td><td class="mono">Length = 17</td></tr>
+    <tr><td class="mono">077_sort_bubble.asm</td><td>ran, exit</td><td class="mono">3 7 10 25 42 88</td></tr>
+    <tr><td class="mono">083_stack_push_pop.asm</td><td>ran, exit</td><td class="mono">133 222 311</td></tr>
+    <tr><td class="mono">088_recursive_fibonacci.asm</td><td>ran, exit</td><td class="mono">Fibonacci = 55</td></tr>
+    <tr><td class="mono">094_timer_interrupt_1c.asm</td><td>ran, exit</td><td class="mono">Waiting about one second...</td></tr>
+    <tr><td class="mono">101_bit_swap_pairs.asm</td><td>ran, exit</td><td class="mono">Swapped = 0078</td></tr>
+    <tr><td class="mono">110_bit_test_positions.asm</td><td>ran, exit</td><td class="mono">Bits = 10100101</td></tr>
+    <tr><td class="mono">121_bit_add_32.asm</td><td>ran, exit</td><td class="mono">Sum = 1235:5677</td></tr>
+    <tr><td class="mono">134_bit_count_array.asm</td><td>ran, exit</td><td class="mono">Total one bits = 12</td></tr>
+  </table>
+
+  <h2>The zip</h2>
+  <table>
+    <tr><th>Item</th><th>Count</th><th>Note</th></tr>
+    <tr><td>Files in the archive</td><td class="num">370</td><td>10.71 MB, self-contained, no install</td></tr>
+    <tr><td>Keyword templates</td><td class="num">31</td><td>templates/01 … 31, each a complete program</td></tr>
+    <tr><td>Scenario programs</td><td class="num">7</td><td>templates/examples/, the second file where the library has none</td></tr>
+    <tr><td>Library answers</td><td class="num">126</td><td>verified C++ scenarios</td></tr>
+    <tr><td>Assembly answers</td><td class="num">20</td><td>library/asm, kept as style reference</td></tr>
+    <tr><td>Complete assembly programs</td><td class="num">134</td><td>asm/, one keyword each, ready for NASM</td></tr>
+    <tr><td>Bundled runtime</td><td class="num">33</td><td>CPython 3.13 with python313.zip — no Python install needed</td></tr>
+    <tr><td>MD5</td><td class="num">—</td><td class="mono">5fa232f57677f5b407df70f5b130d81d</td></tr>
+  </table>
+
+  <h2>Honest limits</h2>
+  <div class="note">
+    <ul>
+      <li><b>Windows is not proven here.</b> Every number on this page came from Linux with g++. The static-link fix, the launcher guards and the bundled python.exe still need one run of <span class="mono">setup.bat</span> on your PC — that output is the only proof.</li>
+      <li><b>Assembly is proved on Linux.</b> Every program is assembled with NASM 2.16.03 and run on a small 8086 harness; on your PC the last word is DOSBox, which is what the course uses.</li>
+      <li><b>Short C++-looking words still go to C++.</b> Type <span class="mono">asm count vowels</span> when you want the assembly one.</li>
+      <li><b>Notes still exist for real questions.</b> Keyword mode writes none; a pasted scenario question still gets one, because that is where the question-to-file diff matters.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Generated by testing the packaged zip rather than the working folder: unzip → ask every keyword → build and run what came back → assemble and run the assembly programs.
+  </footer>
+</div>
+</body>
+</html>

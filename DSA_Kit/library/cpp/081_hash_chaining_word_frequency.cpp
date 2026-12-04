@@ -1,0 +1,144 @@
+// KEYWORDS: hash table chaining word frequency document collision
+// Word frequency in a document
+#include <iostream>
+
+using namespace std;
+
+const int TABLE_SIZE = 13;
+
+class WordHashNode {
+public:
+    int key;
+    WordHashNode* next;
+
+    WordHashNode(int value) {
+        key = value;
+        next = NULL;
+    }
+};
+
+class WordHash {
+private:
+    WordHashNode* table[TABLE_SIZE];
+    int count;
+
+    int hashOf(int key) {
+        // Division method: key modulo table size gives the bucket index.
+        int index = key % TABLE_SIZE;
+        if (index < 0) {
+            index = index + TABLE_SIZE;
+        }
+        return index;
+    }
+
+public:
+    WordHash() {
+        // Every bucket starts empty; collisions become a short chain.
+        for (int i = 0; i < TABLE_SIZE; i++) {
+            table[i] = NULL;
+        }
+        count = 0;
+    }
+
+    ~WordHash() {
+        for (int i = 0; i < TABLE_SIZE; i++) {
+            WordHashNode* walk = table[i];
+            while (walk != NULL) {
+                WordHashNode* old = walk;
+                walk = walk->next;
+                delete old;
+            }
+            table[i] = NULL;
+        }
+    }
+
+    void insert(int key) {
+        int index = hashOf(key);
+        WordHashNode* walk = table[index];
+        while (walk != NULL) {
+            if (walk->key == key) {
+                cout << "Duplicate key not inserted: " << key << endl;
+                return;
+            }
+            walk = walk->next;
+        }
+        WordHashNode* fresh = new WordHashNode(key);
+        fresh->next = table[index];
+        table[index] = fresh;
+        count++;
+    }
+
+    bool search(int key) {
+        int index = hashOf(key);
+        WordHashNode* walk = table[index];
+        while (walk != NULL) {
+            if (walk->key == key) {
+                return true;
+            }
+            walk = walk->next;
+        }
+        return false;
+    }
+
+    void remove(int key) {
+        int index = hashOf(key);
+        WordHashNode* walk = table[index];
+        WordHashNode* previous = NULL;
+        while (walk != NULL && walk->key != key) {
+            previous = walk;
+            walk = walk->next;
+        }
+        if (walk == NULL) {
+            cout << "Key not found in the table: " << key << endl;
+            return;
+        }
+        if (previous == NULL) {
+            table[index] = walk->next;
+        } else {
+            previous->next = walk->next;
+        }
+        delete walk;
+        count--;
+    }
+
+    double loadFactor() {
+        return (double)count / TABLE_SIZE;
+    }
+
+    void display() {
+        for (int i = 0; i < TABLE_SIZE; i++) {
+            cout << "Bucket " << i << ": ";
+            WordHashNode* walk = table[i];
+            if (walk == NULL) {
+                cout << "empty";
+            }
+            while (walk != NULL) {
+                cout << walk->key << " -> ";
+                walk = walk->next;
+            }
+            cout << endl;
+        }
+        cout << "Items: " << count << "  Load factor: " << loadFactor() << endl;
+    }
+};
+
+int main() {
+    WordHash table;
+
+    table.insert(17);
+    table.insert(28);
+    table.insert(39);
+    table.insert(41);
+    table.insert(17 + TABLE_SIZE);
+    table.display();
+
+    cout << "Search " << 28 << ": " << (table.search(28) ? "found" : "not found") << endl;
+    cout << "Search 777: " << (table.search(777) ? "found" : "not found") << endl;
+
+    table.remove(39);
+    table.remove(777);
+    table.display();
+
+    system("pause");
+    return 0;
+}

@@ -35,3 +35,15 @@
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# generated at runtime
+Exam_AI/answers/
+Exam_AI/matched_reference.txt
+__pycache__/
+*.pyc
+
+# bundled Python runtime for Windows (21 MB, it is inside the release zip;
+# tools/fetch_runtime.py restores it after a fresh clone)
+Exam_AI/runtime/
+Exam_AI/model/
+Exam_AI/engine/
